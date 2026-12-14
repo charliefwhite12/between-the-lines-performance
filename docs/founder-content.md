@@ -14,7 +14,7 @@ Currently: Johns Hopkins University, Men's Lacrosse and Football sports performa
 - Salisbury University
 
 ## National champion
-- 2023 NCAA Division III National Champion, Salisbury University Men's Lacrosse (player)
+- 2023 NCAA National Champion, Salisbury University Men's Lacrosse (player)
 - 2024 NSCA All-American Strength and Conditioning Athlete of the Year
 
 ## Education
