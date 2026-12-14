@@ -1,0 +1,31 @@
+# Cloudflare Workers FREE plan: 100k requests/day, Rate Limiting binding included.
+name = "btl-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Uncomment once your domain is on Cloudflare (free plan) to serve at api.<domain>:
+# routes = [{ pattern = "api.example.com", custom_domain = true }]
+
+[vars]
+SUPABASE_URL = "https://enlpcdiroggufbimkdxd.supabase.co"
+ALLOWED_ORIGINS = "http://localhost:3000"
+
+# Per-IP limits on auth endpoints (login/signup/recover share it, keyed separately).
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "INQUIRY_LIMITER"
+namespace_id = "1002"
+simple = { limit = 3, period = 60 }
+
+[observability]
+enabled = true
+
+# Secrets (set with `npx wrangler secret put NAME`, never commit them):
+#   SUPABASE_SECRET_KEY   - Supabase secret key (sb_secret_...)
+#   TURNSTILE_SECRET_KEY  - Turnstile widget secret
+#   IP_HASH_SALT          - long random string

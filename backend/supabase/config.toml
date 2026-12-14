@@ -1,0 +1,59 @@
+# Supabase CLI config. Used by `supabase start` locally, and pushed to the
+# hosted (Free plan) project with `supabase config push`.
+project_id = "enlpcdiroggufbimkdxd"   # Supabase project "programs-backend" (Between the Lines Performance)
+
+[api]
+schemas = ["public"]          # `private` is intentionally NOT exposed
+max_rows = 500
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+jwt_expiry = 3600                       # access tokens live 1 hour
+enable_refresh_token_rotation = true    # stolen refresh tokens are single-use
+refresh_token_reuse_interval = 10
+enable_signup = true
+minimum_password_length = 10
+password_requirements = "lower_upper_letters_digits"
+
+[auth.rate_limit]
+# Per IP per 5 minutes (real client IP arrives via Sb-Forwarded-For from the Worker)
+sign_in_sign_ups = 20
+token_refresh = 150
+token_verifications = 30
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true      # must verify email before first password login
+secure_password_change = true    # re-auth required to change password
+double_confirm_changes = true
+
+# Turnstile CAPTCHA on sign-in / sign-up / recovery. This forces anyone who
+# skips the Worker and calls Supabase directly to solve a challenge per try.
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+
+# Free-plan hook: lockout + suspension enforcement and the user_role claim.
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/public/custom_access_token_hook"
+
+# ---- OAuth providers (all free). Callback URL to register at each provider:
+#      https://<project-ref>.supabase.co/auth/v1/callback
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+skip_nonce_check = false
+
+[auth.external.apple]
+enabled = false
+client_id = "env(SUPABASE_AUTH_APPLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_APPLE_SECRET)"
+
+[auth.external.github]
+enabled = false
+client_id = "env(SUPABASE_AUTH_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GITHUB_SECRET)"
