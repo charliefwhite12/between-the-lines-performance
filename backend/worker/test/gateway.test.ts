@@ -16,6 +16,10 @@ function makeEnv(over: Partial<Env> = {}): Env {
     ALLOWED_ORIGINS: ORIGIN,
     AUTH_LIMITER: limiter(),
     INQUIRY_LIMITER: limiter(),
+    BILLING_LIMITER: limiter(),
+    STRIPE_SECRET_KEY: "sk_test_x",
+    STRIPE_WEBHOOK_SECRET: "whsec_test",
+    SITE_URL: "https://site.example.com",
     ...over,
   };
 }
@@ -170,14 +174,14 @@ describe("inquiries", () => {
   it("verifies Turnstile then inserts with hashed IP and user id", async () => {
     mockFetch((url) => {
       if (url.includes("turnstile")) return j(200, { success: true });
-      if (url.endsWith("/auth/v1/user")) return j(200, { id: "user-123" });
+      if (url.endsWith("/auth/v1/user")) return j(200, { id: "0b8a3c1e-1d2f-4a5b-9c6d-7e8f9a0b1c2d" });
       if (url.endsWith("/rest/v1/inquiries")) return new Response(null, { status: 201 });
       return j(500, {});
     });
     const res = await worker.fetch(post("/v1/inquiries", inquiry, { Authorization: "Bearer user-jwt" }), makeEnv());
     expect(res.status).toBe(201);
     const row = JSON.parse(calls.find((c) => c.url.endsWith("/rest/v1/inquiries"))!.init.body as string);
-    expect(row.user_id).toBe("user-123");
+    expect(row.user_id).toBe("0b8a3c1e-1d2f-4a5b-9c6d-7e8f9a0b1c2d");
     expect(row.source_ip_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(row.category).toBe("general");
   });

@@ -6,6 +6,10 @@
  *   POST /v1/auth/signup    sign-up (Turnstile forwarded to Supabase CAPTCHA)
  *   POST /v1/auth/recover   password reset email (no account enumeration)
  *   POST /v1/inquiries      customer inquiry form (Turnstile + rate limit)
+ *   POST /v1/billing/checkout  start a Stripe Checkout for a listed plan (signed-in users)
+ *   POST /v1/billing/portal    open the Stripe customer portal (signed-in users)
+ *   POST /v1/stripe/webhook    Stripe events -> subscriptions table (signature-verified)
+ *   GET  /v1/config         public mobile/web platform rules (see platform.ts)
  *   GET  /v1/health
  *
  * OAuth sign-in (Google, Apple, GitHub...) goes straight from the browser to
@@ -13,128 +17,27 @@
  * Supabase Data API, where Row Level Security enforces who can see what.
  */
 
-export interface Env {
-  SUPABASE_URL: string;
-  /** Supabase *secret* key (sb_secret_...). Never ship to browsers. */
-  SUPABASE_SECRET_KEY: string;
-  /** Turnstile secret, used only to verify inquiry-form tokens. */
-  TURNSTILE_SECRET_KEY: string;
-  /** Random string; IPs are stored only as salted hashes. */
-  IP_HASH_SALT: string;
-  /** Comma-separated list, e.g. "https://app.example.com,https://example.com" */
-  ALLOWED_ORIGINS: string;
-  AUTH_LIMITER: RateLimit;
-  INQUIRY_LIMITER: RateLimit;
-}
+import {
+  type Env,
+  HttpError,
+  allowedOrigins,
+  clientIp,
+  corsHeaders,
+  email,
+  json,
+  rateLimit,
+  readJson,
+  sha256Hex,
+  str,
+  supabaseHeaders,
+  SECURITY_HEADERS,
+  INQUIRY_CATEGORIES,
+  userFromBearer,
+} from "./lib";
+import { handleCheckout, handlePortal, handleStripeWebhook } from "./billing";
+import { handleConfig } from "./platform";
 
-// ---------------------------------------------------------------------------
-// Small helpers
-// ---------------------------------------------------------------------------
-const MAX_BODY_BYTES = 16 * 1024;
-const EMAIL_RE = /^[^@\s]{1,64}@[^@\s]{1,189}\.[^@\s]{2,63}$/;
-const INQUIRY_CATEGORIES = new Set(["general", "billing", "subscription", "program", "technical", "other"]);
-
-class HttpError extends Error {
-  constructor(public status: number, message: string, public headers: Record<string, string> = {}) {
-    super(message);
-  }
-}
-
-function allowedOrigins(env: Env): string[] {
-  return env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean);
-}
-
-function corsHeaders(req: Request, env: Env): Record<string, string> {
-  const origin = req.headers.get("Origin");
-  if (origin && allowedOrigins(env).includes(origin)) {
-    return {
-      "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-      "Access-Control-Max-Age": "600",
-      Vary: "Origin",
-    };
-  }
-  return { Vary: "Origin" };
-}
-
-const SECURITY_HEADERS: Record<string, string> = {
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
-};
-
-function json(req: Request, env: Env, status: number, body: unknown, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...SECURITY_HEADERS, ...corsHeaders(req, env), ...extra },
-  });
-}
-
-function clientIp(req: Request): string {
-  // Set by Cloudflare's edge; cannot be spoofed by the client.
-  return req.headers.get("CF-Connecting-IP") ?? "0.0.0.0";
-}
-
-async function sha256Hex(input: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function readJson(req: Request): Promise<Record<string, unknown>> {
-  if (!(req.headers.get("Content-Type") ?? "").includes("application/json")) {
-    throw new HttpError(415, "Expected application/json");
-  }
-  const declared = Number(req.headers.get("Content-Length") ?? "0");
-  if (declared > MAX_BODY_BYTES) throw new HttpError(413, "Request too large");
-  const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) throw new HttpError(413, "Request too large");
-  try {
-    const parsed = JSON.parse(text);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
-  } catch {
-    /* fall through */
-  }
-  throw new HttpError(400, "Invalid JSON body");
-}
-
-function str(body: Record<string, unknown>, key: string, { min = 0, max = 1000, required = true } = {}): string {
-  const v = body[key];
-  if (v === undefined || v === null || v === "") {
-    if (required) throw new HttpError(400, `Missing field: ${key}`);
-    return "";
-  }
-  if (typeof v !== "string") throw new HttpError(400, `Invalid field: ${key}`);
-  const t = v.trim();
-  if (t.length < min || t.length > max) throw new HttpError(400, `Invalid length: ${key}`);
-  return t;
-}
-
-function email(body: Record<string, unknown>): string {
-  const e = str(body, "email", { max: 254 }).toLowerCase();
-  if (!EMAIL_RE.test(e)) throw new HttpError(400, "Invalid email");
-  return e;
-}
-
-async function rateLimit(limiter: RateLimit, key: string): Promise<void> {
-  const { success } = await limiter.limit({ key });
-  if (!success) throw new HttpError(429, "Too many requests. Please slow down.", { "Retry-After": "60" });
-}
-
-// ---------------------------------------------------------------------------
-// Supabase calls (server-side, secret key, real client IP forwarded)
-// ---------------------------------------------------------------------------
-function supabaseHeaders(env: Env, ip: string): Record<string, string> {
-  return {
-    apikey: env.SUPABASE_SECRET_KEY,
-    "Content-Type": "application/json",
-    // Lets Supabase Auth rate-limit by the END USER's IP instead of Cloudflare's.
-    // Enable "IP Address Forwarding" in Supabase Auth > Rate Limits.
-    "Sb-Forwarded-For": ip,
-  };
-}
+export type { Env } from "./lib";
 
 interface GuardResult {
   allowed: boolean;
@@ -283,14 +186,7 @@ async function verifyTurnstile(env: Env, token: string, ip: string): Promise<boo
 }
 
 async function userIdFromBearer(req: Request, env: Env, ip: string): Promise<string | null> {
-  const auth = req.headers.get("Authorization");
-  if (!auth?.startsWith("Bearer ")) return null;
-  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { ...supabaseHeaders(env, ip), Authorization: auth },
-  });
-  if (!res.ok) return null; // treat bad/expired tokens as anonymous
-  const user = (await res.json()) as { id?: string };
-  return user.id ?? null;
+  return (await userFromBearer(req, env, ip))?.id ?? null;
 }
 
 async function handleInquiry(req: Request, env: Env): Promise<Response> {
@@ -343,6 +239,10 @@ const ROUTES: Record<string, (req: Request, env: Env) => Promise<Response>> = {
   "POST /v1/auth/signup": handleSignup,
   "POST /v1/auth/recover": handleRecover,
   "POST /v1/inquiries": handleInquiry,
+  "POST /v1/billing/checkout": handleCheckout,
+  "POST /v1/billing/portal": handlePortal,
+  "POST /v1/stripe/webhook": handleStripeWebhook,
+  "GET /v1/config": handleConfig,
 };
 
 export default {

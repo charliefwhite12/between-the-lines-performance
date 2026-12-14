@@ -1,0 +1,48 @@
+name: Backend tests
+on:
+  push:
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-tests.yml"]
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run security tests
+        working-directory: backend
+        run: |
+          psql -v ON_ERROR_STOP=1 -q \
+            -f supabase/tests/00_local_supabase_stub.sql \
+            -f supabase/migrations/20261214000100_core_schema.sql \
+            -f supabase/migrations/20261214000200_auth_guard.sql \
+            -f supabase/migrations/20261214000300_exercises_and_billing.sql \
+            -f supabase/tests/10_security_tests.sql \
+            -f supabase/tests/20_exercises_billing_tests.sql

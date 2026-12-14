@@ -1,0 +1,36 @@
+-- Starter exercise library (optional). Run once in the Supabase SQL Editor after
+-- the migrations. Safe to re-run: existing slugs are left alone.
+-- Add demo videos later with: update exercises set video_url = 'https://...' where slug = '...';
+insert into public.exercises (slug, name, category, level, primary_muscles, equipment, coaching_cues, is_published) values
+  ('back-squat',            'Back Squat',             'strength',     'intermediate', '{quads,glutes,adductors}',     '{barbell,rack}',        '{"Brace before you descend","Knees track over toes","Drive the floor away"}', true),
+  ('front-squat',           'Front Squat',            'strength',     'intermediate', '{quads,glutes,upper back}',    '{barbell,rack}',        '{"Elbows high","Stay tall through the torso"}', true),
+  ('goblet-squat',          'Goblet Squat',           'strength',     'beginner',     '{quads,glutes}',               '{dumbbell}',            '{"Hold the bell at your chest","Sit between your heels"}', true),
+  ('trap-bar-deadlift',     'Trap Bar Deadlift',      'strength',     'beginner',     '{glutes,hamstrings,quads}',    '{trap bar}',            '{"Push the floor away","Lock out with the glutes"}', true),
+  ('romanian-deadlift',     'Romanian Deadlift',      'strength',     'intermediate', '{hamstrings,glutes}',          '{barbell}',             '{"Hips back, soft knees","Bar stays close to the legs"}', true),
+  ('bench-press',           'Bench Press',            'strength',     'intermediate', '{chest,triceps,shoulders}',    '{barbell,bench}',       '{"Shoulder blades pinned","Feet planted, leg drive"}', true),
+  ('db-bench-press',        'Dumbbell Bench Press',   'strength',     'beginner',     '{chest,triceps,shoulders}',    '{dumbbells,bench}',     '{"Control the lowering","Press up and slightly in"}', true),
+  ('push-up',               'Push-Up',                'strength',     'beginner',     '{chest,triceps,core}',         '{}',                    '{"Body in one straight line","Chest to the floor"}', true),
+  ('pull-up',               'Pull-Up',                'strength',     'intermediate', '{lats,biceps,upper back}',     '{pull-up bar}',         '{"Start from a dead hang","Chest to the bar"}', true),
+  ('db-row',                'Single-Arm Dumbbell Row','strength',     'beginner',     '{lats,upper back}',            '{dumbbell,bench}',      '{"Pull the elbow to the hip","No torso twist"}', true),
+  ('split-squat',           'Rear-Foot Elevated Split Squat','strength','intermediate','{quads,glutes}',              '{dumbbells,bench}',     '{"Front shin vertical","Drop the back knee straight down"}', true),
+  ('hip-thrust',            'Barbell Hip Thrust',     'strength',     'beginner',     '{glutes}',                     '{barbell,bench}',       '{"Chin tucked","Squeeze at the top"}', true),
+  ('nordic-curl',           'Nordic Hamstring Curl',  'strength',     'advanced',     '{hamstrings}',                 '{partner or anchor}',   '{"Lower as slow as you can","Hips stay extended"}', true),
+  ('power-clean',           'Power Clean',            'power',        'advanced',     '{full body}',                  '{barbell,platform}',    '{"Bar close","Explode through the hips","Fast elbows"}', true),
+  ('box-jump',              'Box Jump',               'power',        'beginner',     '{quads,glutes,calves}',        '{plyo box}',            '{"Arm swing","Land soft and quiet","Step down"}', true),
+  ('broad-jump',            'Broad Jump',             'power',        'beginner',     '{glutes,quads}',               '{}',                    '{"Load the hips","Stick the landing"}', true),
+  ('med-ball-scoop-toss',   'Med Ball Scoop Toss',    'power',        'beginner',     '{hips,core}',                  '{medicine ball}',       '{"Throw with the hips, not the arms"}', true),
+  ('med-ball-slam',         'Med Ball Slam',          'power',        'beginner',     '{core,lats}',                  '{medicine ball}',       '{"Full reach overhead","Slam through the floor"}', true),
+  ('10-yard-sprint',        '10-Yard Sprint',         'speed',        'beginner',     '{full body}',                  '{cones}',               '{"Forward lean","Punch the knees","Short, fast steps"}', true),
+  ('a-skip',                'A-Skip',                 'speed',        'beginner',     '{hip flexors,calves}',         '{}',                    '{"Toe up, knee up","Strike under the hips"}', true),
+  ('flying-20',             'Flying 20s',             'speed',        'intermediate', '{full body}',                  '{cones}',               '{"Build up for 20 yards, then sprint 20","Stay tall and relaxed"}', true),
+  ('5-10-5-shuttle',        '5-10-5 Pro Agility',     'agility',      'beginner',     '{full body}',                  '{cones}',               '{"Low hips into each cut","Touch the line"}', true),
+  ('lateral-bound',         'Lateral Bound',          'agility',      'beginner',     '{glutes,adductors}',           '{}',                    '{"Push off the outside foot","Stick each landing"}', true),
+  ('tempo-run',             'Tempo Runs',             'conditioning', 'beginner',     '{full body}',                  '{field}',               '{"About 70% effort","Walk the recovery"}', true),
+  ('sled-push',             'Sled Push',              'conditioning', 'beginner',     '{quads,glutes,calves}',        '{sled}',                '{"Arms locked, body at 45 degrees","Drive through the balls of the feet"}', true),
+  ('plank',                 'Front Plank',            'core',         'beginner',     '{core}',                       '{}',                    '{"Squeeze glutes","Ribs down"}', true),
+  ('pallof-press',          'Pallof Press',           'core',         'beginner',     '{core,obliques}',              '{band or cable}',       '{"Resist the rotation","Press straight out"}', true),
+  ('dead-bug',              'Dead Bug',               'core',         'beginner',     '{core}',                       '{}',                    '{"Low back stays flat","Move slow"}', true),
+  ('worlds-greatest-stretch','World''s Greatest Stretch','mobility',  'beginner',     '{hips,thoracic spine}',        '{}',                    '{"Elbow to instep","Rotate and reach to the sky"}', true),
+  ('90-90-hip-switch',      '90/90 Hip Switch',       'mobility',     'beginner',     '{hips}',                       '{}',                    '{"Sit tall","Rotate from the hips"}', true),
+  ('foam-roll',             'Foam Roll',              'recovery',     'beginner',     '{full body}',                  '{foam roller}',         '{"Slow passes","Breathe through tight spots"}', true)
+on conflict (slug) do nothing;
