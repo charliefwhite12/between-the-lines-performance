@@ -9,7 +9,10 @@ workers_dev = true
 
 [vars]
 SUPABASE_URL = "https://enlpcdiroggufbimkdxd.supabase.co"
-ALLOWED_ORIGINS = "http://localhost:3000"
+# Sites allowed to call the gateway from a browser. Add your custom domain here when you have one.
+ALLOWED_ORIGINS = "https://between-the-lines-performance.vercel.app,http://localhost:3000"
+# Where Stripe sends people back to after checkout / the billing portal.
+SITE_URL = "https://between-the-lines-performance.vercel.app"
 
 # Per-IP limits on auth endpoints (login/signup/recover share it, keyed separately).
 [[ratelimits]]
@@ -22,6 +25,11 @@ name = "INQUIRY_LIMITER"
 namespace_id = "1002"
 simple = { limit = 3, period = 60 }
 
+[[ratelimits]]
+name = "BILLING_LIMITER"
+namespace_id = "1003"
+simple = { limit = 10, period = 60 }
+
 [observability]
 enabled = true
 
@@ -29,3 +37,5 @@ enabled = true
 #   SUPABASE_SECRET_KEY   - Supabase secret key (sb_secret_...)
 #   TURNSTILE_SECRET_KEY  - Turnstile widget secret
 #   IP_HASH_SALT          - long random string
+#   STRIPE_SECRET_KEY     - Stripe secret or restricted key (sk_... / rk_...)
+#   STRIPE_WEBHOOK_SECRET - signing secret of the webhook endpoint (whsec_...)

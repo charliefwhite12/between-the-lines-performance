@@ -81,3 +81,50 @@ export async function submitInquiry(
   });
   return (await res.json()).message as string;
 }
+
+// ---- Pricing page: list plans (no sign-in needed) ----
+export async function listPlans() {
+  const { data } = await supabase
+    .from("billing_plans")
+    .select("code, name, description, mode, amount_cents, currency, interval_label")
+    .order("sort_order");
+  return data ?? [];
+}
+
+// ---- "Buy" button: the server picks the price; we only send the plan code ----
+export async function startCheckout(planCode: string) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return (location.href = `/login?next=/pricing`);
+  const res = await fetch(`${GATEWAY}/v1/billing/checkout`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ plan: planCode }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.message ?? "Could not start checkout");
+  location.href = body.url; // Stripe-hosted payment page
+}
+
+// ---- Account page: "Manage billing" (update card, cancel, invoices) ----
+export async function openBillingPortal() {
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await fetch(`${GATEWAY}/v1/billing/portal`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session!.access_token}` },
+    body: "{}",
+  });
+  const body = await res.json();
+  if (res.ok) location.href = body.url;
+}
+
+// ---- Workouts: exercises in a module (RLS hides modules you can't access) ----
+export async function getWorkout(moduleId: string) {
+  return supabase.from("module_workouts").select("*").eq("module_id", moduleId).order("position");
+}
+
+// ---- Exercise library ----
+export async function searchExercises(category?: string) {
+  let q = supabase.from("exercises").select("slug, name, category, level, primary_muscles, equipment, video_url").order("name");
+  if (category) q = q.eq("category", category);
+  return q;
+}

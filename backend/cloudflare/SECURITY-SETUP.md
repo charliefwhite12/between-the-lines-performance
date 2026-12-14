@@ -68,3 +68,15 @@ zone without Supabase's paid custom-domain add-on. They are still protected:
 - The Data API is locked down by **Row Level Security**. The `anon` role has no table access at all, and `private` is not exposed.
 - Direct calls to Supabase Auth must pass **Turnstile CAPTCHA** and Supabase's per-IP rate limits.
 - Supabase's **access token hook** refuses password logins for accounts the gateway has locked, and refuses all logins and refreshes for suspended accounts.
+
+## 8. Stripe payments
+- The gateway's billing routes are `/v1/billing/checkout`, `/v1/billing/portal` (signed-in users, 10 per minute per IP) and `/v1/stripe/webhook` (Stripe only).
+- The webhook is protected by Stripe's signature, checked with `STRIPE_WEBHOOK_SECRET` before anything in the body is used. Requests older than 5 minutes are refused, and each event is processed once.
+- **Do not** put a challenge or Bot Fight Mode exception in front of `/v1/stripe/webhook` that could block Stripe. Bot Fight Mode can challenge Stripe's servers; if Stripe's dashboard shows webhook failures with status 403, add a WAF custom rule *Skip* for `http.request.uri.path eq "/v1/stripe/webhook"` (skip Bot Fight Mode / Super Bot Fight Mode only, not the managed ruleset).
+- Rule 2 above (block unknown paths) already allows `/v1/...`, so no change is needed there.
+- Secrets:
+  ```bash
+  npx wrangler secret put STRIPE_SECRET_KEY       # a restricted key is best, see below
+  npx wrangler secret put STRIPE_WEBHOOK_SECRET   # whsec_... from the webhook endpoint
+  ```
+- **Restricted key** (Stripe → Developers → API keys → Create restricted key), so a leaked key can do little: Customers *Write*, Checkout Sessions *Write*, Customer portal *Write*, Subscriptions *Read*. Everything else *None*.

@@ -18,9 +18,12 @@ Browser ──OAuth (PKCE)──────────────────
 | `site/assets/js/config.js` | Public settings: set `gatewayUrl` after deploying the Worker |
 | `supabase/migrations/…_core_schema.sql` | Tables, roles (client/coach/admin), RLS policies, access rules |
 | `supabase/migrations/…_auth_guard.sql` | Login lockouts, IP blocks, Custom Access Token hook |
+| `supabase/migrations/…_exercises_and_billing.sql` | Exercise library, workouts inside program modules, Stripe plans/customers/events |
+| `supabase/seed/exercises.sql` | Optional starter library of 31 exercises |
 | `supabase/config.toml` | Auth settings: OAuth, CAPTCHA, password policy, token lifetimes, rate limits |
 | `supabase/tests/` | SQL tests for the security rules (run against plain Postgres) |
-| `worker/` | Cloudflare Worker gateway, with tests |
+| `worker/` | Cloudflare Worker gateway, with tests: auth, inquiries, Stripe billing, platform config |
+| `../docs/MOBILE-WEB-RULES.md` | Phone vs. desktop layout rules and app-screen ↔ web-page map (served at `/v1/config`) |
 | `cloudflare/SECURITY-SETUP.md` | Free-plan dashboard settings: WAF, rate-limit rule, Turnstile, TLS |
 | `examples/client.ts` | How the front end signs in, reads programs, saves progress and sends inquiries |
 
@@ -36,6 +39,12 @@ Browser ──OAuth (PKCE)──────────────────
 - **module_progress**: saved progress per module. A client can write it only for modules they are authorized to see.
 - **inquiries**: inserted only by the Worker, after Turnstile and rate limiting. Users see their own; staff work the queue.
 - **my_programs** (view): the signed-in user's prescribed programs.
+- **exercises**: the exercise library (category, level, muscles, equipment, cues, demo video). Any signed-in user can read published exercises; coaches and admins manage them.
+- **module_exercises**: the workout inside a program module (exercise, sets, reps, load, rest, tempo). Readable only by people who can read that module.
+- **module_workouts** (view): a module's workout in order, with exercise details.
+- **billing_plans**: what can be bought (Stripe price ID, monthly or one-time, display price). Anyone can read active plans; only admins change them.
+- **billing_customers**: links an account to its Stripe customer. Written only by the Worker.
+- **stripe_events**: webhook events already handled, so a replayed event does nothing. Nobody but the Worker can read it.
 
 ## Login protection (layered)
 1. **Cloudflare edge**: the WAF rate-limiting rule, Bot Fight Mode and custom rules.
@@ -73,22 +82,39 @@ All the limits can be changed in `private.auth_guard_settings`. Admins can unloc
    ```sql
    update profiles set role = 'admin' where email = 'you@yourdomain.com';
    ```
-6. **Optional daily cleanup** (Database → Extensions → enable `pg_cron`):
+6. **Stripe** (start in test mode):
+   1. Products → add a product and a price for each plan. Copy each price ID (`price_...`).
+   2. Add each plan in the SQL Editor:
+      ```sql
+      insert into billing_plans (code, name, stripe_price_id, mode, amount_cents, interval_label)
+      values ('monthly', 'Monthly coaching', 'price_...', 'subscription', 2900, 'month');
+      -- one-time purchase that unlocks 90 days:
+      insert into billing_plans (code, name, stripe_price_id, mode, access_days, amount_cents, interval_label)
+      values ('summer-pack', 'Summer program', 'price_...', 'payment', 90, 9900, 'one-time');
+      ```
+      Then set `requires_subscription = true` on the programs that need a purchase.
+   3. Developers → Webhooks → Add endpoint `https://<worker>/v1/stripe/webhook` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`. Copy its signing secret.
+   4. Settings → Billing → Customer portal: turn it on (lets people update cards and cancel).
+   5. Put the keys in the Worker (see `cloudflare/SECURITY-SETUP.md` §8) and set `SITE_URL` in `worker/wrangler.toml`.
+   6. The site needs a `/pricing` page with buttons that call `POST /v1/billing/checkout` with `{ "plan": "monthly" }` and the user's access token, then go to the returned `url`; and an `/account` page with a "Manage billing" button that calls `/v1/billing/portal`. See `examples/client.ts`.
+7. **Optional daily cleanup** (Database → Extensions → enable `pg_cron`):
    ```sql
    select cron.schedule('purge-auth-guard', '17 3 * * *', 'select private.purge_auth_guard_data()');
    ```
 
 ## Running the tests
 ```bash
-# Worker (17 tests)
+# Worker (34 tests)
 cd worker && npm install && npm test && npm run typecheck
 ```
 ```bash
-# Database security rules (14 test groups) against any throwaway Postgres 15+
+# Database security rules (21 test groups) against any throwaway Postgres 15+
 psql "$DB" -f supabase/tests/00_local_supabase_stub.sql \
   -f supabase/migrations/20261214000100_core_schema.sql \
   -f supabase/migrations/20261214000200_auth_guard.sql \
-  -f supabase/tests/10_security_tests.sql
+  -f supabase/migrations/20261214000300_exercises_and_billing.sql \
+  -f supabase/tests/10_security_tests.sql \
+  -f supabase/tests/20_exercises_billing_tests.sql
 ```
 
 ## Free-plan limits to know about
@@ -100,7 +126,7 @@ psql "$DB" -f supabase/tests/00_local_supabase_stub.sql \
 - **Cloudflare Free**:
   - Workers: 100k requests/day and 10 ms CPU per request. The gateway uses well under that.
   - 5 WAF custom rules and 1 rate-limiting rule.
-- **Payments**: `subscriptions` is provider-neutral. Connect your payment provider's webhook to server code that upserts rows using the secret key.
+- **Stripe**: no monthly fee; Stripe charges per successful payment (see stripe.com/pricing).
 
 ## Website
 `site/` is plain HTML/CSS/JS with no build step. Before going live:
