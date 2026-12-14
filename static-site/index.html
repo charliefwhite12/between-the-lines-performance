@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Between the Lines Performance</title>
+  <meta name="claude:search" content="Between the Lines Performance home page: strength and conditioning coaching by Charlie White">
+  <meta name="description" content="Strength and conditioning coaching from Charlie White, CSCS, strength coach for Johns Hopkins men's lacrosse.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;1,400&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <style>
+    .home-hero { padding-block: clamp(2.5rem, 6vw, 5rem); }
+    .home-hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+    }
+    .home-hero h1 { font-size: clamp(2.5rem, 6.2vw, 4.75rem); }
+    .home-hero h1 span { display: block; }
+    .home-hero p { font-size: var(--step-1); max-width: 46ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+    .hero-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+    @media (max-width: 48rem) {
+      .home-hero .wrap { grid-template-columns: 1fr; }
+      .hero-photo { aspect-ratio: 3 / 2; }
+    }
+
+    .session { background: var(--rubber); color: var(--chalk); padding-block: clamp(3rem, 7vw, 5rem); }
+    .session h2 { color: var(--bone); }
+    .session > .wrap > p { font-size: var(--step-1); }
+    .steps { list-style: none; margin: 2.5rem 0 0; padding: 0; counter-reset: step; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
+    .steps li { counter-increment: step; border-top: 6px solid var(--jay); padding-top: 1rem; }
+    .steps li::before { content: counter(step); font-family: var(--display); font-size: var(--step-3); color: var(--bone); line-height: 1; display: block; margin-bottom: 0.5rem; }
+    .steps h3 { color: var(--chalk); font-size: var(--step-1); }
+    .steps p { font-size: var(--step--1); color: #CFCBC0; margin: 0; }
+    @media (max-width: 60rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 30rem) { .steps { grid-template-columns: 1fr; } }
+
+    .coach { padding-top: clamp(3.5rem, 8vw, 6rem); }
+    .coach .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+    .coach img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 40% 25%; border-radius: 6px; }
+    @media (max-width: 48rem) { .coach .wrap { grid-template-columns: 1fr; } }
+
+    .members { padding-top: clamp(3.5rem, 8vw, 6rem); }
+    .members .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; border-radius: 6px; padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--bone); }
+    .members h2 { font-size: var(--step-2); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <span>Between the Lines<small>Performance</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Sign in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="home-hero">
+      <div class="wrap">
+        <div>
+          <h1><span>Lift heavy.</span> <span>Sprint fast.</span> <span>Jump high.</span></h1>
+          <p>Strength and conditioning programs written for your sport and tracked like a college team's. Coached by Charlie White, strength coach for Johns Hopkins men's lacrosse.</p>
+          <div class="actions">
+            <a class="btn" href="contact.html">Ask about coaching</a>
+            <a class="btn secondary" href="about.html">Meet your coach</a>
+          </div>
+        </div>
+        <img class="hero-photo" src="assets/img/coaching-bench.jpg" alt="Charlie coaching an athlete through a bench press">
+      </div>
+    </section>
+
+    <section class="session" aria-labelledby="session-h">
+      <div class="wrap">
+        <h2 id="session-h">How every session is built</h2>
+        <p>The same order a Division I lift follows, so every block has a job.</p>
+        <ol class="steps">
+          <li><h3>Warm up</h3><p>Raise, activate, mobilize and potentiate for the day's work. It sets the energy for the room.</p></li>
+          <li><h3>Power</h3><p>Jumps, throws, plyometrics and Olympic variations that prime the main lifts.</p></li>
+          <li><h3>Big rocks</h3><p>The compound lifts that drive the most progress, picked for your sport.</p></li>
+          <li><h3>Accessories</h3><p>Fill the buckets that need it most: your position, your weak links, your history.</p></li>
+          <li><h3>Field work</h3><p>Speed, change of direction and conditioning matched to the lifting day.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="coach" aria-labelledby="coach-h">
+      <div class="wrap">
+        <img src="assets/img/coaching-intensity.jpg" alt="Charlie coaching with intensity at a field session" width="1200" height="1500" loading="lazy">
+        <div>
+          <h2 id="coach-h">Coached by Charlie White, CSCS</h2>
+          <p>Charlie coaches Johns Hopkins men's lacrosse and has trained athletes at George Washington, University of Maryland football, Salisbury and Team USA Lacrosse. He won a national title as a player at Salisbury in 2023.</p>
+          <p>Between the Lines athletes get the same approach: a needs analysis of your sport, testing to set baselines, and programs adjusted from the numbers.</p>
+          <a class="btn secondary" href="about.html">Read Charlie's story</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="members" aria-labelledby="members-h">
+      <div class="wrap">
+        <div>
+          <h2 id="members-h">Already training with us?</h2>
+          <p>Sign in to see the programs your coach prescribed and pick up where you left off. Your progress saves to your account.</p>
+          <a class="btn" href="login.html">Sign in</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>Between the Lines Performance</strong></p>
+        <p>Coaching by Charlie White, CSCS. <a href="contact.html">Get in touch</a>.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Between the Lines Performance</title>
+  <meta name="claude:search" content="Contact Between the Lines Performance: coaching and membership inquiry form">
+  <meta name="description" content="Ask about coaching, programs or memberships at Between the Lines Performance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;1,400&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    .contact-side .photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <span>Between the Lines<small>Performance</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html" aria-current="page">Contact</a></li>
+          <li><a href="login.html">Sign in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <h1>Talk training</h1>
+      <p>Tell Charlie about your sport, your goals and where you're training. You'll get a reply by email.</p>
+    </div>
+
+    <div class="wrap split">
+      <form id="inquiry-form" class="form panel" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required maxlength="120">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+        </div>
+        <div class="field">
+          <label for="category">What it's about</label>
+          <select id="category" name="category">
+            <option value="program">Coaching or a program</option>
+            <option value="subscription">Membership or subscription</option>
+            <option value="billing">Billing</option>
+            <option value="technical">Trouble with my account</option>
+            <option value="general">Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required minlength="10" maxlength="5000"></textarea>
+          <span class="hint">Your sport, position, age and training history help.</span>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="website">Leave this empty</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>
+        <button class="btn" type="submit">Send message</button>
+        <p id="inquiry-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="contact-side">
+        <img class="photo" src="assets/img/coaching-talk.jpg" alt="Charlie talking with athletes before a lift" width="1200" height="1500" loading="lazy">
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>Between the Lines Performance</strong></p>
+        <p>Coaching by Charlie White, CSCS.</p>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/contact.js"></script>
+</body>
+</html>

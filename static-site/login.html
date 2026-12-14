@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Between the Lines Performance</title>
+  <meta name="claude:search" content="Athlete sign-in for Between the Lines Performance prescribed programs">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;1,400&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    .signin-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+    .account-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .account-head h2 { margin: 0; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <span>Between the Lines<small>Performance</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html" aria-current="page">Sign in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="signed-out" class="wrap split page-head">
+      <div class="panel">
+        <h1 style="font-size: var(--step-3)">Sign in</h1>
+        <p>See your prescribed programs and saved progress.</p>
+        <button id="google" class="btn google" type="button">Continue with Google</button>
+        <p class="divider-or">or</p>
+        <form id="login-form" class="form" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>
+          <button class="btn" type="submit">Sign in</button>
+          <p id="login-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <p>New athlete? <a href="contact.html">Ask about coaching</a> and Charlie will set up your account.</p>
+      </div>
+      <img class="signin-photo" src="assets/img/coaching-field.jpg" alt="Charlie coaching athletes during field work" loading="lazy">
+    </div>
+
+    <section id="signed-in" class="wrap page-head" hidden>
+      <div class="account-head">
+        <h2>Welcome back, <span id="athlete-name"></span></h2>
+        <button id="sign-out" class="btn secondary" type="button">Sign out</button>
+      </div>
+      <h3>Your programs</h3>
+      <ul id="program-list" class="program-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <p><strong>Between the Lines Performance</strong></p>
+        <p>Coaching by Charlie White, CSCS. <a href="contact.html">Get in touch</a>.</p>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/login.js"></script>
+</body>
+</html>
