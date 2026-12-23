@@ -1,0 +1,162 @@
+/* Athlete app: Video, Swap and Form guide buttons, the swap list, and the movement that makes the app feel alive.
+   Loads after athlete.css. Everything that moves is turned off for people who ask for reduced motion (bottom). */
+body.ax { --spring: cubic-bezier(.2,1.4,.4,1); --glide: cubic-bezier(.16,1,.3,1); }
+
+/* ---------- Video, Swap, Form guide ---------- */
+.ax-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ax-screen .ax-act { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 1rem 0 .8rem; border-radius: 99px; font-weight: 600; font-size: .9375rem; color: #e6f6ff;
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); transition: background .2s, border-color .2s, transform .2s var(--spring); }
+.ax-act .ax-i { width: 1.1rem; height: 1.1rem; color: #8adcff; }
+.ax-act:first-child { background: linear-gradient(180deg, rgba(92,200,255,.3), rgba(92,200,255,.16)) !important; border-color: rgba(92,200,255,.55) !important; color: #fff !important; }
+.ax-act:first-child .ax-i { color: #fff; }
+.ax-act:hover { background: rgba(255,255,255,.16) !important; border-color: rgba(255,255,255,.3) !important; }
+.ax-act:active { transform: scale(.95); }
+
+.ax-screen .ax-was { display: flex; align-items: center; gap: .55rem; padding: .55rem .6rem .55rem .8rem; border-radius: .9rem; font-size: .9375rem; color: var(--ice-2); background: rgba(255,196,107,.1); border: 1px solid rgba(255,196,107,.35); }
+.ax-was > .ax-i { width: 1.1rem; height: 1.1rem; color: #ffc46b; } .ax-was > span { flex: 1; } .ax-was b { color: #fff; font-weight: 600; }
+.ax-screen .ax-was button { min-height: 2.25rem; padding: 0 .9rem; border-radius: 99px; font-weight: 600; font-size: .875rem; background: rgba(255,255,255,.12); }
+.ax-swap-tag { display: inline-block; margin-right: .45rem; padding: .05rem .5rem; border-radius: 99px; font-style: normal; font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: #ffd598; background: rgba(255,196,107,.16); border: 1px solid rgba(255,196,107,.4); vertical-align: .08em; }
+
+/* Swap sheet */
+.ax-sheet .ax-swap-why { color: var(--ice-2); font-size: 1rem; line-height: 1.45; margin-top: -.4rem; }
+.ax-tabs { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding: .25rem; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); scroll-snap-type: x proximity; } .ax-tabs::-webkit-scrollbar { display: none; } .ax-tabs[hidden] { display: none; }
+.ax-tabs button { flex: none; scroll-snap-align: start; min-height: 2.25rem; padding: 0 .95rem; border-radius: 99px; font: 600 .875rem var(--body); white-space: nowrap; color: var(--ice-2); background: transparent; border: 0; cursor: pointer; transition: background .25s var(--glide), color .2s, box-shadow .25s; }
+.ax-tabs button:hover { color: #fff; }
+.ax-tabs button[aria-selected="true"] { color: #04111f; background: #5cc8ff; box-shadow: 0 4px 14px rgba(92,200,255,.35); }
+.ax-tabs .ax-tab-choice[aria-selected="true"] { background: linear-gradient(135deg, #8ff5c4, #5cc8ff); }
+.ax-swap-eyebrow { display: block; font-style: normal; font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8adcff; margin-bottom: .05rem; } .ax-swap-eyebrow.pick { color: #5cf2a8; }
+.ax-swaps { display: grid; gap: .5rem; }
+.ax-swaps-wait { padding: 1.5rem 0; text-align: center; color: var(--ice-2); }
+.ax-swaps li { animation: ax-rise .45s calc(var(--i, 0) * 40ms) var(--glide) backwards; }
+.ax-swap, .ax-swap-back { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.75rem; padding: .6rem .75rem .6rem .6rem; border-radius: 1.1rem; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border: 1px solid var(--edge); transition: transform .2s var(--spring), border-color .2s, background .2s; }
+.ax-swap:hover, .ax-swap-back:hover { border-color: rgba(92,200,255,.6); background: linear-gradient(135deg, rgba(92,200,255,.2), rgba(255,255,255,.05)); }
+.ax-swap:active, .ax-swap-back:active { transform: scale(.98); }
+.ax-swap.on { border-color: #5cc8ff; box-shadow: inset 0 0 0 1px #5cc8ff; }
+.ax-swap > span:nth-child(2) { flex: 1; min-width: 0; } .ax-swap b { display: block; font-weight: 600; color: #fff; overflow-wrap: anywhere; } .ax-swap small { display: block; margin-top: .1rem; font-size: .8125rem; }
+.ax-swap em { font-style: normal; font-weight: 600; color: #5cf2a8; }
+.ax-swap > .ax-i { width: 1.1rem; height: 1.1rem; color: var(--ice-3); transition: transform .2s; } .ax-swap:hover > .ax-i { transform: translateX(3px); }
+.ax-swap-kit { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .8rem; font: 600 .8125rem var(--display); letter-spacing: .04em; color: #04111f; background: linear-gradient(160deg, #a6e4ff, #3ab4ff); }
+.ax-swap-kit[data-kit="Bodyweight"] { background: linear-gradient(160deg, #a9f5cd, #36c97f); } .ax-swap-kit[data-kit="Band"] { background: linear-gradient(160deg, #ffe0a8, #ffb347); } .ax-swap-kit[data-kit="Kettlebell"], .ax-swap-kit[data-kit="Med ball"] { background: linear-gradient(160deg, #d8c7ff, #9b7bff); } .ax-swap-kit[data-kit="Machine"] { background: linear-gradient(160deg, #e4ecf5, #9fb3c9); } .ax-swap-kit[data-kit="Barbell"] { background: linear-gradient(160deg, #ffc2b8, #ff7a66); }
+.ax-swap-back { background: rgba(255,196,107,.1); border-color: rgba(255,196,107,.4); } .ax-swap-back .ax-i { color: #ffc46b; } .ax-swap-back b { color: #fff; }
+.ax-sheet .ax-swap-note { font-size: .8125rem; color: var(--ice-2); text-align: center; }
+.ax-video-live { background: #000; } .ax-sheet .ax-yt { display: inline-flex; align-items: center; gap: .45rem; justify-self: start; min-height: 2.75rem; font-weight: 600; color: #9be0ff; text-decoration: none; } .ax-yt .ax-i { width: 1.1rem; height: 1.1rem; }
+
+/* ---------- Movement ---------- */
+@keyframes ax-rise { from { opacity: 0; transform: translateY(.9rem); } }
+@keyframes ax-fade { from { opacity: 0; } }
+@keyframes ax-slide { from { opacity: 0; transform: translateX(1.75rem); } }
+@keyframes ax-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes ax-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes ax-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(67,224,143,0); } 40% { box-shadow: 0 0 0 .5rem rgba(67,224,143,.18); } }
+@keyframes ax-flash { 0% { background-color: rgba(255,196,107,.22); } 100% { background-color: transparent; } }
+
+/* Each screen builds in, top to bottom */
+.ax-body > * { animation: ax-rise .6s var(--glide) backwards; }
+.ax-body > :nth-child(2) { animation-delay: .06s; } .ax-body > :nth-child(3) { animation-delay: .12s; } .ax-body > :nth-child(4) { animation-delay: .18s; } .ax-body > :nth-child(n+5) { animation-delay: .24s; }
+.ax-stack > * { animation: ax-rise .5s var(--glide) backwards; }
+.ax-plan > * { animation: ax-fade .35s ease-out backwards; }
+
+/* Opening a workout slides it in; its exercises follow one after another */
+.ax-top { animation: ax-fade .35s ease-out backwards; }
+.ax-top + .ax-body > * { animation-name: ax-slide; }
+.ax-list .ax-ex { animation: ax-rise .55s var(--glide) backwards; }
+.ax-list .ax-block:nth-child(2) .ax-ex { animation-delay: .05s; } .ax-list .ax-block:nth-child(3) .ax-ex { animation-delay: .1s; } .ax-list .ax-block:nth-child(4) .ax-ex { animation-delay: .15s; } .ax-list .ax-block:nth-child(n+5) .ax-ex { animation-delay: .2s; }
+.ax-foot { animation: ax-rise .5s .2s var(--glide) backwards; }
+
+/* Opening an exercise: the pieces cascade in */
+.ax-open { animation: none; }
+.ax-open > * { animation: ax-rise .4s var(--glide) backwards; }
+.ax-open > :nth-child(2) { animation-delay: .04s; } .ax-open > :nth-child(3) { animation-delay: .08s; } .ax-open > :nth-child(4) { animation-delay: .12s; } .ax-open > :nth-child(n+5) { animation-delay: .16s; }
+.ax-main > .ax-i { transition: transform .35s var(--spring); }
+.ax-ex.ax-swapped-now { animation: ax-flash 1.2s ease-out; border-radius: 1rem; }
+
+/* Checking off a set */
+.ax-check[aria-pressed="true"] { animation: ax-pop .4s var(--spring); }
+.ax-check.big[aria-pressed="true"] { animation: ax-pop .4s var(--spring), ax-glow .9s .1s ease-out; }
+.ax-screen .ax-sets li { border-radius: .9rem; transition: background-color .3s; }
+.ax-screen .ax-sets li.on { background: linear-gradient(90deg, transparent 0 40%, rgba(67,224,143,.16) 50%, transparent 60%) 100% 0 / 250% 100% no-repeat; animation: ax-sweep .8s ease-out 1 both; }
+.ax-ex .ax-main > span:first-child > b { transition: color .3s; }
+.ax-ring { transition: --p .8s var(--glide), box-shadow .6s; } .ax-ring.full { box-shadow: 0 0 22px rgba(67,224,143,.45); }
+
+/* Buttons and cards answer the finger */
+.ax-screen .ax-panel { transition: transform .25s var(--spring), border-color .25s; }
+.ax-screen .ax-hero:hover { border-color: rgba(92,200,255,.5); }
+.ax-screen .ax-row, .ax-screen .ax-day, .ax-screen .ax-cell, .ax-screen .ax-tile, .ax-screen .ax-round { transition: transform .2s var(--spring), background-color .2s, border-color .2s; }
+.ax-screen :is(.ax-row, .ax-day, .ax-cell, .ax-round, .ax-main):active { transform: scale(.96); }
+.ax-screen .ax-cta { position: relative; overflow: hidden; transition: transform .2s var(--spring), background .2s, box-shadow .3s; }
+.ax-screen .ax-cta:not(.quiet) { box-shadow: 0 10px 28px -10px rgba(92,200,255,.8); }
+.ax-screen .ax-cta:not(.quiet)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat; animation: ax-sweep 3.2s 1s ease-in-out infinite; pointer-events: none; }
+.ax-day[aria-pressed="true"] b, .ax-cell[aria-pressed="true"] b { animation: ax-pop .35s var(--spring); }
+
+/* Bottom menu: the highlight glides to the tab you pick */
+.ax-nav { position: sticky; isolation: isolate; }
+.ax-nav-pill { position: absolute; z-index: -1; top: .3rem; bottom: .3rem; left: calc(.3rem + var(--tab, 0) * (100% - .6rem) / 4); width: calc((100% - .6rem) / 4); border-radius: 99px; background: rgba(92,200,255,.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); animation: ax-pill .45s var(--glide) backwards; }
+@keyframes ax-pill { from { opacity: .4; transform: scaleX(.6); } }
+.ax-screen .ax-nav button[aria-current] { background: none; }
+.ax-nav button[aria-current] .ax-i { animation: ax-pop .4s var(--spring); }
+
+/* Progress bars grow from the floor */
+.ax-bars i { transform-origin: bottom; animation: ax-grow .8s calc(var(--i, 0) * 60ms) var(--glide) backwards; } @keyframes ax-grow { from { transform: scaleY(0); } }
+
+/* Sheets rise with a little spring */
+.ax-sheet[open] { animation: ax-up .4s var(--glide); } .ax-sheet[open]::backdrop { animation: ax-fade .3s ease-out; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.ax-sheet-in > * { animation: ax-rise .45s var(--glide) backwards; } .ax-sheet-in > :nth-child(2) { animation-delay: .05s; } .ax-sheet-in > :nth-child(3) { animation-delay: .1s; } .ax-sheet-in > :nth-child(n+4) { animation-delay: .14s; }
+
+body.ax .toast { transition: transform .35s var(--spring), opacity .25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-screen *, .ax-sheet, .ax-sheet *, .ax-sheet::backdrop, .ax-nav-pill { animation: none !important; transition: none !important; }
+}
+
+/* Workout board: streak under the title, a live fire flame, and finished boxes that burn hotter as the streak grows */
+.ax-screen .ax-board { display: flex; flex-direction: column; }
+.ax-board > .ax-board-top { order: 0; } .ax-board > .ax-board-sub { order: 1; } .ax-board > .ax-streak { order: 2; } .ax-board > .ax-wall { order: 3; } .ax-board > :not(.ax-board-top, .ax-board-sub, .ax-streak, .ax-wall) { order: 4; }
+.ax-screen .ax-board .ax-streak { --heat: 0; margin: 0 0 1rem; padding: .6rem .85rem .6rem .6rem; border-radius: 1rem; background: linear-gradient(120deg, rgba(255,122,26,calc(.16 + .14 * var(--heat))), rgba(232,52,12,.04) 70%); border: 1px solid rgba(255,154,61,calc(.28 + .3 * var(--heat))); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.ax-screen .ax-board .ax-streak .ax-i { width: 2.75rem; height: 2.75rem; padding: .2rem; border-radius: 50%; overflow: visible; background: radial-gradient(circle at 50% 75%, rgba(255,140,40,calc(.3 + .25 * var(--heat))), rgba(255,90,20,.06) 66%, transparent 72%); animation: ax-ember 2.4s ease-in-out infinite; }
+.ax-streak .fl-b, .ax-streak .fl-o, .ax-streak .fl-m, .ax-streak .fl-c { transform-box: fill-box; transform-origin: 50% 100%; }
+.ax-screen .ax-board .ax-streak .fl-b { animation: ax-fl-b 2.3s ease-in-out infinite; }
+.ax-screen .ax-board .ax-streak .fl-o { animation: ax-fl-o 1.7s ease-in-out infinite; }
+.ax-screen .ax-board .ax-streak .fl-m { animation: ax-fl-m 1.15s ease-in-out infinite; }
+.ax-screen .ax-board .ax-streak .fl-c { animation: ax-fl-c .8s ease-in-out infinite; }
+.ax-screen .ax-board .ax-streak .fl-s { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: ax-spark 2s ease-out infinite; } .ax-screen .ax-board .ax-streak .fl-s2 { animation-delay: 1s; animation-duration: 2.5s; }
+.ax-screen .ax-board .ax-streak.cold { background: linear-gradient(120deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 70%); border-color: rgba(255,255,255,.14); }
+.ax-screen .ax-board .ax-streak.cold .ax-i { opacity: .75; filter: saturate(.35); }
+.ax-screen .ax-board .ax-streak.cold :is(.fl-b, .fl-o, .fl-m, .fl-c) { animation-duration: 3.2s, 2.6s, 2s, 1.5s; }
+@keyframes ax-fl-b { 0%, 100% { transform: skewX(3deg) scale(1, 1); opacity: .85; } 35% { transform: skewX(-6deg) scale(.96, 1.12); opacity: .6; } 70% { transform: skewX(5deg) scale(1.03, .95); opacity: .9; } }
+@keyframes ax-fl-o { 0%, 100% { transform: skewX(0) scale(1, 1); } 20% { transform: skewX(-4deg) scale(.98, 1.06); } 45% { transform: skewX(3deg) scale(1.02, .97); } 70% { transform: skewX(-2deg) scale(.99, 1.04); } }
+@keyframes ax-fl-m { 0%, 100% { transform: skewX(2deg) scale(1, 1); } 30% { transform: skewX(-5deg) scale(.95, 1.1); } 60% { transform: skewX(4deg) scale(1.04, .94); } }
+@keyframes ax-fl-c { 0%, 100% { transform: scale(1, 1); opacity: .9; } 50% { transform: scale(.9, 1.14); opacity: 1; } }
+@keyframes ax-spark { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(1px, -8px) scale(.3); } }
+@keyframes ax-ember { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,110,30,.5)); } 50% { filter: drop-shadow(0 0 12px rgba(255,160,50,.85)); } }
+
+.ax-screen .ax-board .ax-wall { gap: .45rem; padding: .6rem; border-radius: 1.1rem; background: rgba(5,12,24,.28); border: 1px solid var(--hair); }
+.ax-screen .ax-board .ax-wk { padding: .2rem .25rem; border-radius: .8rem; }
+.ax-screen .ax-board .ax-wk small { font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ice-3); }
+.ax-screen .ax-board .ax-wk.now { background: rgba(255,140,40,.08); box-shadow: inset 0 0 0 1px rgba(255,154,61,.3); } .ax-screen .ax-board .ax-wk.now small { color: #fff; }
+.ax-screen .ax-board .ax-tile { --h: 0; height: 2rem; border-radius: .6rem; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); transition: transform .15s, border-color .15s; }
+.ax-screen .ax-board .ax-tile:hover { transform: translateY(-1px); }
+/* A finished box starts warm gold and turns a deeper, glowing orange-red the longer the streak has run */
+.ax-screen .ax-board .ax-tile.lit { border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.5L12 5.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.1rem no-repeat, radial-gradient(120% 90% at 30% 0, rgba(255,255,255,.42), transparent 55%), linear-gradient(165deg, color-mix(in oklab, #ffc24d, #ff8a1f calc(var(--h) * 100%)), color-mix(in oklab, #f08a1c, #d9270b calc(var(--h) * 100%)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.18), 0 3px calc(8px + 12px * var(--h)) calc(-3px + 2px * var(--h)) rgba(255,110,30,calc(.4 + .5 * var(--h))); }
+.ax-screen .ax-board .ax-tile.lit.hot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(0deg, rgba(255,230,120,.35), transparent 60%); animation: ax-hot 1.8s ease-in-out infinite; pointer-events: none; }
+@keyframes ax-hot { 0%, 100% { opacity: .2; } 50% { opacity: .8; } }
+.ax-screen .ax-board .ax-tile.half { border-color: rgba(255,154,61,.6); background: linear-gradient(90deg, #ffa733 0 50%, rgba(255,255,255,.04) 50%); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.ax-screen .ax-board .ax-tile.today:not(.lit, .half) { border: 2px solid #ff9a3d; background: rgba(255,140,40,.14); animation: ax-today 2s ease-in-out infinite; }
+@keyframes ax-today { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,140,40,.45); } 50% { box-shadow: 0 0 0 4px rgba(255,140,40,0); } }
+.ax-screen .ax-board .ax-wk > i { height: 2rem; border-radius: .6rem; border: 1px dashed rgba(255,255,255,.08); }
+.ax-screen .ax-moved[hidden] { display: none; }
+/* The fun fact fades out, then the next one fades in, every few seconds */
+.ax-screen .ax-moved small.ax-fact { display: block; min-height: 1.3em; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; will-change: opacity, transform; }
+.ax-screen .ax-moved small.ax-fact.ax-fact-out { opacity: 0; transform: translateY(-.3rem); filter: blur(2px); }
+
+/* Board look (Charlie, Dec 22): only the flame is orange. The streak card is plain glass and finished days are green checks that get richer as the streak grows. */
+.ax-screen .ax-board .ax-streak { background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 70%); border: 1px solid rgba(255,255,255,.14); }
+.ax-screen .ax-board .ax-streak .ax-i { background: none; }
+.ax-screen .ax-board .ax-wk.now { background: rgba(46,212,122,.08); box-shadow: inset 0 0 0 1px rgba(46,212,122,.32); }
+.ax-screen .ax-board .ax-tile.lit { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.5L12 5.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.1rem no-repeat, radial-gradient(120% 90% at 30% 0, rgba(255,255,255,.4), transparent 55%), linear-gradient(165deg, color-mix(in oklab, #5fe39a, #22c76b calc(var(--h) * 100%)), color-mix(in oklab, #22b866, #0f8f4c calc(var(--h) * 100%)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.18), 0 3px calc(8px + 12px * var(--h)) calc(-3px + 2px * var(--h)) rgba(46,212,122,calc(.35 + .45 * var(--h))); }
+.ax-screen .ax-board .ax-tile.lit.hot::before { background: linear-gradient(0deg, rgba(180,255,210,.35), transparent 60%); }
+.ax-screen .ax-board .ax-tile.half { border-color: rgba(46,212,122,.6); background: linear-gradient(90deg, #2ed47a 0 50%, rgba(255,255,255,.04) 50%); }
+.ax-screen .ax-board .ax-tile.today:not(.lit, .half) { border-color: #2ed47a; background: rgba(46,212,122,.14); }
+@keyframes ax-today { 0%, 100% { box-shadow: 0 0 0 0 rgba(46,212,122,.45); } 50% { box-shadow: 0 0 0 4px rgba(46,212,122,0); } }

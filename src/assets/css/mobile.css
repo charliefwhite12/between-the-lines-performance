@@ -1,0 +1,77 @@
+/* Phone and small-tablet polish. Loaded last on every page.
+   One title scale for the whole site, so headings match from page to page:
+     page title  >  section title  >  feature title  >  card title  >  step title */
+
+.m-br { display: none; }
+
+@media (max-width: 64rem) {
+  /* Exercise demo (RDL) card: upright and full width, like the cards around it */
+  .app-stage .lg-video { transform: none; width: min(100%, 22rem); }
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --m-page: min(2.75rem, 11vw);
+    --m-section: min(1.875rem, 7.5vw);
+    --m-feature: min(1.625rem, 6.5vw);
+    --m-card: 1.25rem;
+    --m-step: 1.125rem;
+  }
+
+  /* Deliberate line breaks, phones only */
+  .m-br { display: inline; }
+
+  h1, h2, h3, h4 { text-wrap: balance; }
+
+  /* Page titles */
+  .hero h1, .page-head h1, .hub-hero h1, .about-hero h1, .split h1 { font-size: var(--m-page) !important; line-height: 1.04; max-width: none; margin-bottom: 1.25rem; }
+  .hero p { margin-top: 1.25rem; }
+  .actions { margin-top: 2rem; }
+
+  /* Section titles */
+  h2, .sec-head h2, .app-copy h2, .coach-copy h2, .story-title { font-size: var(--m-section); line-height: 1.1; }
+  .sec-head p, .band > .wrap > p.lede, .lede, .how-sub, .page-head p, .hub-hero p, .cta-band p { font-size: 1.125rem; }
+  .hub-hero .app-note { font-size: 1rem; }
+  .sec-head p { margin-top: 0.75rem; }
+  .page-head .legal-date { font-size: var(--step--1); }
+
+  /* Titles inside feature panels and closing banners */
+  .pair h2, .members h2, .panel h2, .policy h2, .levels-head h3, .track-head h3,
+  .cta-band h2, .cta-band h2:has(.nw) { font-size: var(--m-feature); line-height: 1.12; white-space: normal; }
+
+  /* Card titles */
+  .cards h3, .phases h3, .levels-grid h4, .offer h3 { font-size: var(--m-card); line-height: 1.2; letter-spacing: 0.03em; white-space: normal; }
+  .track-steps h4 { font-size: var(--m-step); line-height: 1.25; }
+
+  /* Each sentence of the statement gets its own line */
+  .statement p { font-size: min(1.75rem, 7vw); line-height: 1.25; max-width: none; text-wrap: nowrap; }
+
+  /* Story title: the br elements set the lines */
+  .story-title span { display: inline; white-space: normal; }
+  .story-lede { font-size: min(1.375rem, 5.6vw); line-height: 1.25; text-wrap: balance; }
+  .nb { white-space: nowrap; }
+}
+
+@media (max-width: 44rem) {
+  /* School logos: true circles, all the same size */
+  .plate { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .plate-logo { width: 3.5rem; height: 3.5rem; aspect-ratio: 1; padding: 0.55rem; }
+  .plate-body h3 { margin-bottom: 0.3em; }
+}
+
+@media (max-width: 22.4rem) {
+  /* Smallest phones: keep the app preview inside the screen */
+  .hub-hero .wrap.with-app, .app-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .app-stage .lg-phone, .app-stage.mini .lg-phone { zoom: 0.82; }
+}
+
+@media (max-width: 48rem) {
+  a[href^="mailto:"]:not(.btn) { overflow-wrap: anywhere; }
+}
+
+/* Contact form */
+@media (max-width: 48rem) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .form .field, .form input, .form select, .form textarea { min-width: 0; max-width: 100%; }
+  .form .status a { display: block; font-size: min(1rem, 3.4vw); }
+}

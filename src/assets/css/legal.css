@@ -1,0 +1,71 @@
+/* Legal pages (terms, privacy, policies): a calm reading layout.
+   Short header, tabs between the three pages, a contents list that stays in view, and one card per section. */
+.legal-hero { padding-block: clamp(2.5rem, 6vw, 4rem) clamp(1.5rem, 4vw, 2.5rem); }
+.legal-hero h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); margin-bottom: .35em; }
+.legal-hero p { font-size: var(--step-0); max-width: 60ch; margin: 0; }
+.legal-hero .legal-date { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.25rem; padding: .35rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03); font-size: var(--step--1); color: var(--chalk-2); }
+.legal-hero .legal-date::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--sky); }
+
+.legal-tabs { display: flex; gap: .35rem; margin-top: 1.75rem; padding: .3rem; width: fit-content; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03); scrollbar-width: none; }
+.legal-tabs a { flex: none; padding: .55rem 1.1rem; border-radius: 999px; color: var(--chalk-2); text-decoration: none; font-size: var(--step--1); font-weight: 600; transition: background-color .15s, color .15s; }
+.legal-tabs a:hover { color: var(--chalk); background: rgba(255,255,255,.06); }
+.legal-tabs a[aria-current="page"] { background: var(--sky); color: var(--ink); }
+
+.legal-body { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem); border-top: 1px solid var(--line); }
+.legal-grid { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 46rem); gap: clamp(2rem, 5vw, 4.5rem); justify-content: start; align-items: start; }
+
+.legal-toc { position: sticky; top: 6.5rem; max-height: calc(100vh - 8rem); overflow-y: auto; scrollbar-width: thin; }
+.legal-toc p { margin: 0 0 .75rem; font-size: var(--step--1); font-weight: 600; color: var(--mute); }
+.legal-toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; border-left: 1px solid var(--line); }
+.legal-toc li { counter-increment: toc; }
+.legal-toc a { display: flex; gap: .65rem; padding: .4rem 0 .4rem 1rem; margin-left: -1px; border-left: 2px solid transparent; color: var(--chalk-2); text-decoration: none; font-size: .9rem; line-height: 1.35; transition: color .15s, border-color .15s; }
+.legal-toc a::before { content: counter(toc, decimal-leading-zero); color: var(--mute); font-variant-numeric: tabular-nums; font-size: .8rem; padding-top: .1rem; }
+.legal-toc a:hover, .legal-toc a.on { color: var(--chalk); border-left-color: var(--sky); }
+.legal-toc a.on::before { color: var(--sky); }
+
+.legal-main { counter-reset: sec; }
+.legal-main .notice { margin: 0 0 1.5rem; max-width: none; font-size: .95rem; }
+.legal-main .policy { display: block; counter-increment: sec; padding: clamp(1.25rem, 3vw, 1.75rem); margin-bottom: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015)); scroll-margin-top: 6.5rem; }
+.legal-main .policy h2 { display: flex; align-items: baseline; gap: .75rem; font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.15; margin-bottom: 1rem; }
+.legal-main .policy h2::before { content: counter(sec, decimal-leading-zero); font-family: var(--body); font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: var(--sky); font-variant-numeric: tabular-nums; }
+.legal-main .policy ul { list-style: none; padding: 0; margin: 0; color: var(--chalk-2); }
+.legal-main .policy li { position: relative; padding-left: 1.25rem; line-height: 1.65; }
+.legal-main .policy li + li { margin-top: .7rem; }
+.legal-main .policy li::before { content: ""; position: absolute; left: 0; top: .7em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--sky); opacity: .8; }
+.legal-main .policy strong { color: var(--chalk); font-weight: 600; }
+.legal-main > .notice:last-child { margin-top: 2rem; }
+
+/* Policies page: the paperwork list */
+.legal-main .legal-docs { margin-bottom: 2.5rem; }
+.legal-main .legal-docs h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: .5rem; }
+.legal-main .legal-docs .lede { font-size: var(--step-0); margin: 0; }
+.legal-main .legal-docs .docs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; margin-top: 1.25rem; }
+.legal-main .legal-docs .docs li { padding: 1.1rem 1.25rem; font-size: .95rem; color: var(--chalk-2); grid-row: auto; display: block; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,.025); }
+.legal-main .legal-docs .docs strong { font-size: 1rem; margin-bottom: .35rem; }
+.legal-main .legal-docs .docs strong::before { margin-bottom: .75rem; }
+
+/* Phones and tablets: the contents list folds into a menu */
+@media (max-width: 60rem) {
+  .legal-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .legal-toc { position: static; max-height: none; overflow: visible; }
+  .legal-toc details { border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,.03); }
+  .legal-toc summary { padding: .9rem 1.1rem; cursor: pointer; font-weight: 600; color: var(--chalk); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .legal-toc summary::-webkit-details-marker { display: none; }
+  .legal-toc summary::after { content: ""; width: 1rem; height: 1rem; background: var(--chev) center / contain no-repeat; transition: rotate .25s; }
+  .legal-toc details[open] summary::after { rotate: 180deg; }
+  .legal-toc details ol { border: 0; padding: 0 .6rem .6rem; }
+  .legal-toc details a { border: 0; padding: .55rem .5rem; }
+  .legal-toc > p { display: none; }
+}
+@media (min-width: 60.01rem) {
+  .legal-toc summary { display: none; }
+  .legal-toc details > ol { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .legal-tabs a, .legal-toc a { transition: none; } }
+.legal-main h2[id], #docs { scroll-margin-top: 6.5rem; }
+.legal-toc li.nonum { counter-increment: none; }
+.legal-toc li.nonum a::before { content: "—"; }
+@media (max-width: 40rem) {
+  .legal-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 1rem; }
+  .legal-tabs a { padding: .6rem .4rem; border-radius: .75rem; text-align: center; font-size: .8rem; line-height: 1.25; display: flex; align-items: center; justify-content: center; }
+}
