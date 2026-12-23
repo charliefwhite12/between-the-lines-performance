@@ -101,7 +101,7 @@ strong { color: var(--chalk); }
    The negative margin hangs the bar outside, so the words still line up with the text above. */
 .mark { display: inline-block; white-space: nowrap; color: var(--ink); background: var(--sky); padding: 0.06em 0.2em 0.1em; margin: 0.06em -0.2em 0; border-radius: 0.09em; }
 .mark.mid { margin-inline: 0; }
-p > .mark { font-weight: 600; padding: 0.02em 0.3em; margin-block: 0; border-radius: 0.2em; }
+p > .mark, .line > .mark { font-weight: 600; padding: 0.02em 0.3em; margin-block: 0; border-radius: 0.2em; }
 p > .mark:not(.mid) { margin-inline: -0.3em 0; }
 .ambient { background-image: radial-gradient(50% 60% at 50% 0, rgba(6,169,231,0.07) 0%, rgba(6,169,231,.059) 17.5%, rgba(6,169,231,.035) 35%, rgba(6,169,231,.011) 52.5%, transparent 70%); }
 
@@ -177,7 +177,7 @@ p > .mark:not(.mid) { margin-inline: -0.3em 0; }
 .site-footer .foot-base { }
 .site-footer .foot-base .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.5rem; }
 .site-footer .foot-base p { font-size: 0.8125rem; font-weight: 500; color: var(--mute); max-width: none; }
-.site-footer .foot-note { max-width: 70ch !important; }
+.site-footer .foot-note { max-width: none !important; }
 @media (max-width: 48rem) { .site-footer .wrap { grid-template-columns: 1fr; } }
 
 /* ---------- Forms ---------- */
@@ -690,8 +690,14 @@ body { -webkit-tap-highlight-color: rgba(92,200,255,0.18); }
 
 /* Clean line breaks: even out headings, no single-word last lines */
 h1, h2, h3, h4, .lede, .title, .role, .coach-tag, figcaption, blockquote p, .when { text-wrap: balance; }
-p, li, dd { text-wrap: pretty; }
-.nw { white-space: nowrap; }
+/* Lines break evenly, so no word is left alone on the last one */
+main, footer, p, li, dd { text-wrap: balance; }
+.chat .bubble, .coach-copy > p, .story p, .plate p { text-wrap: pretty; }
+@media (max-width: 40rem) { .legal-main :is(p, li) { text-wrap: pretty; } }
+.site-footer a[href^="mailto:"], main a[href^="mailto:"]:not(.btn) { white-space: nowrap; }
+.nw, .nb { white-space: nowrap; }
+.line { display: block; }
+.line:has(.mark) { font-size: min(1em, 4.2vw); }
 @media (max-width: 48rem) {
   .pair { grid-template-columns: minmax(0, 1fr) !important; }
   .pair h2 { font-size: 1.75rem; line-height: 1.05; }
@@ -711,3 +717,4 @@ p, li, dd { text-wrap: pretty; }
 
 /* The page-top glow melts into the page instead of stopping at a line */
 .hub-hero::before, .about-hero::before { -webkit-mask-image: linear-gradient(transparent 0%, rgba(0,0,0,.16) 6%, rgba(0,0,0,.5) 12%, rgba(0,0,0,.84) 18%, #000 24%, #000 52%, rgba(0,0,0,.84) 64%, rgba(0,0,0,.5) 76%, rgba(0,0,0,.16) 88%, transparent 100%); mask-image: linear-gradient(transparent 0%, rgba(0,0,0,.16) 6%, rgba(0,0,0,.5) 12%, rgba(0,0,0,.84) 18%, #000 24%, #000 52%, rgba(0,0,0,.84) 64%, rgba(0,0,0,.5) 76%, rgba(0,0,0,.16) 88%, transparent 100%); }
+@media (min-width: 48.01rem) and (max-width: 64rem) { .compare tbody th { padding-inline: 1rem .5rem; font-size: 1rem; letter-spacing: .02em; } }

@@ -1,7 +1,7 @@
 // Video and Swap for one exercise in a workout.
 // Video plays the YouTube demo in a sheet. Swap lists exercises that train the same thing with other equipment,
 // so an athlete without a barbell (or a machine, or a bench) can still do the work. Swaps are saved with the workout.
-import { sb, ok, h } from "./lib.js?v=2";
+import { sb, ok, h } from "./lib.js?v=3";
 
 const LIB_COLS = "id, name, category, level, equipment, primary_muscles, video_url";
 export const FULL_COLS = "id, name, category, equipment, primary_muscles, video_url, coaching_cues, instructions, purpose, common_mistakes, easier, harder, source_name, source_url";

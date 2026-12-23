@@ -39,6 +39,10 @@ export function ok({ data, error }) {
 }
 
 // Builds page elements. Text is always inserted as text, never as HTML.
+// Keeps small words and numbers with the word they belong to, so a line never ends on "the" or leaves one word behind.
+const PROSE = new Set(["p", "small", "span", "strong", "b", "i", "li", "dd", "h1", "h2", "h3", "h4", "summary", "blockquote"]);
+const SMALL = /(^|[\s(])((?:an?|the|of|to|in|on|at|by|for|and|or|with|from|your|our|is|are|as|if|it|we|you|I|its|their|no|not|than|be|Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec|week|day|\d[\d,.]*)) (?=\S{1,14}(?:\s|$))/gi;
+const tidy = (t) => (/\S \S+ \S/.test(t) ? t.replace(SMALL, "$1$2\u00a0").replace(SMALL, "$1$2\u00a0").replace(/(\S{1,9}) (\S{1,9})$/, "$1\u00a0$2") : t);
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props ?? {})) {
@@ -48,7 +52,7 @@ export function h(tag, props = {}, ...kids) {
     else if (k === "value") el.value = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  el.append(...kids.flat(Infinity).filter((x) => x != null && x !== false));
+  el.append(...kids.flat(Infinity).filter((x) => x != null && x !== false).map((x) => (typeof x === "string" && PROSE.has(tag) ? tidy(x) : x)));
   if (tag === "select" && props?.value != null) el.value = props.value;
   return el;
 }

@@ -99,14 +99,16 @@ body:not(.ax) .toast { box-shadow: 0 18px 40px -16px rgba(0,31,46,.95); }
 .ax-body { gap: 2rem; padding-inline: 1.25rem; }
 .ax-stack { gap: 1rem; }
 .ax-screen .ax-hello { padding: .75rem 0 0; }
-.ax-screen .ax-hello h1 { font-size: clamp(2.25rem, 10.5vw, 2.75rem); line-height: 1.02; }
+.ax-screen .ax-hello h1 { font-size: clamp(1.75rem, 10vw, 2.6rem); line-height: 1.02; }
 .ax-screen .ax-hello p { font-size: 1rem; font-weight: 500; margin-bottom: .35rem; }
 /* Only today's workout, an event and a message keep a filled surface. The week, the month, the board and the graph sit in the open. */
 .ax-panel { border-radius: 1.5rem; }
 .ax-screen :is(.ax-week, .ax-cal, .ax-board, .ax-chart) { padding: 0; background: none; }
 .ax-body > .ax-week { margin-top: -.75rem; }
 .ax-hero { padding: 1.5rem; gap: 1.1rem; background: #0a5d80; box-shadow: 0 30px 50px -30px rgba(0,41,60,.95); }
-.ax-screen .ax-hero h2 { font-size: 2.125rem; line-height: 1.02; }
+.ax-screen .ax-hero h2 { font-size: min(1.7rem, 6.6vw); line-height: 1.08; }
+.ax-screen .ax-top h1 { font-size: min(1.3rem, 5.2vw); }
+@media (max-width: 24rem) { .ax-screen .ax-top h1 { font-size: 4.75vw; } .ax-top { gap: .6rem; } }
 .ax-head > div:first-child small { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-bottom: .55rem; font-size: .9375rem; color: #dff3fe; }
 .ax-head .mark { margin: 0 0 0 -.2em; padding: .1em .55em; font-size: .9375rem; font-weight: 700; border-radius: .3em; }
 .ax-screen .ax-hero .ax-facts { color: #dff3fe; }

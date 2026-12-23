@@ -6,14 +6,15 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
-## v2.0: website and training app redesign (not released yet)
+## v2.0: website and training app redesign
 
 - Source branch: `claude/project-thread-spfyv8`
 - The live static site and training app now live in this repo under `src/` (first commit is the site exactly as deployed on December 22, 2026).
 - One blue hue everywhere, tinted shadows, eased gradients and slashed zeros.
 - Hairlines and boxes removed, clearer heading sizes and more space on every page, the athlete side and the coach side.
+- Lines break at natural points on phones and computers, on every page and in the app. No word is left alone on a last line where it can be avoided.
 - Page-opening motion on every page, with overlapping pieces fading as one group. Reduced-motion settings are respected.
-- Urgency in words: the current training season on the home page, due and late workouts for athletes, last-active and program-end dates for coaches.
+- Urgency in words: due and late workouts for athletes, last-active and program-end dates for coaches.
 - Page descriptions, share tags, a share preview image and site icons.
 - Photo carousels keep rolling when the mouse is over them.
 

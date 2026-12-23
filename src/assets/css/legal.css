@@ -65,6 +65,6 @@
 .legal-toc li.nonum { counter-increment: none; }
 .legal-toc li.nonum a::before { content: "—"; }
 @media (max-width: 40rem) {
-  .legal-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 1rem; }
-  .legal-tabs a { padding: .6rem .4rem; border-radius: .75rem; text-align: center; font-size: .8rem; line-height: 1.25; display: flex; align-items: center; justify-content: center; }
+  .legal-tabs { flex-wrap: wrap; width: 100%; border-radius: 1rem; }
+  .legal-tabs a { flex: 1 0 auto; padding: .65rem .75rem; border-radius: .75rem; text-align: center; font-size: .875rem; white-space: nowrap; }
 }

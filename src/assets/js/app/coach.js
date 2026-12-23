@@ -1,10 +1,10 @@
 // Charlie's screens: athletes, programs, exercise library, program builder.
-import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=2";
-import { chat } from "./chat.js?v=6";
-import { ask, planner } from "./planner.js?v=6";
-import { birthday, dateField } from "./dates.js?v=2";
-import { athleteStatus, byTeam, weekCount } from "./status.js?v=6";
-import { KEY_LIFTS, WEEKS, liftProgress } from "./progress.js?v=2";
+import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=3";
+import { chat } from "./chat.js?v=7";
+import { ask, planner } from "./planner.js?v=7";
+import { birthday, dateField } from "./dates.js?v=3";
+import { athleteStatus, byTeam, weekCount } from "./status.js?v=7";
+import { KEY_LIFTS, WEEKS, liftProgress } from "./progress.js?v=3";
 
 const CATEGORIES = ["strength", "power", "speed", "agility", "conditioning", "mobility", "core", "recovery", "skill"];
 const uses = (...words) => (e) => e.equipment.some((g) => words.some((w) => g.toLowerCase().includes(w)));

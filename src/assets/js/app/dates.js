@@ -1,5 +1,5 @@
 // One look for every date: month, day and year menus that match the other drop-downs.
-import { h, field, options, fmt } from "./lib.js?v=2";
+import { h, field, options, fmt } from "./lib.js?v=3";
 
 const two = (n) => String(n).padStart(2, "0");
 const thisYear = new Date().getFullYear();
