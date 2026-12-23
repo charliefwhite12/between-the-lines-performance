@@ -99,7 +99,7 @@
 .app .actions + .grid2, .app .actions + .field { margin-top: 1.1rem; }
 .app .grid2 + .meta { margin: .9rem 0 .6rem; }
 .app h3.team { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; overflow-wrap: anywhere; }
-.app h3.team small { font: 400 .875rem var(--body); letter-spacing: 0; text-transform: none; color: var(--mute); }
+.app h3.team small { font: 500 .875rem var(--body); letter-spacing: 0; text-transform: none; color: var(--mute); }
 .app .item.wraps { flex-wrap: wrap; }
 .app .item.wraps .grow { flex: 1 1 12rem; min-width: 0; }
 .app .pair-btns { display: flex; flex-wrap: wrap; gap: .5rem; }

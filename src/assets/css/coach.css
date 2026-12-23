@@ -57,7 +57,7 @@
 
 /* Logged workouts */
 .app .wk { padding: 0; gap: 0; } .app .wk summary { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem; }
-.wk summary > span { flex: 1; min-width: 0; } .wk summary small { display: block; font-weight: 400; } .wk summary strong { display: block; margin: .05rem 0; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.wk summary > span { flex: 1; min-width: 0; } .wk summary small { display: block; font-weight: 500; } .wk summary strong { display: block; margin: .05rem 0; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 .wk summary:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; border-radius: .9rem; }
 .wk-tag { flex: none; padding: .15rem .6rem; border-radius: 99px; font: 600 .8125rem var(--body); color: #c1e8fe; background: rgba(92,200,255,.16); }
 .app .wk-note { margin: 0 1.1rem .5rem; padding: .75rem .95rem; border-radius: .8rem; background: rgba(92,200,255,.1); color: var(--chalk); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .wk-note small { display: block; margin-bottom: .15rem; color: #a4deff; font-weight: 600; }
