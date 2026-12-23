@@ -1,7 +1,7 @@
 // Video and Swap for one exercise in a workout.
 // Video plays the YouTube demo in a sheet. Swap lists exercises that train the same thing with other equipment,
 // so an athlete without a barbell (or a machine, or a bench) can still do the work. Swaps are saved with the workout.
-import { sb, ok, h } from "./lib.js?v=1";
+import { sb, ok, h } from "./lib.js?v=2";
 
 const LIB_COLS = "id, name, category, level, equipment, primary_muscles, video_url";
 export const FULL_COLS = "id, name, category, equipment, primary_muscles, video_url, coaching_cues, instructions, purpose, common_mistakes, easier, harder, source_name, source_url";
@@ -104,8 +104,8 @@ export function alternatives(ex, all, { coachText } = {}) {
   for (const c of list) { const t = tabOf(c), l = byTab.get(t) ?? []; if (l.length < PER_TAB) byTab.set(t, [...l, c]); }
   // Coach's choice: the best barbell, dumbbell and bodyweight option (the coach's own pick wins its kind of equipment).
   const choice = [];
-  for (const t of CHOICE) { const c = byTab.get(t)?.[0]; if (c) choice.push({ c, why: `Coach's choice · ${label(t)}` }); }
-  if (!choice.length) for (const t of ["Machine", "Other"]) { const c = byTab.get(t)?.[0]; if (c) choice.push({ c, why: `Coach's choice · ${label(t)}` }); }
+  for (const t of CHOICE) { const c = byTab.get(t)?.[0]; if (c) choice.push({ c, why: `Coach's choice, ${label(t).toLowerCase()}` }); }
+  if (!choice.length) for (const t of ["Machine", "Other"]) { const c = byTab.get(t)?.[0]; if (c) choice.push({ c, why: `Coach's choice, ${label(t).toLowerCase()}` }); }
   return { list, coachPick, byTab, choice, best: new Set(choice.map(({ c }) => c.id)) };
 }
 const label = (t) => TABS.find(([k]) => k === t)?.[1] ?? t;

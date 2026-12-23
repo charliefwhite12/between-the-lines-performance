@@ -1,10 +1,10 @@
 // Charlie's screens: athletes, programs, exercise library, program builder.
-import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=1";
-import { chat } from "./chat.js?v=5";
-import { ask, planner } from "./planner.js?v=5";
-import { birthday, dateField } from "./dates.js?v=1";
-import { athleteStatus, byTeam, weekCount } from "./status.js?v=5";
-import { KEY_LIFTS, WEEKS, liftProgress } from "./progress.js?v=1";
+import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=2";
+import { chat } from "./chat.js?v=6";
+import { ask, planner } from "./planner.js?v=6";
+import { birthday, dateField } from "./dates.js?v=2";
+import { athleteStatus, byTeam, weekCount } from "./status.js?v=6";
+import { KEY_LIFTS, WEEKS, liftProgress } from "./progress.js?v=2";
 
 const CATEGORIES = ["strength", "power", "speed", "agility", "conditioning", "mobility", "core", "recovery", "skill"];
 const uses = (...words) => (e) => e.equipment.some((g) => words.some((w) => g.toLowerCase().includes(w)));
@@ -48,14 +48,14 @@ export async function coachApp(root, me) {
     if (dirty.size && !confirm("You have unsaved changes. Leave without saving?")) return;
     dirty = new Set();
     tab = t;
-    const body = h("div", {}, empty("Loading…"));
+    const body = h("div", { class: "co-body" }, empty("Loading"));
     root.replaceChildren(tabs([["athletes", "Athletes"], ["messages", ["Messages", dot]], ["programs", "Programs"], ["exercises", "Exercises"]], tab, (x) => open({ athletes, messages, programs, exercises }[x], x)), body);
     countNew().catch(() => {});
     window.scrollTo(0, 0);
     try { body.replaceChildren(...[await screen()].flat(Infinity).filter(Boolean)); }
     catch (e) { console.error(e); body.replaceChildren(empty(e.message)); }
   };
-  const back = (text, screen) => h("button", { type: "button", class: "back", onclick: () => open(screen) }, `← ${text}`);
+  const back = (text, screen) => h("button", { type: "button", class: "back", onclick: () => open(screen) }, text);
   const small = (text, fn, extra = {}) => h("button", { type: "button", class: "btn secondary small", onclick: act(fn), ...extra }, text);
 
   // ---------- Athletes ----------
@@ -155,10 +155,10 @@ export async function coachApp(root, me) {
     if (!people.length && invites.length) show = "waiting";
 
     const row = (p) => { const i = info.get(p.id); return h("button", { type: "button", class: "item person", onclick: () => open(() => athlete(p.id)) }, face(p),
-      h("span", { class: "who" }, h("strong", {}, p.full_name || p.email), h("small", {}, [p.sport, p.position].filter(Boolean).join(" · ") || p.email)),
+      h("span", { class: "who" }, h("strong", {}, p.full_name || p.email), h("small", {}, [p.sport, p.position].filter(Boolean).join(", ") || p.email)),
       h("span", { class: `state ${i.tone}` }, i.text), i.fresh ? badge(i.fresh) : null); };
     const waiting = (i) => h("div", { class: "item wraps" },
-      h("span", { class: "grow" }, h("strong", {}, i.full_name), h("small", {}, [i.athlete_invite_id ? `Parent of ${kid.get(i.athlete_invite_id)?.full_name ?? "athlete"}` : "Athlete", i.email, new Date(i.expires_at) < new Date() && "expired"].filter(Boolean).join(" · ")), i.program_id ? h("small", { class: "starts" }, `Starts with ${templates.find((t) => t.id === i.program_id)?.title ?? "a program"} on ${fmt(i.program_starts_on)}`) : null),
+      h("span", { class: "grow" }, h("strong", {}, i.full_name), h("small", {}, [i.athlete_invite_id ? `Parent of ${kid.get(i.athlete_invite_id)?.full_name ?? "athlete"}` : "Athlete", i.email, new Date(i.expires_at) < new Date() && "expired"].filter(Boolean).join(", ")), i.program_id ? h("small", { class: "starts" }, `Starts with ${templates.find((t) => t.id === i.program_id)?.title ?? "a program"} on ${fmt(i.program_starts_on)}`) : null),
       h("span", { class: "pair-btns" }, me.role === "admin" || !i.athlete_invite_id ? small("Edit", () => open(() => invitee(i, names, templates))) : null,
         small("Resend activation email", async () => { const r = await account("renew", { invite_id: i.id }); await open(() => athletes(r)); }, { "aria-label": `Resend activation email to ${i.full_name}` }),
         me.role === "admin" ? small("Delete", async () => { if (await deleteAthlete({ invite_id: i.id }, i.full_name, i.athlete_invite_id ? "Their setup link stops working. This can't be undone." : "Their setup link stops working, and so does a parent's. This can't be undone.")) await open(() => athletes()); }, { class: "btn small danger", "aria-label": `Delete ${i.full_name}` }) : null));
@@ -230,7 +230,7 @@ export async function coachApp(root, me) {
       const parents = await parentsOf(p.id);
       on = p.id; el.classList.add("open");
       const c = thread(p, parents, () => load().catch(() => {}));
-      pane.replaceChildren(h("div", { class: "inbox-top" }, h("button", { type: "button", class: "back", onclick: close }, "← All messages"), h("strong", {}, p.full_name || p.email), small("Open athlete page", () => open(() => athlete(p.id), "athletes")), deleteChat(p, c, load)), c);
+      pane.replaceChildren(h("div", { class: "inbox-top" }, h("button", { type: "button", class: "back", onclick: close }, "All messages"), h("strong", {}, p.full_name || p.email), small("Open athlete page", () => open(() => athlete(p.id), "athletes")), deleteChat(p, c, load)), c);
       await load();
       if (matchMedia("(pointer: fine)").matches) pane.querySelector("textarea")?.focus();
     }
@@ -257,8 +257,8 @@ export async function coachApp(root, me) {
 
   // Sits at the top of Recent training: is this athlete getting stronger on the lifts that matter most?
   const progressCard = (g, none) => g ? h("section", { class: "card" },
-    h("h3", {}, "Main lift progress "), h("p", { class: "dose" }, h("strong", { style: "font-size:inherit", class: g.verdict === "positive" ? "done" : g.verdict === "negative" ? "draft" : "" }, { positive: "Positive", negative: "Trending down", mixed: "Mixed or steady" }[g.verdict]), ` · ${g.up} of ${g.lifts.length} main ${g.lifts.length === 1 ? "lift is" : "lifts are"} up`),
-    h("div", { class: "list" }, g.lifts.map((l) => h("div", { class: "item" }, h("span", { class: "grow" }, h("strong", {}, l.name), h("small", {}, `Estimated max ${l.from === l.to ? l.to : `${l.from} to ${l.to}`} lb · ${l.days} days logged`)), h("span", { class: l.trend === "up" ? "done" : l.trend === "down" ? "draft" : "meta" }, l.trend === "steady" ? "Steady" : `${l.trend === "up" ? "Up" : "Down"} ${Math.abs(l.change)}%`)))),
+    h("h3", {}, "Main lift progress "), h("p", { class: "dose" }, h("strong", { style: "font-size:inherit", class: g.verdict === "positive" ? "done" : g.verdict === "negative" ? "draft" : "" }, { positive: "Positive", negative: "Trending down", mixed: "Mixed or steady" }[g.verdict]), `: ${g.up} of ${g.lifts.length} main ${g.lifts.length === 1 ? "lift is" : "lifts are"} up`),
+    h("div", { class: "list" }, g.lifts.map((l) => h("div", { class: "item" }, h("span", { class: "grow" }, h("strong", {}, l.name), h("small", {}, `Estimated max ${l.from === l.to ? l.to : `${l.from} to ${l.to}`} lb, ${l.days} days logged`)), h("span", { class: l.trend === "up" ? "done" : l.trend === "down" ? "draft" : "meta" }, l.trend === "steady" ? "Steady" : `${l.trend === "up" ? "Up" : "Down"} ${Math.abs(l.change)}%`)))),
     h("p", { class: "meta" }, `Compares the first day logged in the last ${WEEKS} weeks with the best of the last two. The max is estimated from weight, reps and effort.`))
     : h("section", { class: "card" }, empty("Main lift progress shows up here once a big lift, like squat or bench, is logged with weight and reps on two different days."), none ? empty("Nothing logged yet.") : null);
 
@@ -299,7 +299,7 @@ export async function coachApp(root, me) {
     const workoutCard = (w, i) => {
       const byName = new Map(); for (const l of w.sets) { const n = l.exercise_name ?? "Exercise"; byName.set(n, [...(byName.get(n) ?? []), l]); }
       const lb = Math.round(w.sets.reduce((t, l) => t + Number(l.load_lbs ?? 0) * Number(l.reps ?? 0), 0)), n = byName.size;
-      const facts = [n ? `${n} exercise${n === 1 ? "" : "s"}` : "Finished", lb ? `${lb.toLocaleString()} lb lifted` : null].filter(Boolean).join(" · ");
+      const facts = [n ? `${n} exercise${n === 1 ? "" : "s"}` : "Finished", lb ? `${lb.toLocaleString()} lb lifted` : null].filter(Boolean).join(", ");
       return h("details", { class: "card wk", open: i === 0 }, h("summary", {}, h("span", {}, h("small", {}, fmt(w.date)), h("strong", {}, w.title), h("small", {}, facts)), w.note ? h("i", { class: "wk-tag" }, "Note") : null),
         w.note ? h("blockquote", { class: "wk-note" }, h("small", {}, `${(p.full_name || "Athlete").trim().split(/\s+/)[0]}'s note`), w.note) : null,
         n ? h("ul", { class: "wk-list" }, [...byName].map(([name, sets]) => h("li", {}, h("strong", {}, name), sets[0].prescribed ? h("small", {}, `Plan: ${sets[0].prescribed.replace(/^(\d+) x /, "$1 × ").replace(/ ?@ /, ", ")}`) : null,
@@ -342,7 +342,7 @@ export async function coachApp(root, me) {
     const nav = h("div", { class: "subtabs", role: "group", "aria-label": "Athlete sections" }, [["calendar", "Calendar"], ["training", "Training"], ["chat", ["Chat", fresh]], ["account", "Account"]].map(([k, text]) =>
       h("button", { type: "button", "data-k": k, "aria-pressed": String(k === view), onclick: () => { for (const x in panels) panels[x].hidden = x !== k; for (const b of nav.children) b.setAttribute("aria-pressed", String(b.dataset.k === k)); } }, text)));
     return [back("Athletes", athletes),
-      h("header", { class: "person-top" }, face(p), h("div", {}, h("h2", {}, p.full_name || p.email), h("p", { class: "meta" }, [p.team, p.sport, p.position, p.grad_year && `Class of ${p.grad_year}`].filter(Boolean).join(" · ") || p.email)), state),
+      h("header", { class: "person-top" }, face(p), h("div", {}, h("h2", {}, p.full_name || p.email), h("p", { class: "meta" }, [p.team, p.sport, p.position, p.grad_year && `Class of ${p.grad_year}`].filter(Boolean).join(", ") || p.email)), state),
       nav, Object.values(panels)];
   }
 
@@ -451,9 +451,9 @@ export async function coachApp(root, me) {
     const list = ok(await sb.from("program_changes").select("*, who:profiles!program_changes_changed_by_fkey(full_name)").eq("program_id", p.id).order("changed_at", { ascending: false }).order("id", { ascending: false }).limit(200));
     const NAMES = { sets: "sets", reps: "reps", load: "load", tempo: "tempo", rest_seconds: "rest", notes: "notes", block: "block", position: "order", title: "name", day: "day", kind: "type", is_published: "published", starts_on: "first day", exercise_id: "exercise" };
     const show = (k, v) => (k === "exercise_id" ? "changed" : v === true ? "yes" : v === false ? "no" : v ?? "blank");
-    const detail = (c) => c.action !== "changed" ? (c.entity === "exercise" ? dose(c.after ?? c.before ?? {}) : "") : Object.keys(NAMES).filter((k) => JSON.stringify(c.before?.[k]) !== JSON.stringify(c.after?.[k])).map((k) => k === "exercise_id" ? "exercise swapped" : `${NAMES[k]}: ${show(k, c.before?.[k])} → ${show(k, c.after?.[k])}`).join(", ");
+    const detail = (c) => c.action !== "changed" ? (c.entity === "exercise" ? dose(c.after ?? c.before ?? {}) : "") : Object.keys(NAMES).filter((k) => JSON.stringify(c.before?.[k]) !== JSON.stringify(c.after?.[k])).map((k) => k === "exercise_id" ? "exercise swapped" : `${NAMES[k]}: ${show(k, c.before?.[k])} to ${show(k, c.after?.[k])}`).join(", ");
     return [back("Program", from), h("h2", {}, "Change history"), h("p", { class: "meta" }, p.title),
-      list.length ? h("div", { class: "list" }, list.map((c) => h("div", { class: "item" }, h("span", { class: "grow" }, h("strong", {}, `${c.action[0].toUpperCase()}${c.action.slice(1)}: ${c.label ?? c.entity}`), h("small", {}, detail(c))), h("small", {}, `${fmtTime(c.changed_at)}${c.who?.full_name ? ` · ${c.who.full_name}` : ""}`)))) : empty("No changes yet.")];
+      list.length ? h("div", { class: "list" }, list.map((c) => h("div", { class: "item" }, h("span", { class: "grow" }, h("strong", {}, `${c.action[0].toUpperCase()}${c.action.slice(1)}: ${c.label ?? c.entity}`), h("small", {}, detail(c))), h("small", {}, `${fmtTime(c.changed_at)}${c.who?.full_name ? `, ${c.who.full_name}` : ""}`)))) : empty("No changes yet.")];
   }
 
   // ---------- Exercises ----------
@@ -467,7 +467,7 @@ export async function coachApp(root, me) {
       const shown = list.filter((e) => (!find.cat || e.category === find.cat) && (!find.type || TYPES[find.type](e)) && words.every((w) => [e.name, ...e.primary_muscles, ...e.equipment, ...Object.keys(TYPES).filter((t) => TYPES[t](e)), TYPES["Medicine ball"](e) ? "med ball" : ""].join(" ").toLowerCase().includes(w)));
       count.textContent = shown.length === 1 ? "1 exercise" : `${shown.length} exercises`;
       body.replaceChildren(...shown.map((e) => h("button", { type: "button", class: "item", onclick: () => open(() => exercise(e)) },
-        h("span", { class: "grow" }, h("strong", {}, e.name), h("small", {}, [cap(e.category), cap(e.level), e.primary_muscles.slice(0, 3).join(", ")].filter(Boolean).join(" · "))), e.video_url ? h("small", {}, "Video") : null)));
+        h("span", { class: "grow" }, h("strong", {}, e.name), h("small", {}, [cap(e.category), cap(e.level), e.primary_muscles.slice(0, 3).join(", ")].filter(Boolean).join(", "))), e.video_url ? h("small", {}, "Video") : null)));
       if (!shown.length) body.append(empty("Nothing matches. Try another word or filter."));
     };
     const search = h("input", { type: "search", value: find.q, placeholder: "Name, muscle or equipment", oninput: (e) => { find.q = e.target.value; draw(); } });

@@ -1,5 +1,5 @@
 // The message thread between Charlie and one athlete. Both sides and parents (read-only) use this same piece.
-import { sb, ok, h, toast } from "./lib.js?v=1";
+import { sb, ok, h, toast } from "./lib.js?v=2";
 
 const COLS = "id, author_id, body, created_at, read_at, is_auto", EVERY = 5000;
 const mark = () => { const t = document.createElement("template"); t.innerHTML = '<svg class="chat-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><rect x="41.5" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><text x="24" y="31.5" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="19" letter-spacing="0.4" fill="currentColor">BTL</text></svg>'; return t.content.firstChild; };

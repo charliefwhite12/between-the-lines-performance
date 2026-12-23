@@ -1,6 +1,6 @@
 // One athlete's calendar on the coach side: everything planned, in one place. Programs are added to it, never beside it.
-import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName } from "./lib.js?v=1";
-import { dateField } from "./dates.js?v=1";
+import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName } from "./lib.js?v=2";
+import { dateField } from "./dates.js?v=2";
 
 const ADDED = "Added workouts"; // holds single workouts that aren't part of a template
 const range = (a, b) => (a === b ? fmt(a) : `${fmt(a, { month: "short", day: "numeric" })} to ${fmt(b, { month: "short", day: "numeric", year: "numeric" })}`);

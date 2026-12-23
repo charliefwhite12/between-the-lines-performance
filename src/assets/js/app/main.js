@@ -1,16 +1,17 @@
-import { sb, ok, h, field, options, empty } from "./lib.js?v=1";
-import { athleteApp } from "./athlete.js?v=17";
-import { coachApp } from "./coach.js?v=28";
+import { sb, ok, h, field, options, empty } from "./lib.js?v=2";
+import { athleteApp } from "./athlete.js?v=18";
+import { coachApp } from "./coach.js?v=29";
 
 const root = document.getElementById("app");
 // Opening moment: the BTL mark draws itself on every sign-in and refresh, while the training loads behind it.
 function splash() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   const t = document.createElement("template"), shown = Date.now();
-  t.innerHTML = '<div class="ax-splash" aria-hidden="true"><svg viewBox="0 0 48 48"><rect class="l" x="3" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><rect class="r" x="41.5" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><text x="24" y="31.5" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="19" letter-spacing="0.4" fill="#fff">BTL</text></svg></div>';
+  t.innerHTML = '<div class="ax-splash" aria-hidden="true"><svg viewBox="0 0 48 48"><rect class="l" x="3" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><rect class="r" x="41.5" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><text x="24" y="31.5" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="19" letter-spacing="0.4" fill="#ffffff">BTL</text></svg></div>';
   const el = t.content.firstChild;
   document.body.append(el);
-  return () => setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 500); }, Math.max(0, 1150 - (Date.now() - shown)));
+  document.body.classList.add("splashing"); // the screen behind waits, then builds in as the mark fades
+  return () => setTimeout(() => { el.classList.add("out"); document.body.classList.remove("splashing"); setTimeout(() => el.remove(), 500); }, Math.max(0, 1150 - (Date.now() - shown)));
 }
 let lift = () => {};
 const leave = () => location.replace("login.html");

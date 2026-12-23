@@ -4,11 +4,13 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
   var EASE = 'cubic-bezier(.16,1,.3,1)';
   var KINDS = {
-    rise: { on: '.statement p, .statement .btn, .sec-head > *, .pair > *, .cards > *, .levels-head, .levels-grid > *, .phases > *, .app-copy > *, .track.glass, .track-steps > *, .coach-copy > *, .levels > *, .members .glass, .cta-row > *, .offers > *, .docs > *, .compare tr, .qa details, .band h2, .band .lede, .story-grid > *, .cred-list > *, .employment h2, .coach h2, .plate-body, .panel, .form .field',
-      from: { opacity: 0, translate: '0 2rem' }, ms: 800 },
+    // One entrance per group, so things that sit together arrive together.
+    rise: { on: '.statement .wrap, .sec-head, .pair > *, .gets, .levels-head, .levels-grid > *, .phases, .app-copy, .track-head, .track-steps, .coach-copy, .members .wrap, .cta-band > .wrap, .band h2, .band .lede, .offers > *, .docs, .compare, .qa, .story-grid > *, .cred-list, .employment h2, .coach h2, .plate-body, .form.panel, .legal-main > *',
+      from: { opacity: 0, translate: '0 1.5rem' }, ms: 800 },
     roll: { on: '.plate-logo', from: { opacity: 0, scale: '.4', rotate: '-160deg' }, ms: 1100 },
-    wipe: { on: '.coach-photo img, .contact-side .photo, .about-hero-photo img', from: { opacity: 0, clipPath: 'inset(0 0 100% 0 round 1.5rem)' }, to: { opacity: 1, clipPath: 'inset(0 0 0% 0 round 1.5rem)' }, ms: 1200 },
-    stage: { on: '.app-stage, .phases-wrap' }
+    wipe: { on: '.coach-photo img, .contact-side .photo, .about-hero-photo img', from: { opacity: 0, clipPath: 'inset(0 0 100% 0 round .5rem)' }, to: { opacity: 1, clipPath: 'inset(0 0 0% 0 round .5rem)' }, ms: 1200 },
+    // The phone and the cards that overlap it fade in as one picture.
+    stage: { on: '.app-stage', from: { opacity: 0 }, ms: 900 }
   };
   var kindOf = new Map();
 
@@ -36,11 +38,11 @@
   Object.keys(KINDS).forEach(function (name) {
     document.querySelectorAll(KINDS[name].on).forEach(function (el) {
       if (kindOf.has(el)) return;
-      kindOf.set(el, name); el.classList.add(name === 'stage' ? 'mv-stage' : 'mv'); io.observe(el);
+      kindOf.set(el, name); el.classList.add('mv'); if (name === 'stage') el.classList.add('mv-stage'); io.observe(el);
     });
   });
 
-  // Main buttons: the two lines close in once as each one comes on screen (buttons.css).
+  // Main buttons: a light crosses once as each one comes on screen (buttons.css).
   var btns = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { btns.unobserve(e.target); e.target.classList.add('btn-in'); } });
   }, { threshold: 1 });
@@ -70,15 +72,4 @@
   addEventListener('resize', onScroll);
   onScroll();
 
-  // Cards: a soft light follows the pointer (mouse and trackpad only).
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.glass-hover, .track.glass, .members .glass, .offers > *').forEach(function (card) {
-      var shine = document.createElement('span'); shine.className = 'mv-shine'; shine.setAttribute('aria-hidden', 'true');
-      card.classList.add('mv-lit'); card.appendChild(shine);
-      card.addEventListener('pointermove', function (e) {
-        var r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - r.left) + 'px'); card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-      });
-    });
-  }
 })();

@@ -5,12 +5,12 @@
 .field select, .app .exhead select {
   -webkit-appearance: none; appearance: none; cursor: pointer; text-overflow: ellipsis;
   padding-right: 2.75rem !important;
-  background: rgba(255,255,255,.04) var(--chev) right 1rem center / 1rem no-repeat;
+  background: var(--surface-3) var(--chev) right 1rem center / 1rem no-repeat;
   transition: border-color .15s, background-color .15s;
 }
 .app .exhead select { padding-right: 1.9rem !important; background-position: right .55rem center; background-size: .85rem; }
 .field select:hover, .app .exhead select:hover { border-color: rgba(92,200,255,.5); background-color: rgba(255,255,255,.07); }
-.field select option, .app .exhead select option { background: #0e1420; color: var(--chalk); }
+.field select option, .app .exhead select option { background: #07161e; color: var(--chalk); }
 
 /* Phones: room for "Coaching or programming interest" on one line beside the arrow */
 @media (max-width: 30rem) {
@@ -33,10 +33,10 @@
   select:open::picker-icon { rotate: 180deg; }
   .field select:open { border-color: var(--sky); }
   select::picker(select) {
-    box-sizing: border-box; width: anchor-size(width); min-width: min(11rem, 90vw); margin-block: .4rem; padding: .4rem; max-height: min(22rem, 60vh); overflow-y: auto;
-    background: #0e1420; color: var(--chalk);
-    border: 1px solid rgba(255,255,255,.14); border-radius: 1rem;
-    box-shadow: 0 24px 60px -12px rgba(0,0,0,.8), 0 0 0 1px rgba(26,163,255,.08);
+    box-sizing: border-box; width: anchor-size(width); min-width: min(11rem, 90vw); margin-block: .4rem; padding: .4rem; max-height: min(22rem, 60svh); overflow-y: auto;
+    background: var(--surface-2); color: var(--chalk);
+    border: 0; border-radius: 1rem;
+    box-shadow: 0 24px 60px -12px rgba(0,30,48,.95);
     scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent;
     opacity: 0; translate: 0 -.4rem;
     transition: opacity .16s ease, translate .16s ease, overlay .16s allow-discrete, display .16s allow-discrete;
@@ -72,7 +72,7 @@
 
 /* Phone menu: solid panel so the page behind doesn't show through the links */
 @media (max-width: 64rem) {
-  .site-nav ul { background: #0b111c; border-color: rgba(255,255,255,.14); padding: .6rem; box-shadow: 0 30px 60px -15px rgba(0,0,0,.85); }
+  .site-nav ul { background: var(--surface-2); padding: .6rem; box-shadow: 0 30px 60px -15px rgba(0,30,48,.95); }
   .site-nav.open ul { animation: dd-open .2s ease; }
   .site-nav li a:not(.btn) { padding: .95rem 1rem; }
   .site-nav li a[aria-current="page"]:not(.btn) { background: rgba(92,200,255,.1); }

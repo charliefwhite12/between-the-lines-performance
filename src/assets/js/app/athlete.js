@@ -1,9 +1,9 @@
 // What an athlete sees: a home screen, the workout itself, schedule, progress and the chat with Charlie. Parents get the same screens, read-only.
 // The look comes from the phone on the public site (assets/css/athlete.css).
-import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName, labels } from "./lib.js?v=1";
-import { chat } from "./chat.js?v=5";
-import { suggestWeight } from "./weights.js?v=1";
-import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, SWAP_NOTE, youtubeLink } from "./swap.js?v=1";
+import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName, labels } from "./lib.js?v=2";
+import { chat } from "./chat.js?v=6";
+import { suggestWeight } from "./weights.js?v=2";
+import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, SWAP_NOTE, youtubeLink } from "./swap.js?v=2";
 
 // ---------- Small helpers ----------
 const ICONS = {
@@ -211,7 +211,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
   }
   function streakNote() {
     const n = streak(), due = sessions.some((s) => s.date === today() && s.kind !== "off" && !done(s));
-    const [title, text] = n ? [`${n}-workout streak`, due && !readOnly ? `Finish today's workout to make it ${n + 1}.` : "Rest days don't break it."]
+    const [title, text] = n ? [`${n}-workout streak`, due && !readOnly ? `Finish today's workout to keep it going and make it ${n + 1}.` : "Rest days don't break it."]
       : readOnly ? ["No streak yet", "It starts with the next finished workout."] : ["Start a streak", "Finish your next workout to get it going."];
     return h("p", { class: `ax-streak${n ? "" : " cold"}`, style: `--heat:${Math.min(1, n / 8).toFixed(2)}` }, icon("flame"), h("span", {}, h("b", {}, title), h("small", {}, text)));
   }
@@ -253,7 +253,15 @@ export async function athleteApp(root, { athlete, readOnly }) {
     if (!programs.length) return nothing("Your program is on its way", "It shows up here as soon as Charlie publishes it.");
     return h("section", { class: "ax-panel ax-empty" }, h("h3", {}, sessions.length && picked < sessions[0].date ? "Not started yet" : "Rest day"), h("p", {}, next ? "Nothing planned. Here's what comes next." : "Nothing else is planned yet."), next ? row(next) : null);
   }
-  const eventCard = (e) => h("section", { class: `ax-panel ax-event k-${e.kind}` }, h("small", {}, kindName(e.kind)), h("h3", {}, e.title));
+  // How soon a day is, in words: "today", "tomorrow", "in 4 days".
+  const soon = (d) => { const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`; };
+  // The same for a workout that isn't finished. A late one still counts toward the streak once it's done.
+  const dueWords = (s) => {
+    if (done(s) || s.kind === "off") return null;
+    const late = Math.round((Date.parse(today()) - Date.parse(s.date)) / 864e5);
+    return late > 0 ? `${late} day${late === 1 ? "" : "s"} late, still counts` : `Due ${soon(s.date)}`;
+  };
+  const eventCard = (e) => h("section", { class: `ax-panel ax-event k-${e.kind}` }, h("small", {}, `${kindName(e.kind)}${e.on_date >= today() ? ` ${soon(e.on_date)}` : ""}`), h("h3", {}, e.title));
   // The big card: what today's workout is, how far along it is, and one button to start.
   function workoutCard(s) {
     const r = ring(), facts = h("p", { class: "ax-facts" }), go1 = h("button", { type: "button", class: "ax-cta", onclick: () => openSession(s) }, readOnly || done(s) ? "View workout" : "Get started");
@@ -264,7 +272,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
       r.set(n, rows.length, "exercises done"); r.el.hidden = !rows.length;
       facts.textContent = rows.length ? `${rows.length} exercises, about ${minutes(rows)} minutes` : "";
     })().catch(() => { facts.textContent = "Couldn't load the exercises. Open the workout to try again."; });
-    return h("section", { class: "ax-panel ax-hero" }, h("div", { class: "ax-head" }, h("div", {}, h("small", {}, `Week ${s.week}, day ${s.day}${done(s) ? ", finished" : ""}`), h("h2", {}, s.title)), r.el), facts, go1);
+    return h("section", { class: "ax-panel ax-hero" }, h("div", { class: "ax-head" }, h("div", {}, h("small", {}, dueWords(s) ? h("b", { class: "mark" }, dueWords(s)) : null, `Week ${s.week}, day ${s.day}${done(s) ? ", finished" : ""}`), h("h2", {}, s.title)), r.el), facts, go1);
   }
   const row = (s) => h("button", { type: "button", class: "ax-row", onclick: () => openSession(s) }, h("i", { class: `k-${s.kind}` }), h("span", {}, h("b", {}, s.title), h("small", {}, fmt(s.date))), done(s) ? h("em", { class: "ax-ok" }, icon("check"), h("span", { class: "sr-only" }, "Finished")) : icon("next"));
 
@@ -338,15 +346,21 @@ export async function athleteApp(root, { athlete, readOnly }) {
 
     // Rest countdown: starts by itself when a set is checked off. Runs on the clock, so locking the phone doesn't stop it.
     const restText = h("b", {}), restBar = h("i", {}), rest = h("div", { class: "ax-rest", hidden: true }, restBar, h("span", {}, "Rest"), restText,
-      h("button", { type: "button", onclick: () => { timer.end += 15e3; timer.all += 15; tick(); } }, "+15 sec"), h("button", { type: "button", onclick: () => stopRest() }, "Skip"));
+      h("button", { type: "button", onclick: () => { timer.end += 15e3; timer.all += 15; sweep(); tick(); } }, "+15 sec"), h("button", { type: "button", onclick: () => stopRest() }, "Skip"));
     const stopRest = () => { clearInterval(timer?.id); timer = null; rest.hidden = true; };
+    // The bar drains in one smooth move instead of jumping a step at a time.
+    const sweep = () => {
+      restBar.getAnimations?.().forEach((a) => a.cancel());
+      const left = Math.max(0, timer.end - Date.now());
+      restBar.animate?.([{ transform: `scaleX(${Math.min(1, left / (timer.all * 1e3))})` }, { transform: "scaleX(0)" }], { duration: left, fill: "forwards", easing: "linear" });
+    };
     const tick = () => {
       if (!timer) return;
       const left = Math.ceil((timer.end - Date.now()) / 1000);
       if (left <= 0) { stopRest(); navigator.vibrate?.([120, 60, 120]); if (!closed) toast("Rest is up. Next set."); return; }
-      restText.textContent = clock(left); restBar.style.width = `${(left / timer.all) * 100}%`;
+      restText.textContent = clock(left);
     };
-    const startRest = (sec) => { stopRest(); if (!sec) return; timer = { end: Date.now() + sec * 1e3, all: sec, id: setInterval(tick, 250) }; rest.hidden = false; tick(); };
+    const startRest = (sec) => { stopRest(); if (!sec) return; timer = { end: Date.now() + sec * 1e3, all: sec, id: setInterval(tick, 250) }; rest.hidden = false; sweep(); tick(); };
 
     const finishBtn = h("button", { type: "button", class: "ax-cta quiet" }, done(s) ? "Save changes" : "Finish workout");
     const refresh = () => { const n = items.filter((x) => x.done()).length; total.set(n, items.length, "exercises done"); finishBtn.classList.toggle("quiet", n < items.length); };

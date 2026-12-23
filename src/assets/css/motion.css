@@ -5,20 +5,18 @@
 :root { --mv-ease: cubic-bezier(.16,1,.3,1); }
 @property --p { syntax: "<number>"; inherits: true; initial-value: 50; }
 
-@keyframes mv-rise { from { opacity: 0; translate: 0 1.75rem; } }
+@keyframes mv-rise { from { opacity: 0; translate: 0 1.5rem; } }
 @keyframes mv-fade { from { opacity: 0; } }
 @keyframes mv-wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
-@keyframes mv-draw { from { scale: 0 1; } }
 @keyframes mv-grow { from { scale: 1 0; } }
 @keyframes mv-pop { from { scale: 0; } 60% { scale: 1.3; } }
+@keyframes mv-settle { from { scale: 1.1; } }
+@keyframes mv-drop { from { opacity: 0; translate: 0 -100%; } }
 @keyframes mv-drift { from { scale: 1; } to { scale: 1.09; } }
 @keyframes mv-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 @keyframes mv-glow { 0%, 100% { opacity: .65; scale: 1; } 50% { opacity: 1; scale: 1.1; } }
 @keyframes mv-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-@keyframes mv-gloss { 0%, 55% { background-position: 100% 0, 0 0; } 100% { background-position: 0 0, 0 0; } }
 @keyframes mv-ring { from { --p: 0; } }
-@keyframes mv-travel { from { left: 0; opacity: 0; } 8%, 92% { opacity: 1; } to { left: calc(100% - 7rem); opacity: 0; } }
-@keyframes mv-phase { 0%, 20%, 100% { border-color: rgba(255,255,255,.09); } 10% { border-color: rgba(92,200,255,.75); } }
 
 /* Logo: the two lines draw in, then the letters appear between them */
 .site-header .logo-mark rect, .splash-mark rect { transform-box: fill-box; transform-origin: center; animation: mv-grow .8s .1s var(--mv-ease) backwards; }
@@ -26,41 +24,25 @@
 
 /* Page openings */
 .hero h1, .hub-hero h1, .page-head h1, .about-hero h1 { animation: mv-rise .9s .05s var(--mv-ease) backwards; }
-.hero h1 .text-gloss { animation: mv-wipe 1s .45s var(--mv-ease) backwards, mv-gloss 7s 2s ease-in-out infinite; }
+/* The highlighter is drawn across after the headline lands */
+:is(.hero, .hub-hero, .page-head, .about-hero) h1 .mark { animation: mv-wipe .8s .5s var(--mv-ease) backwards; }
 .hero p, .hub-hero h1 ~ p, .page-head h1 ~ p, .about-hero h1 ~ p { animation: mv-rise .9s .25s var(--mv-ease) backwards; }
 .hero .actions, .hub-hero .jump, .about-hero .hero-actions { animation: mv-rise .9s .45s var(--mv-ease) backwards; }
 .headshot { animation: mv-rise .8s var(--mv-ease) backwards; }
 
 /* Photos and light drift slowly */
-.hero-bg img { animation: hero-fade .9s both, mv-drift 20s ease-in-out infinite alternate; }
+/* The photo and the shade over it fade in together, as one picture */
+.hero-bg { animation: mv-fade .9s ease-out both; }
+.hero-bg img { animation: mv-settle 1.6s var(--mv-ease) both, mv-drift 20s 1.6s ease-in-out infinite alternate; }
 .signin-bg { animation: mv-drift 20s ease-in-out infinite alternate; }
 .hub-hero::before { animation: mv-glow 9s ease-in-out infinite; }
 .about-hero::before { animation: mv-breathe 9s ease-in-out infinite; }
 .lg-glow { animation: mv-glow 8s ease-in-out infinite; }
 .lg-phone { animation: mv-float 8s ease-in-out infinite; }
 
-/* Light passes over the blue headline text */
-.text-gloss, .story-lede, .cred-list dt {
-  background: linear-gradient(105deg, transparent 43%, rgba(255,255,255,.95) 50%, transparent 57%) 100% 0 / 250% 100% no-repeat,
-    linear-gradient(#c4ecff, #5cc8ff 55%, #1aa3ff) 0 0 / 100% 100%;
-  -webkit-background-clip: text; background-clip: text;
-  animation: mv-gloss 7s 1.5s ease-in-out infinite;
-}
 
 /* Scroll-in. motion.js adds .mv to wait and .mv-in to play, so nothing hides without it */
 .mv { opacity: 0; }
-.mv-in .accent-bar, .docs .mv-in strong::before, .docs .mv-in.mv-in strong::before { transform-origin: left; animation: mv-draw .9s .3s var(--mv-ease) backwards; }
-.phases-wrap.mv-in::before { animation: mv-draw 1.6s var(--mv-ease) backwards; }
-.phases-wrap.mv-in::after {
-  content: ""; position: absolute; top: -1px; left: 0; width: 7rem; height: 3px; border-radius: 999px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #c4ecff); animation: mv-travel 10s 1.6s linear infinite;
-}
-.phases-wrap.mv-in .phases > li { animation: mv-phase 10s 1.6s linear infinite; }
-.phases-wrap.mv-in .phases > li:nth-child(2) { animation-delay: 3.6s; }
-.phases-wrap.mv-in .phases > li:nth-child(3) { animation-delay: 5.6s; }
-.phases-wrap.mv-in .phases > li:nth-child(4) { animation-delay: 7.6s; }
-.phases-wrap.mv-in .phases > li:nth-child(5) { animation-delay: 9.6s; }
-@media (max-width: 64rem) { .phases-wrap.mv-in::after { display: none; } }
 
 /* App preview: bars grow, the ring fills, finished sets tick on */
 .lg-bars i { transform-origin: bottom; }
@@ -91,13 +73,7 @@
 
 /* The header turns to frosted glass once you scroll */
 .site-header { transition: background-color .4s, box-shadow .4s, backdrop-filter .4s, -webkit-backdrop-filter .4s; }
-.site-header.is-scrolled { background-color: rgba(7,11,18,.74); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 14px 34px -18px rgba(0,0,0,.8); }
-
-/* Cards light up where the pointer is */
-.mv-lit { position: relative; }
-.mv-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
-  background: radial-gradient(20rem circle at var(--mx, 50%) var(--my, 50%), rgba(92,200,255,.16), transparent 55%); }
-.mv-lit:hover > .mv-shine { opacity: 1; }
+.site-header.is-scrolled { background-color: rgba(5,12,17,.74); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 18px 40px -24px rgba(0,30,48,.9); }
 
 /* Photos ease in as they load and lift slightly on hover */
 .coach-photo img, .reel-slide img { transition: scale .8s var(--mv-ease), filter .6s; }
@@ -105,7 +81,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-  .mv-shine { display: none; }
   .coach-photo img, .reel-slide img { transition: none !important; }
 }
 @media print { .mv { opacity: 1; } }

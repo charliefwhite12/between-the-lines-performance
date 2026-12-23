@@ -1,0 +1,147 @@
+/* The athlete side and the coach side: what stands out, how much room things get, and how a screen opens.
+   Loads last. The rules behind it: no outlines, no divider lines, a filled surface only where something is one thing you act on. */
+
+/* ---------- Shared ---------- */
+body:has(> #app) :is(button, .btn, .ax-cta) { white-space: nowrap; }
+/* Buttons that are really whole rows hold sentences, so those may wrap */
+:is(.ax-row, .ax-main, .ax-swap, .ax-swap-back, .person, .item, .plain, .cal-day, .ax-tile, .ax-link, .ax-yt) { white-space: normal !important; }
+.app-bar #who, .ax-ring span, .ax-board-top, .ax-key, .ax-cols, .ax-link, .ax-swap-note, .ax-scale dt, .ax-src, .ax-sum, .app small, .ax-screen small, .ax-sheet small, .app .meta, .state { font-weight: 500; }
+body:not(.ax) .app .field :is(input, select, textarea), .finder input { background-color: var(--surface-3); border-color: transparent; }
+
+button:where(#app *, dialog *), dialog { border: 0; }
+.app details.card { gap: 0; }
+.app details.card[open] { padding-bottom: 1.5rem; }
+
+/* While the opening mark is on screen, everything behind it holds still, then builds in */
+body.splashing #app * { animation-play-state: paused !important; }
+
+/* ---------- Coach side ---------- */
+body:not(.ax) .app { max-width: 64rem; padding-block: 1rem 7rem; }
+body:not(.ax) .app-bar { padding-block: 1.1rem; }
+body:not(.ax) .app h2 { font-size: clamp(2rem, 4.5vw, 2.75rem); line-height: 1.05; margin: 2.25rem 0 .75rem; }
+body:not(.ax) .app h3 { font-size: 1.375rem; line-height: 1.2; margin: 3rem 0 1rem; }
+
+/* Main menu: words, with the page you're on highlighted past its edges */
+.app .tabs { gap: .25rem; padding-block: .5rem; margin-inline: -.9rem; }
+.app .tabs button { padding: .6rem .9rem; border: 0; border-radius: .6rem; font-size: 1rem; color: var(--chalk-2); transition: background-color .2s, color .2s; }
+.app .tabs button:hover { color: #ffffff; background: var(--surface-2); }
+.app .tabs button[aria-pressed="true"] { color: #00121d; background: var(--sky); }
+.app .weeks { margin-inline: 0; } .app .weeks button { background: var(--surface-2); }
+
+.screen-top { margin: 2.25rem 0 1.5rem; }
+.chips { gap: .5rem; margin-bottom: 1.5rem; }
+.chips button { border: 0; background: var(--surface-2); }
+.chips button:hover { background: var(--surface-3); } .chips button[aria-pressed="true"] { background: #1c4a61; color: #ffffff; }
+body:not(.ax) .app .list .team-top { margin: 2rem 0 .5rem; font-size: 1.25rem; }
+
+/* A card is one surface. Anything listed inside it sits straight on it, with space between instead of a box each. */
+.app .card { border-radius: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); gap: 1.25rem; margin-bottom: 1.25rem; background: var(--surface); }
+.app .item { border-radius: .9rem; padding: 1rem 1.1rem; background: var(--surface); transition: background-color .2s; }
+.app .card .item { padding: .35rem 0; background: none; border-radius: 0; }
+.app .card .list { gap: 1.1rem; margin: 0; }
+.app button.item:hover, .app .item:has(> .plain:hover) { background: var(--surface-2); }
+.app .item strong, .app .person strong { font-size: 1.0625rem; }
+.app .person { padding: 1rem 1.1rem; }
+.state { font-size: .9375rem; font-weight: 600; }
+.face { background: var(--surface-3); }
+.inbox .person[aria-current] { background: var(--surface-3); }
+.facts { gap: clamp(1.5rem, 5vw, 2.5rem); grid-template-columns: repeat(2, auto); justify-content: start; margin: .5rem 0 2rem; }
+.facts div { padding: 0; background: none; } .facts strong { font-size: clamp(1.0625rem, 4.6vw, 1.375rem); line-height: 1.3; } .facts small { font-size: .875rem; }
+.person-top { margin: .75rem 0 1.75rem; gap: .25rem 1.25rem; } .person-top .face { width: 4rem; height: 4rem; font-size: 1.25rem; }
+body:not(.ax) .app .person-top h2 { margin: 0; font-size: clamp(1.75rem, 4.5vw, 2.5rem); }
+/* Athlete page sections: no rail, the open one is filled */
+.subtabs { gap: .25rem !important; margin: 0 -.4rem 1.75rem; }
+.subtabs button { margin: 0; padding: .6rem .4rem; border: 0; border-radius: .6rem; transition: background-color .2s, color .2s; }
+.subtabs button:hover { background: var(--surface-2); } .subtabs button[aria-pressed="true"] { background: var(--surface-3); }
+@media (min-width: 48rem) { .subtabs button { padding-inline: 1rem; } }
+
+/* Back links: a drawn arrow, not a typed one */
+body:not(.ax) .app .card h3 { margin: 0; }
+body:not(.ax) .app .screen-top h2 { margin: 0; }
+.app .back { display: inline-flex; align-items: center; gap: .4rem; padding-block: .75rem .25rem; }
+.app .back::before { content: ""; width: .5rem; height: .5rem; margin-left: .15rem; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; transition: translate .25s cubic-bezier(.16,1,.3,1); }
+.app .back:hover::before { translate: -3px 0; }
+
+/* Calendar: days sit in the open, only the chosen one is filled */
+.cal-grid { gap: .25rem; }
+.cal-day { border: 0; background: none; border-radius: .75rem; transition: background-color .2s; }
+.cal-day:hover { background: var(--surface-2); } .cal-day[aria-pressed="true"] { background: var(--surface-3); }
+.cal-day.now b { color: #00121d; background: var(--sky); border-radius: .35rem; padding: 0 .4rem; margin-left: -.1rem; justify-self: start; align-self: flex-start; }
+@media (max-width: 47.99rem) { .cal-day.now b { align-self: center; margin: 0; } }
+.cal-step { border: 0; background: var(--surface-2); } .cal-step:hover { background: var(--surface-3); }
+@media (min-width: 48rem) { .cal .chip { font-weight: 600; font-size: .8125rem; } .cal .chip.k-game { background: #dff3fe; color: #002638; } }
+
+/* Program builder: exercises are set apart by space */
+.app .ex { padding-top: 0; margin-bottom: 2.25rem; } .app .ex:last-child { margin-bottom: 0; }
+.app .exhead .tag { font: 600 1.125rem var(--display); }
+.app .exhead select { border: 0; background-color: var(--surface-3); }
+.btn.danger { border: 0; background: rgba(255,89,86,.14); }
+.app .wk summary { padding: 1.1rem clamp(1.25rem, 3vw, 2rem); } .app .wk { padding: 0; margin-bottom: .6rem; border-radius: .9rem; }
+.app .wk .wk-list, .app .wk > .meta { padding-inline: clamp(1.25rem, 3vw, 2rem); } .app .wk-note { margin-inline: clamp(1.25rem, 3vw, 2rem); }
+.app .wk .wk-list li > small { font-weight: 500; }
+.wk-list > li { padding: .6rem 0 .9rem; } .wk-list ol li { background: var(--surface-3); }
+.chat { background: var(--surface); }
+body:not(.ax) .toast { box-shadow: 0 18px 40px -16px rgba(0,31,46,.95); }
+.ask { background: var(--surface-2); box-shadow: 0 40px 80px -24px rgba(0,31,46,.95); }
+
+/* Every coach screen opens the same way: title first, then the rest close behind */
+@keyframes co-in { from { opacity: 0; translate: 0 1.1rem; } }
+@keyframes co-fade { from { opacity: 0; } }
+.co-body > *, .app-bar > * { animation: co-in .6s cubic-bezier(.16,1,.3,1) backwards; }
+.app-bar > * { animation-name: co-fade; }
+.co-body > :nth-child(2) { animation-delay: .06s; } .co-body > :nth-child(3) { animation-delay: .12s; } .co-body > :nth-child(4) { animation-delay: .18s; } .co-body > :nth-child(n+5) { animation-delay: .24s; }
+.co-body > .empty:only-child { animation: co-fade .4s .3s ease-out backwards; }
+.co-body > [class^="panel-"]:not([hidden]) > * { animation: co-in .5s cubic-bezier(.16,1,.3,1) backwards; }
+.co-body > [class^="panel-"] > :nth-child(2) { animation-delay: .06s; } .co-body > [class^="panel-"] > :nth-child(n+3) { animation-delay: .12s; }
+.ask[open] { animation: co-in .35s cubic-bezier(.16,1,.3,1); } .ask[open]::backdrop { animation: co-fade .25s ease-out; }
+
+/* ---------- Athlete side ---------- */
+.ax-body { gap: 2rem; padding-inline: 1.25rem; }
+.ax-stack { gap: 1rem; }
+.ax-screen .ax-hello { padding: .75rem 0 0; }
+.ax-screen .ax-hello h1 { font-size: clamp(2.25rem, 10.5vw, 2.75rem); line-height: 1.02; }
+.ax-screen .ax-hello p { font-size: 1rem; font-weight: 500; margin-bottom: .35rem; }
+/* Only today's workout, an event and a message keep a filled surface. The week, the month, the board and the graph sit in the open. */
+.ax-panel { border-radius: 1.5rem; }
+.ax-screen :is(.ax-week, .ax-cal, .ax-board, .ax-chart) { padding: 0; background: none; }
+.ax-body > .ax-week { margin-top: -.75rem; }
+.ax-hero { padding: 1.5rem; gap: 1.1rem; background: #0a5d80; box-shadow: 0 30px 50px -30px rgba(0,41,60,.95); }
+.ax-screen .ax-hero h2 { font-size: 2.125rem; line-height: 1.02; }
+.ax-head > div:first-child small { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-bottom: .55rem; font-size: .9375rem; color: #dff3fe; }
+.ax-head .mark { margin: 0 0 0 -.2em; padding: .1em .55em; font-size: .9375rem; font-weight: 700; border-radius: .3em; }
+.ax-screen .ax-hero .ax-facts { color: #dff3fe; }
+.ax-screen .ax-event h3 { font: 600 1.5rem/1.1 var(--display); text-transform: uppercase; margin: .25rem 0 0; } .ax-screen .ax-event small { font-size: .9375rem; font-weight: 600; color: #dff3fe; }
+.ax-ring > span { background: #063f58; }
+.ax-day[aria-pressed="true"], .ax-screen .ax-cell[aria-pressed="true"] { background: rgba(143,214,255,.22) !important; border-color: transparent; }
+.ax-screen .ax-cell.now { border-color: transparent; } .ax-screen :is(.ax-cell, .ax-day).now b { color: #00121d; background: var(--sky); border-radius: .3rem; padding: 0 .35rem; }
+.ax-key { justify-content: flex-start; } .ax-screen .ax-plan { padding: 0; } .ax-screen .ax-plan h3 { font-size: 1.25rem; margin-bottom: .5rem; }
+.ax-screen .ax-board-top h2 { font-size: 2rem; } .ax-board-top { margin-bottom: 1rem; }
+.ax-screen .ax-board .ax-streak { padding: .8rem 1rem .8rem .7rem; margin-bottom: 1.5rem; background: rgba(155,219,255,.11); border: 0; box-shadow: none; } .ax-streak b { font-size: 1.0625rem; } .ax-streak small { font-size: .875rem; }
+.ax-screen .ax-board .ax-wall { padding: 0; background: none; border: 0; gap: .35rem; }
+.ax-screen .ax-board .ax-wk { padding: .15rem 0; } .ax-screen .ax-board .ax-wk.now { background: none; box-shadow: none; }
+.ax-screen .ax-board .ax-tile { border: 0; background: rgba(155,219,255,.12); box-shadow: none; } .ax-screen .ax-board .ax-wk > i { border: 0; }
+.ax-screen .ax-board .ax-tile.today:not(.lit, .half) { border: 2px solid #0ad583; }
+.ax-moved { margin-top: 1.75rem; padding: 0; gap: 1.1rem; } .ax-moved b { font-size: 2.75rem; }
+.ax-nav { background: rgba(4,48,68,.94); box-shadow: 0 18px 40px -14px rgba(0,24,38,.95); } .ax-screen .ax-nav button { font-size: .8125rem; }
+.ax-nav-pill { box-shadow: none; background: rgba(143,214,255,.2); }
+/* Workout */
+.ax-top { background: rgba(4,66,92,.92); }
+.ax-top + .ax-body { gap: 1.75rem; }
+.ax-block.ax-fresh { margin-top: 2.25rem; } .ax-screen .ax-block > h3 { font: 600 1.375rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .01em; color: #ffffff; padding-bottom: .35rem; }
+.ax-pair .ax-ex:not(:last-child)::before { background: rgba(143,214,255,.3); }
+.ax-screen .ax-act { border: 0; background: rgba(155,219,255,.14); } .ax-act:first-child { background: rgba(92,200,255,.34) !important; } .ax-act:hover { background: rgba(155,219,255,.26) !important; }
+.ax-screen .ax-cta.quiet { background: #0a5d80; box-shadow: 0 16px 30px -18px rgba(0,31,46,.95); }
+.ax-screen .ax-cta:not(.quiet) { box-shadow: 0 16px 30px -18px rgba(1,61,86,.95); }
+/* Progress and chat */
+.ax-screen .ax-chart-top h3 { font: 600 1.5rem/1.15 var(--display); text-transform: uppercase; }
+.ax-max b { font-size: 2.5rem !important; } .ax-max small { font-size: .9375rem; }
+.ax-bars { height: 14rem; } .ax-bars li { font-size: .8125rem; font-weight: 500; }
+.ax-screen .chat { background: none; border-radius: 0; } .ax-screen .chat-list { padding-inline: 0; } .ax-screen .chat-box { padding-inline: 0; }
+.chat .chat-time { font-size: .8125rem; font-weight: 500; } .chat .chat-hint { font-size: .8125rem; font-weight: 500; } .chat .chat-box textarea { border-color: transparent; background: rgba(0,20,32,.55); }
+.chat .bubble.auto, .ax-screen .chat .bubble.auto { border: 0; background: rgba(92,200,255,.16); }
+/* Sheets */
+.ax-tabs { padding: .3rem; background: rgba(0,20,32,.4); } .ax-tabs .ax-tab-choice[aria-selected="true"], .ax-tabs button[aria-selected="true"] { background: var(--sky); box-shadow: none; }
+.ax-swap.on { box-shadow: none; background: rgba(92,200,255,.34); } .ax-cues li { border: 0; }
+.ax-sheet h2 { font-size: 2rem; }
+
+@media (prefers-reduced-motion: reduce) { .co-body *, .app-bar > *, .ask, .ask::backdrop { animation: none !important; } }

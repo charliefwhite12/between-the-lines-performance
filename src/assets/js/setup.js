@@ -1,4 +1,4 @@
-import { account, useSession } from "./app/lib.js?v=1";
+import { account, useSession } from "./app/lib.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const token = location.hash.slice(1);

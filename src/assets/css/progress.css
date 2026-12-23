@@ -1,24 +1,24 @@
 /* Progress graph and estimated max in the athlete app. Loaded after flow.css.
    Blue is the "View workout" button blue (#5cc8ff). Bars are blue with no gain over the first day, and shades of green as the weight climbs (--g from 0 to 1). */
-.ax-bars i { --hue: 150; background: linear-gradient(hsl(var(--hue) calc(30% + 30% * var(--g, 0)) calc(78% - 18% * var(--g, 0))), hsl(var(--hue) calc(25% + 28% * var(--g, 0)) calc(52% - 12% * var(--g, 0)) / .55)); box-shadow: inset 0 1px rgba(255,255,255,.35); }
-.ax-bars .now i { background: linear-gradient(hsl(var(--hue) calc(35% + 30% * var(--g, 0)) calc(80% - 16% * var(--g, 0))), hsl(var(--hue) calc(30% + 28% * var(--g, 0)) calc(48% - 8% * var(--g, 0)))); box-shadow: inset 0 1px rgba(255,255,255,.55), 0 0 14px hsl(var(--hue) 50% 55% / calc(.1 + .2 * var(--g, 0))); }
-.ax-bars .flat i { background: linear-gradient(#5cc8ff, rgba(92,200,255,.45)); box-shadow: inset 0 1px rgba(255,255,255,.35); }
-.ax-bars .now.flat i { background: linear-gradient(#8fd9ff, #5cc8ff); box-shadow: inset 0 1px rgba(255,255,255,.6), 0 0 20px rgba(92,200,255,.5); }
+.ax-bars i { --hue: 150; background: linear-gradient(hsl(var(--hue) calc(30% + 30% * var(--g, 0)) calc(78% - 18% * var(--g, 0))) 0%, color-mix(in srgb, hsl(var(--hue) calc(25% + 28% * var(--g, 0)) calc(52% - 12% * var(--g, 0)) / .55) 15.6%, hsl(var(--hue) calc(30% + 30% * var(--g, 0)) calc(78% - 18% * var(--g, 0)))) 25%, color-mix(in srgb, hsl(var(--hue) calc(25% + 28% * var(--g, 0)) calc(52% - 12% * var(--g, 0)) / .55) 50%, hsl(var(--hue) calc(30% + 30% * var(--g, 0)) calc(78% - 18% * var(--g, 0)))) 50%, color-mix(in srgb, hsl(var(--hue) calc(25% + 28% * var(--g, 0)) calc(52% - 12% * var(--g, 0)) / .55) 84.4%, hsl(var(--hue) calc(30% + 30% * var(--g, 0)) calc(78% - 18% * var(--g, 0)))) 75%, hsl(var(--hue) calc(25% + 28% * var(--g, 0)) calc(52% - 12% * var(--g, 0)) / .55) 100%); }
+.ax-bars .now i { background: linear-gradient(hsl(var(--hue) calc(35% + 30% * var(--g, 0)) calc(80% - 16% * var(--g, 0))) 0%, color-mix(in srgb, hsl(var(--hue) calc(30% + 28% * var(--g, 0)) calc(48% - 8% * var(--g, 0))) 15.6%, hsl(var(--hue) calc(35% + 30% * var(--g, 0)) calc(80% - 16% * var(--g, 0)))) 25%, color-mix(in srgb, hsl(var(--hue) calc(30% + 28% * var(--g, 0)) calc(48% - 8% * var(--g, 0))) 50%, hsl(var(--hue) calc(35% + 30% * var(--g, 0)) calc(80% - 16% * var(--g, 0)))) 50%, color-mix(in srgb, hsl(var(--hue) calc(30% + 28% * var(--g, 0)) calc(48% - 8% * var(--g, 0))) 84.4%, hsl(var(--hue) calc(35% + 30% * var(--g, 0)) calc(80% - 16% * var(--g, 0)))) 75%, hsl(var(--hue) calc(30% + 28% * var(--g, 0)) calc(48% - 8% * var(--g, 0))) 100%); box-shadow: 0 0 14px hsl(var(--hue) 50% 55% / calc(.1 + .2 * var(--g, 0))); }
+.ax-bars .flat i { background: linear-gradient(#5cc8ff 0%, rgba(92,200,255,.914) 25%, rgba(92,200,255,.725) 50%, rgba(92,200,255,.536) 75%, rgba(92,200,255,.45) 100%); }
+.ax-bars .now.flat i { background: linear-gradient(#94d8fe 0%, rgba(139,214,254,1) 25%, rgba(120,208,254,1) 50%, rgba(101,202,255,1) 75%, #5cc8ff 100%); box-shadow: 0 0 20px rgba(92,200,255,.5); }
 .ax-max { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 1rem 0 .25rem; } /* plain text under the graph, centered, no box */
-.ax-max small { font-size: .8125rem; color: var(--ice-2); } .ax-max b { font: 600 1.75rem/1.1 var(--display); color: #fff; }
+.ax-max small { font-size: .8125rem; color: var(--ice-2); } .ax-max b { font: 600 1.75rem/1.1 var(--display); color: #ffffff; }
 /* Color key under the graph: one wide bar from blue (no gain) to deep green (big gain), labelled at each end. */
 .ax-screen .ax-chart .ax-shade { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem 0; margin: 1.1rem 0 0; font-size: 0; }
-.ax-screen .ax-chart .ax-shade i { grid-area: 1 / 1 / 2 / 3; display: block; width: 100%; height: .8rem; border-radius: 99px; background: linear-gradient(90deg, #5cc8ff 0%, #5cc8ff 12%, hsl(185 75% 66%) 26%, hsl(150 35% 72%) 40%, hsl(150 50% 58%) 72%, hsl(150 58% 46%) 100%); box-shadow: inset 0 1px rgba(255,255,255,.35); }
+.ax-screen .ax-chart .ax-shade i { grid-area: 1 / 1 / 2 / 3; display: block; width: 100%; height: .8rem; border-radius: 99px; background: linear-gradient(90deg, #5cc8ff 0%, #5cc8ff 12%, color-mix(in srgb, hsl(185 75% 66%) 15.6%, #5cc8ff) 15.5%, color-mix(in srgb, hsl(185 75% 66%) 50%, #5cc8ff) 19%, color-mix(in srgb, hsl(185 75% 66%) 84.4%, #5cc8ff) 22.5%, hsl(185 75% 66%) 26%, color-mix(in srgb, hsl(150 35% 72%) 15.6%, hsl(185 75% 66%)) 29.5%, color-mix(in srgb, hsl(150 35% 72%) 50%, hsl(185 75% 66%)) 33%, color-mix(in srgb, hsl(150 35% 72%) 84.4%, hsl(185 75% 66%)) 36.5%, hsl(150 35% 72%) 40%, color-mix(in srgb, hsl(150 50% 58%) 15.6%, hsl(150 35% 72%)) 48%, color-mix(in srgb, hsl(150 50% 58%) 50%, hsl(150 35% 72%)) 56%, color-mix(in srgb, hsl(150 50% 58%) 84.4%, hsl(150 35% 72%)) 64%, hsl(150 50% 58%) 72%, color-mix(in srgb, hsl(150 58% 46%) 15.6%, hsl(150 50% 58%)) 79%, color-mix(in srgb, hsl(150 58% 46%) 50%, hsl(150 50% 58%)) 86%, color-mix(in srgb, hsl(150 58% 46%) 84.4%, hsl(150 50% 58%)) 93%, hsl(150 58% 46%) 100%); }
 .ax-screen .ax-chart .ax-shade::before, .ax-screen .ax-chart .ax-shade::after { grid-row: 2; font-size: .875rem; font-weight: 600; line-height: 1.2; }
 .ax-screen .ax-chart .ax-shade::before { content: "Matching first session"; grid-column: 1; color: #5cc8ff; }
 .ax-screen .ax-chart .ax-shade::after { content: "Above first session"; grid-column: 2; color: hsl(150 50% 66%); text-align: right; }
 
 /* Streak flame is blue (Charlie, Dec 22). The SVG colors in athlete.js are overridden here. */
-#axfl-b stop:nth-child(1) { stop-color: #0b5f94; } #axfl-b stop:nth-child(2) { stop-color: #2aa6eb; } #axfl-b stop:nth-child(3) { stop-color: #5cc8ff; }
-#axfl-o stop:nth-child(1) { stop-color: #1c8fd6; } #axfl-o stop:nth-child(2) { stop-color: #5cc8ff; } #axfl-o stop:nth-child(3) { stop-color: #a6e2ff; }
-#axfl-m stop:nth-child(1) { stop-color: #5cc8ff; } #axfl-m stop:nth-child(2) { stop-color: #c9efff; }
-#axfl-c stop:nth-child(1) { stop-color: #ffffff; } #axfl-c stop:nth-child(2) { stop-color: #d4f1ff; }
-.ax-streak .fl-s { fill: #a6e2ff; } .ax-streak .fl-s2 { fill: #5cc8ff; }
+#axfl-b stop:nth-child(1) { stop-color: #006288; } #axfl-b stop:nth-child(2) { stop-color: #00a9e7; } #axfl-b stop:nth-child(3) { stop-color: #5cc8ff; }
+#axfl-o stop:nth-child(1) { stop-color: #0893c9; } #axfl-o stop:nth-child(2) { stop-color: #5cc8ff; } #axfl-o stop:nth-child(3) { stop-color: #abe1ff; }
+#axfl-m stop:nth-child(1) { stop-color: #5cc8ff; } #axfl-m stop:nth-child(2) { stop-color: #cfedfe; }
+#axfl-c stop:nth-child(1) { stop-color: #ffffff; } #axfl-c stop:nth-child(2) { stop-color: #d8f0fe; }
+.ax-streak .fl-s { fill: #abe1ff; } .ax-streak .fl-s2 { fill: #5cc8ff; }
 /* The glow behind the flame is the same blue, not orange. */
 .ax-screen .ax-board .ax-streak .ax-i { animation-name: ax-ember-blue; }
 @keyframes ax-ember-blue { 0%, 100% { filter: drop-shadow(0 0 4px rgba(92,200,255,.45)); } 50% { filter: drop-shadow(0 0 12px rgba(92,200,255,.85)); } }
@@ -43,7 +43,7 @@
    The bottom menu stays put and its highlight glides to the new tab. The old screen slips out toward the side you left
    and the new one slides in from the side you picked, piece by piece. Bar keyframes above have their own names so they
    no longer replace the screen entrance in flow.css. */
-.ax-nav-pill { animation: none; transition: left .5s cubic-bezier(.3, 1.15, .4, 1); background: linear-gradient(180deg, rgba(92,200,255,.32), rgba(92,200,255,.18)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 18px -8px rgba(92,200,255,.7); }
+.ax-nav-pill { animation: none; transition: left .5s cubic-bezier(.3, 1.15, .4, 1); background: linear-gradient(180deg, rgba(92,200,255,.32) 0%, rgba(92,200,255,.298) 25%, rgba(92,200,255,.25) 50%, rgba(92,200,255,.202) 75%, rgba(92,200,255,.18) 100%); box-shadow: 0 6px 18px -8px rgba(92,200,255,.7); }
 .ax-screen .ax-nav button { transition: color .3s ease; -webkit-tap-highlight-color: transparent; }
 .ax-screen .ax-nav button .ax-i { transition: transform .3s var(--spring); }
 .ax-screen .ax-nav button:active .ax-i { transform: scale(.86); }

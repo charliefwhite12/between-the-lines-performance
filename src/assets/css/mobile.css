@@ -43,8 +43,8 @@
   .cards h3, .phases h3, .levels-grid h4, .offer h3 { font-size: var(--m-card); line-height: 1.2; letter-spacing: 0.03em; white-space: normal; }
   .track-steps h4 { font-size: var(--m-step); line-height: 1.25; }
 
-  /* Each sentence of the statement gets its own line */
-  .statement p { font-size: min(1.75rem, 7vw); line-height: 1.25; max-width: none; text-wrap: nowrap; }
+  .statement p { font-size: min(2.375rem, 10vw); line-height: 1.12; text-wrap: balance; }
+  .statement .text-gloss { margin-top: 0.35em; }
 
   /* Story title: the br elements set the lines */
   .story-title span { display: inline; white-space: normal; }

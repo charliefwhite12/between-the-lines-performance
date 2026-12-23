@@ -1,6 +1,10 @@
 // Works out the one line shown next to each athlete on the coach's list. No page or database code in here, so it is easy to test.
 const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 const fmt = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+// Says how close or how far a date is, in words: "yesterday", "12 days ago, Dec 11", "in 3 days, Dec 26".
+const gap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const ago = (d, now) => { const n = gap(d, now); return n === 1 ? "yesterday" : n > 1 ? `${n} days ago, ${fmt(d)}` : fmt(d); };
+const inDays = (d, now) => { const n = gap(now, d); return n === 1 ? "tomorrow" : `in ${n} days, ${fmt(d)}`; };
 const monday = (d) => addDays(d, -((new Date(d).getUTCDay() + 6) % 7));
 const latest = (list) => list.reduce((a, b) => (b > a ? b : a), "");
 
@@ -10,12 +14,12 @@ const latest = (list) => list.reduce((a, b) => (b > a ? b : a), "");
 // never: true until the athlete has trained or sent a message.
 export function athleteStatus({ sessions, days, paused, since, now }) {
   if (paused) return { text: "Paused", never: false, tone: "" };
-  const last = latest(days), never = !last, idle = (last || since || now) < addDays(now, -7), tone = idle ? "bad" : last >= addDays(now, -3) ? "good" : "warn", active = last === now ? "Active today" : last ? `Last active ${fmt(last)}` : "Not active yet";
-  const live = sessions.filter((s) => s.published), warn = (text) => (last && idle ? { text: `${active} · ${text}`, never, tone: "bad" } : { text, never, tone: "warn" });
+  const last = latest(days), never = !last, idle = (last || since || now) < addDays(now, -7), tone = idle ? "bad" : last >= addDays(now, -3) ? "good" : "warn", active = last === now ? "Active today" : last ? `Last active ${ago(last, now)}` : "Not active yet";
+  const live = sessions.filter((s) => s.published), warn = (text) => (last && idle ? { text: `${active}. ${text}`, never, tone: "bad" } : { text, never, tone: "warn" });
   if (!live.length) return warn(sessions.length ? "Program not published yet" : "No program yet");
   const end = latest(live.map((s) => s.date));
   if (end < now) return warn(`Program ended ${fmt(end)}`);
-  if (end <= addDays(now, 7)) return warn(end === now ? "Program ends today" : `Program ends ${fmt(end)}`);
+  if (end <= addDays(now, 7)) return warn(end === now ? "Program ends today" : `Program ends ${inDays(end, now)}`);
   return { text: active, never, tone };
 }
 

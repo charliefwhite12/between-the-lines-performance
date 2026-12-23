@@ -86,7 +86,7 @@ export const sessionDate = (program, m) => addDays(program.starts_on, (m.week - 
 export const KINDS = [["lift", "Lift"], ["field", "Field"], ["primer", "Primer"], ["game", "Game"], ["off", "Off"]];
 export const kindName = (k) => KINDS.find(([v]) => v === k)?.[1] ?? k;
 export const labels = (rows) => { const n = {}; return rows.map((r) => `${r.block}${(n[r.block] = (n[r.block] ?? 0) + 1)}`); };
-export const dose = (r) => [r.sets && `${r.sets} × ${r.reps || "?"}`, !r.sets && r.reps, r.load, r.tempo && `Tempo ${r.tempo}`, r.rest_seconds && `Rest ${r.rest_seconds}s`].filter(Boolean).join(" · ");
+export const dose = (r) => [r.sets && `${r.sets} × ${r.reps || "?"}`, !r.sets && r.reps, r.load, r.tempo && `Tempo ${r.tempo}`, r.rest_seconds && `Rest ${r.rest_seconds}s`].filter(Boolean).join(", ");
 export const bars = (points, unit) => {
   const max = Math.max(...points.map((p) => p.value), 1);
   return h("div", { class: "bars", role: "img", "aria-label": points.map((p) => `${p.label}: ${p.value} ${unit}`).join(", ") },
