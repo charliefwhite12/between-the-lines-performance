@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050c11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BTL Performance">
+  <meta name="format-detection" content="telephone=no">
+  <title>Between the Lines Performance | Strength and conditioning in Baltimore and online</title>
+  <meta name="description" content="Sports performance training in Baltimore and online: individualized strength, speed and conditioning programs for lacrosse and field athletes from Division I coach Charlie White, MS, CSCS.">
+  <link rel="canonical" href="https://between-the-lines-performance.vercel.app/">
+  <meta property="og:site_name" content="Between the Lines Performance">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Between the Lines Performance | Strength and conditioning in Baltimore and online">
+  <meta property="og:description" content="Sports performance training in Baltimore and online: individualized strength, speed and conditioning programs for lacrosse and field athletes from Division I coach Charlie White, MS, CSCS.">
+  <meta property="og:url" content="https://between-the-lines-performance.vercel.app/">
+  <meta property="og:image" content="https://between-the-lines-performance.vercel.app/assets/img/share-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Developing the athlete beyond the game. Between the Lines Performance strength and conditioning.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png">
+  <meta name="claude:search" content="Between the Lines Performance home page: strength and conditioning coaching by Charlie White">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/zero.css?v=1">
+  <link rel="stylesheet" href="assets/css/site.css?v=5">
+  <style>
+    .hero { position: relative; isolation: isolate; overflow: hidden; margin-top: -4.5rem; padding-top: 4.5rem; min-height: 100svh; display: flex; align-items: center; }
+    .hero-bg { position: absolute; inset: 0; z-index: -1; }
+    .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+    .hero-bg::before, .hero-bg::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .hero-bg::before { background: linear-gradient(90deg, rgba(5,12,17,0.94) 0%, rgba(5,12,17,.812) 25%, rgba(5,12,17,.53) 50%, rgba(5,12,17,.248) 75%, rgba(5,12,17,0.12) 100%); }
+    @media (max-width: 48rem) { .hero-bg::before { background: rgba(5,12,17,0.74); } }
+    .hero-bg::after { background: linear-gradient(to top, rgba(5,12,17,1) 0%, rgba(5,12,17,.844) 9.5%, rgba(5,12,17,.5) 19%, rgba(5,12,17,.156) 28.5%, rgba(5,12,17,0) 38%); }
+    .hero .wrap { padding-block: clamp(4rem, 9vw, 7rem); }
+    .hero h1 { font-size: clamp(3.5rem, 9vw, 7.25rem); max-width: 14ch; line-height: 1; margin: 0; }
+    .hero p { font-size: 1.25rem; line-height: 1.5; max-width: 34rem; margin: 2.25rem 0 0; color: var(--chalk); }
+    .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
+
+    .section { padding-block: clamp(4rem, 8vw, 7rem); }
+    .statement .wrap { padding-block: clamp(4.5rem, 9vw, 8rem) clamp(1.5rem, 3vw, 2rem); }
+    .statement p { font-family: var(--display); font-weight: 600; text-transform: uppercase; color: var(--chalk); font-size: clamp(2rem, 6.4vw, 5.25rem); line-height: 1.12; max-width: none; margin: 0 0 2.5rem; }
+
+    .statement .text-gloss { display: block; }
+    .app-copy h2 .text-gloss { display: block; }
+    .app-copy h2 { white-space: nowrap; font-size: min(var(--step-3), 3vw); }
+    @media (max-width: 84rem) { .app-copy h2 { font-size: min(var(--step-3), 8.4vw); } }
+
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: clamp(2.5rem, 8vw, 8rem); align-items: end; }
+    .pair h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); line-height: 1.05; margin: 0; }
+    .pair > :first-child h2 { color: var(--mute); }
+    .pair > :last-child h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); }
+    @media (max-width: 48rem) { .pair { gap: 3rem; } .pair > :last-child h2 { font-size: min(2.25rem, 8.8vw); } }
+    .pair p { font-size: 1.125rem; margin: 1rem 0 0; }
+
+    .gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 5vw, 4.5rem); margin: clamp(3rem, 5vw, 4.5rem) 0 0; }
+    .gets h3 { margin: 0 0 0.6rem; font-size: 1.625rem; line-height: 1.1; letter-spacing: 0.01em; }
+    .gets p { margin: 0; max-width: 26rem; }
+    @media (max-width: 56rem) { .gets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 40rem) { .gets { grid-template-columns: 1fr; gap: 2.25rem; } }
+
+    /* Three levels, each one taller and brighter than the last */
+    .prog-levels { margin-top: clamp(5rem, 9vw, 8rem); }
+    .levels-head { display: block; margin-bottom: 2.5rem; }
+    .levels-head p { margin-top: 0.9rem; font-size: 1.125rem; }
+    .levels-grid { align-items: end; gap: 0.75rem; }
+    .levels-grid li { padding: 1.75rem; border-radius: 0.75rem; display: flex; flex-direction: column; }
+    .levels-grid h4 { font-size: 1.75rem; line-height: 1.1; margin: 0.4rem 0 0.75rem; }
+    .levels-grid p { font-size: 1rem; }
+    .levels-grid li:nth-child(1) { background: var(--surface); }
+    .levels-grid li:nth-child(2) { background: var(--surface-3); }
+    .levels-grid li:nth-child(3) { background: #0c5f83; }
+    .levels-grid li:nth-child(3) :is(p, .lvl-tag) { color: #dff3fe; }
+    @media (min-width: 48.01rem) { .levels-grid li:nth-child(1) { min-height: 15rem; } .levels-grid li:nth-child(2) { min-height: 18.5rem; } .levels-grid li:nth-child(3) { min-height: 22rem; } }
+
+    /* One continuous plan: one surface that runs through all five phases */
+    .phases { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: clamp(1.75rem, 3vw, 2.75rem); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem; background: linear-gradient(90deg, #0a1922 0%, rgba(11,30,41,1) 25%, rgba(14,42,56,1) 50%, rgba(17,53,71,1) 75%, #123a4e 100%); border-radius: 1.25rem; }
+    .phase-when { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; min-height: 1.75rem; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--chalk-2); }
+    .phase-when .mark { font-size: 0.8125rem; font-weight: 700; padding: 0.1em 0.5em; margin: 0; }
+    .phases h3 { margin: 0.6rem 0 0; font-size: clamp(1.75rem, 2.4vw, 2.125rem); line-height: 1.05; letter-spacing: 0; }
+    .phases .focus { margin: 0.9rem 0 0; font-size: 1rem; line-height: 1.4; font-weight: 600; color: var(--chalk); }
+    .phases .desc { margin: 0.6rem 0 0; font-size: 0.9375rem; color: var(--chalk-2); }
+    @media (max-width: 64rem) { .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; background: linear-gradient(180deg, #0a1922 0%, rgba(11,30,41,1) 25%, rgba(14,42,56,1) 50%, rgba(17,53,71,1) 75%, #123a4e 100%); } }
+    @media (max-width: 34rem) { .phases { grid-template-columns: 1fr; gap: 2rem; } }
+
+    .tracks { gap: clamp(3rem, 8vw, 7rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+    .track { padding: 0; }
+    .track-head { margin-bottom: 1.5rem; }
+    .track-steps li { grid-template-columns: 2.25rem 1fr; }
+    .track-steps b { font-weight: 600; line-height: 1.1; }
+    .track-steps h4 { font-size: 1.25rem; line-height: 1.2; }
+    .track-steps p { font-size: 1rem; }
+
+    .coach-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 7vw, 6rem); align-items: center; }
+    .coach-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 50%; border-radius: 0.5rem; box-shadow: var(--shadow); }
+    .coach-grid p { font-size: 1.125rem; }
+    .coach-grid .creds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; margin: 2.5rem 0 2.75rem; }
+    .coach-grid .creds b { display: block; font-family: var(--display); font-weight: 600; font-size: 2.25rem; line-height: 1; color: var(--sky); }
+    .coach-grid .creds span { display: block; margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--chalk-2); }
+    @media (max-width: 48rem) { .coach-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 30rem) { .coach-grid .creds { grid-template-columns: 1fr; gap: 1.25rem; } .coach-grid .creds > div { display: grid; grid-template-columns: 5.25rem 1fr; align-items: baseline; } .coach-grid .creds span { margin: 0; } }
+
+    .members .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
+    .members h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 0.5rem; }
+    .members p { margin: 0; font-size: 1.125rem; }
+    .section.members { padding-block: clamp(3rem, 6vw, 5rem) 0; }
+  </style>
+<link rel="stylesheet" href="assets/css/mobile.css?v=4">
+<link rel="stylesheet" href="assets/css/motion.css?v=3">
+<link rel="stylesheet" href="assets/css/dropdowns.css?v=2">
+<link rel="stylesheet" href="assets/css/buttons.css?v=3">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to&nbsp;content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="Between the Lines Performance home">
+        <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><rect x="41.5" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><text x="24" y="31.5" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="19" letter-spacing="0.4" fill="currentColor">BTL</text></svg>
+        <span>Between&nbsp;the&nbsp;Lines<small>Performance</small></span>
+      </a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="login.html">Sign in</a></li>
+          <li><a class="btn" href="contact.html">Contact Us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-bg"><img src="assets/img/coaching-bench-hero.jpg?v=7" alt="" fetchpriority="high"></div>
+      <div class="wrap">
+        <h1>Developing <br>the&nbsp;athlete <br><span class="mark">beyond the&nbsp;game.</span></h1>
+        <p>A&nbsp;complete strength and&nbsp;conditioning system for&nbsp;individual athletes and&nbsp;club lacrosse&nbsp;organizations.</p>
+        <div class="actions">
+          <a class="btn" href="contact.html">Contact Us</a>
+          <a class="btn secondary" href="services.html">View the&nbsp;System</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement" aria-label="Our approach">
+      <div class="wrap">
+        <p>You&nbsp;develop them on&nbsp;the&nbsp;field. <span class="text-gloss">We&nbsp;develop them off it.</span></p>
+        <a class="btn secondary" href="services.html">How Partnerships Work</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap pair">
+        <div>
+          <h2>Talent <span class="nw">without structure</span></h2>
+          <p>Most club athletes train inconsistently, or&nbsp;not&nbsp;at&nbsp;all, away from&nbsp;the&nbsp;field.</p>
+        </div>
+        <div>
+          <h2>A&nbsp;complete <span class="nw">performance system</span></h2>
+          <p>Professional programming, delivered to&nbsp;every athlete, with&nbsp;reporting for&nbsp;your&nbsp;staff.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="get-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2 id="get-h">What athletes and&nbsp;clubs&nbsp;receive</h2></div>
+          <a class="btn secondary" href="services.html">Explore the&nbsp;System</a>
+        </div>
+        <div class="gets">
+          <div><h3>Structured&nbsp;Programs</h3><p>Professionally designed strength and&nbsp;conditioning for&nbsp;lacrosse.</p></div>
+          <div><h3>Flexible&nbsp;Structure</h3><p>Full facility, limited&nbsp;equipment, or&nbsp;field-&#8288;based&nbsp;versions.</p></div>
+          <div><h3>Athlete&nbsp;Accounts</h3><p>Individual logins with&nbsp;assigned workouts on&nbsp;any&nbsp;device.</p></div>
+          <div><h3>Year-&#8288;Round&nbsp;Plans</h3><p>Periodized around the&nbsp;lacrosse&nbsp;calendar.</p></div>
+          <div><h3>Monitoring</h3><p>Participation, performance&nbsp;data and&nbsp;a&nbsp;recruiting&nbsp;hub.</p></div>
+          <div><h3>Expert&nbsp;Oversight</h3><p>Professional programming without a&nbsp;full-&#8288;time&nbsp;hire.</p></div>
+        </div>
+        <div class="prog-levels">
+          <div class="levels-head">
+            <h3>Programs for&nbsp;every&nbsp;level</h3>
+            <p>Clubs can purchase multiple programs, one for each group in the&nbsp;organization, so every athlete trains at the&nbsp;right&nbsp;level.</p>
+          </div>
+          <ol class="levels-grid">
+            <li><span class="lvl-tag">Level 1</span><h4>Middle&nbsp;School</h4><p>Movement skills, bodyweight strength, speed mechanics and&nbsp;safe lifting&nbsp;technique.</p></li>
+            <li><span class="lvl-tag">Level 2</span><h4>High&nbsp;School</h4><p>Progressive strength and&nbsp;power, acceleration and&nbsp;conditioning built around the&nbsp;club&nbsp;season.</p></li>
+            <li><span class="lvl-tag">Level 3</span><h4>Advanced</h4><p>High-&#8288;level training for elite high school and college athletes, with heavier loading, power development and tracked&nbsp;KPIs.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="session-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="session-h">Built around the&nbsp;priority&nbsp;season</h2>
+            <p>Five phases. One continuous plan. Whether your priority season is spring or summer, the&nbsp;phases shift so athletes peak when it matters&nbsp;most.</p>
+          </div>
+          <a class="btn secondary" href="services.html">See the&nbsp;Program</a>
+        </div>
+        <ol class="phases">
+          <li data-phase="summer"><p class="phase-when">Jun&nbsp;–&nbsp;Aug</p><h3>Summer</h3><p class="focus">General preparation, strength,&nbsp;speed</p><p class="desc">Movement quality, base strength, linear&nbsp;speed.</p></li>
+          <li data-phase="fall"><p class="phase-when">Sep&nbsp;–&nbsp;Nov</p><h3>Fall</h3><p class="focus">Strength, power,&nbsp;conditioning</p><p class="desc">Heavier strength blocks and&nbsp;aerobic&nbsp;capacity.</p></li>
+          <li data-phase="winter"><p class="phase-when">Dec&nbsp;–&nbsp;Feb</p><h3>Winter</h3><p class="focus">Strength, power,&nbsp;acceleration</p><p class="desc">Primary development&nbsp;window.</p></li>
+          <li data-phase="preseason"><p class="phase-when">Feb&nbsp;–&nbsp;Mar</p><h3>Preseason</h3><p class="focus">Speed, power, lacrosse&nbsp;conditioning</p><p class="desc">Convert strength into&nbsp;game&nbsp;speed.</p></li>
+          <li data-phase="in-season"><p class="phase-when">Mar&nbsp;–&nbsp;May</p><h3>In-&#8288;Season</h3><p class="focus">Maintenance, recovery,&nbsp;availability</p><p class="desc">Stay strong. Stay&nbsp;available.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section app-home" aria-labelledby="app-h">
+      <div class="wrap app-home-grid">
+        <div class="app-copy">
+          <h2 id="app-h">Every athlete's program, <span class="text-gloss">in&nbsp;their&nbsp;pocket.</span></h2>
+          <p>Athletes see each session organized by block with prescribed intensities, check off exercises and log their weights. Coaches see the&nbsp;schedule of lifts and field work, and week-&#8288;to-&#8288;week progress for every&nbsp;athlete.</p>
+          <a class="btn secondary" href="services.html">See the&nbsp;athlete app</a>
+        </div>
+        <div class="app-stage mini" aria-label="Preview of the athlete app">
+          <div class="lg-glow" aria-hidden="true"></div>
+          <div class="lg-phone">
+            <div class="lg-screen">
+              <div class="lg-status" aria-hidden="true"><span>9:41</span><i class="lg-island"></i><span class="lg-sys"><i></i><i></i><i></i><b></b></span></div>
+              <div class="lg-head">
+                <div><small>Wed · Week 3 · Day 2</small><h3>Lower Body&nbsp;Strength</h3></div>
+                <div class="lg-ring" style="--p:50"><span><b class="lg-count">4</b>/8</span></div>
+              </div>
+              <div class="lg-list">
+              <section class="lg-block">
+                <h4><span>A</span>Power</h4>
+                <ul>
+                  <li class="lg-ex done">
+                    <button class="lg-check" type="button" aria-pressed="true" aria-label="Mark Med Ball Scoop Toss complete"></button>
+                    <div class="lg-ex-main"><b><em>A1</em>Med Ball Scoop Toss</b><span>3 × 3 / side<i class="lg-int">Max intent</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <label class="lg-field"><span class="sr-only">Med Ball Scoop Toss weight in&nbsp;pounds</span><input type="text" inputmode="numeric" maxlength="4" value="10" placeholder="—"><span>lb</span></label>
+                  </li>
+                  <li class="lg-ex done">
+                    <button class="lg-check" type="button" aria-pressed="true" aria-label="Mark Box Jump complete"></button>
+                    <div class="lg-ex-main"><b><em>A2</em>Box Jump</b><span>3 × 3<i class="lg-int">Max intent</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <span class="lg-bw">BW</span>
+                  </li>
+                </ul>
+              </section>
+              <section class="lg-block">
+                <h4><span>B</span>Strength</h4>
+                <ul>
+                  <li class="lg-ex done">
+                    <button class="lg-check" type="button" aria-pressed="true" aria-label="Mark Trap Bar Deadlift complete"></button>
+                    <div class="lg-ex-main"><b><em>B1</em>Trap Bar Deadlift</b><span>4 × 5<i class="lg-int">80%</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <label class="lg-field"><span class="sr-only">Trap Bar Deadlift weight in&nbsp;pounds</span><input type="text" inputmode="numeric" maxlength="4" value="275" placeholder="—"><span>lb</span></label>
+                  </li>
+                </ul>
+              </section>
+              <section class="lg-block">
+                <h4><span>C</span>Single&nbsp;Leg</h4>
+                <ul>
+                  <li class="lg-ex done">
+                    <button class="lg-check" type="button" aria-pressed="true" aria-label="Mark Rear-Foot Elevated Split Squat complete"></button>
+                    <div class="lg-ex-main"><b><em>C1</em>Rear-&#8288;Foot Elevated Split Squat</b><span>3 × 6 / leg<i class="lg-int">RPE 7</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <label class="lg-field"><span class="sr-only">Rear-&#8288;Foot Elevated Split Squat weight in&nbsp;pounds</span><input type="text" inputmode="numeric" maxlength="4" value="95" placeholder="—"><span>lb</span></label>
+                  </li>
+                  <li class="lg-ex">
+                    <button class="lg-check" type="button" aria-pressed="false" aria-label="Mark Single-Leg RDL complete"></button>
+                    <div class="lg-ex-main"><b><em>C2</em>Single-&#8288;Leg RDL</b><span>3 × 6 / leg<i class="lg-int">RPE 7</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <label class="lg-field"><span class="sr-only">Single-&#8288;Leg RDL weight in&nbsp;pounds</span><input type="text" inputmode="numeric" maxlength="4" value="" placeholder="—"><span>lb</span></label>
+                  </li>
+                </ul>
+              </section>
+              <section class="lg-block">
+                <h4><span>D</span>Accessory</h4>
+                <ul>
+                  <li class="lg-ex">
+                    <button class="lg-check" type="button" aria-pressed="false" aria-label="Mark Nordic Hamstring Curl complete"></button>
+                    <div class="lg-ex-main"><b><em>D1</em>Nordic Hamstring Curl</b><span>2 × 5<i class="lg-int">Tempo 3-&#8288;0-&#8288;1</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <span class="lg-bw">BW</span>
+                  </li>
+                  <li class="lg-ex">
+                    <button class="lg-check" type="button" aria-pressed="false" aria-label="Mark Copenhagen Plank complete"></button>
+                    <div class="lg-ex-main"><b><em>D2</em>Copenhagen Plank</b><span>2 × 20&nbsp;s / side<i class="lg-int">Controlled</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <span class="lg-bw">BW</span>
+                  </li>
+                  <li class="lg-ex">
+                    <button class="lg-check" type="button" aria-pressed="false" aria-label="Mark Pallof Press complete"></button>
+                    <div class="lg-ex-main"><b><em>D3</em>Pallof Press</b><span>2 × 10 / side<i class="lg-int">2&nbsp;sec hold</i><i class="lg-play" title="Watch demo" aria-hidden="true"></i></span></div>
+                    <span class="lg-bw">Band</span>
+                  </li>
+                </ul>
+              </section>
+              </div>
+              <button class="lg-cta" type="button">Log session</button>
+            </div>
+          </div>
+          <div class="lg-card lg-chart">
+            <div class="lg-card-top"><small>Trap Bar Deadlift</small><em>+25 lb</em></div>
+            <p class="lg-sub">Working weight, week by&nbsp;week</p>
+            <ol class="lg-bars" aria-label="Trap bar deadlift working weight by week: week 1 225 pounds, week 2 230 pounds, week 3 230 pounds, week 4 235 pounds, week 5 240 pounds, week 6 240 pounds, week 7 245 pounds, week 8 250 pounds"><li style="--h:75%"><b>225</b><i></i><span>W1</span></li><li style="--h:80%"><b>230</b><i></i><span>W2</span></li><li style="--h:80%"><b>230</b><i></i><span>W3</span></li><li style="--h:85%"><b>235</b><i></i><span>W4</span></li><li style="--h:90%"><b>240</b><i></i><span>W5</span></li><li style="--h:90%"><b>240</b><i></i><span>W6</span></li><li style="--h:95%"><b>245</b><i></i><span>W7</span></li><li class="now" style="--h:100%"><b>250</b><i></i><span>W8</span></li></ol>
+          </div>
+          <div class="lg-card lg-cal">
+            <div class="lg-card-top"><small>Schedule</small><em class="lg-month">Dec</em></div>
+            <div class="lg-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <ol class="lg-week"><li class="t-L" title="Mon 8: Lift"><span>8</span><i>Lift</i></li><li class="t-F" title="Tue 9: Field"><span>9</span><i>Field</i></li><li class="t-L today" title="Wed 10: Lift"><span>10</span><i>Lift</i></li><li class="t-F" title="Thu 11: Field"><span>11</span><i>Field</i></li><li class="t-P" title="Fri 12: Primer"><span>12</span><i>Primer</i></li><li class="t-G" title="Sat 13: Game"><span>13</span><i>Game</i></li><li class="t-R" title="Sun 14: Off"><span>14</span><i>Off</i></li></ol><ol class="lg-week"><li class="t-L" title="Mon 15: Lift"><span>15</span><i>Lift</i></li><li class="t-F" title="Tue 16: Field"><span>16</span><i>Field</i></li><li class="t-L" title="Wed 17: Lift"><span>17</span><i>Lift</i></li><li class="t-F" title="Thu 18: Field"><span>18</span><i>Field</i></li><li class="t-P" title="Fri 19: Primer"><span>19</span><i>Primer</i></li><li class="t-G" title="Sat 20: Game"><span>20</span><i>Game</i></li><li class="t-R" title="Sun 21: Off"><span>21</span><i>Off</i></li></ol>
+            <div class="lg-legend"><span class="t-L">Lift</span><span class="t-F">Field</span><span class="t-P">Primer</span><span class="t-G">Game</span><span class="t-R">Off</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2 id="how-h">How it&nbsp;works</h2><p>The&nbsp;steps depend on&nbsp;the&nbsp;program you&nbsp;choose.</p></div>
+          <a class="btn secondary" href="services.html#how">Full Process</a>
+        </div>
+        <div class="tracks">
+          <div class="track">
+            <div class="track-head"><h3>Club&nbsp;programs</h3></div>
+            <ol class="track-steps">
+              <li><b>1</b><div><h4>Choose <span class="nw">your&nbsp;programs</span></h4><p>Pick one or&nbsp;more levels for&nbsp;your&nbsp;groups: middle school, high school or&nbsp;advanced.</p></div></li>
+              <li><b>2</b><div><h4>Submit your&nbsp;roster</h4><p>Send athlete names, ages and&nbsp;groups, and&nbsp;Charlie builds the&nbsp;season plan around your&nbsp;priority&nbsp;season.</p></div></li>
+              <li><b>3</b><div><h4>Athletes get&nbsp;accounts</h4><p>Each athlete is&nbsp;invited to&nbsp;the&nbsp;app with&nbsp;their&nbsp;assigned&nbsp;workouts.</p></div></li>
+              <li><b>4</b><div><h4>Train, monitor and&nbsp;report</h4><p>Programs update from&nbsp;logged training, and&nbsp;the&nbsp;club gets regular progress&nbsp;reports.</p></div></li>
+            </ol>
+          </div>
+          <div class="track">
+            <div class="track-head"><h3>Personal&nbsp;coaching</h3></div>
+            <ol class="track-steps">
+              <li><b>1</b><div><h4>Send an&nbsp;inquiry</h4><p>Share your&nbsp;sport, age, goals and&nbsp;schedule through the&nbsp;contact&nbsp;form.</p></div></li>
+              <li><b>2</b><div><h4>Pick your&nbsp;plan</h4><p>Remote Programming, Remote Coaching Plus, or&nbsp;seasonal 1-&#8288;on-&#8288;1</span> and&nbsp;group&nbsp;training.</p></div></li>
+              <li><b>3</b><div><h4>Get your&nbsp;program</h4><p>Buy Remote Programming and your program is in your athlete account right away. Other plans start after a&nbsp;quick intake, and in-&#8288;person athletes book their&nbsp;sessions.</p></div></li>
+              <li><b>4</b><div><h4>Train and&nbsp;progress</h4><p>Log your&nbsp;sessions, and&nbsp;Charlie adjusts the&nbsp;program from&nbsp;your&nbsp;numbers.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="coach-h">
+      <div class="wrap">
+        <div class="coach-grid">
+          <div class="coach-photo"><img src="assets/img/coaching-intensity.jpg?v=5" alt="Charlie coaching with intensity at a field session" width="1200" height="1500" loading="lazy"></div>
+          <div class="coach-copy">
+            <h2 id="coach-h"><span class="coach-pre">Coached by</span> <span class="text-gloss coach-name">Charlie White, MS,&nbsp;CSCS</span></h2>
+            <p>Charlie coaches Johns Hopkins men's lacrosse and has trained athletes at George Washington, University of Maryland football, Salisbury and Team USA Lacrosse. He won a&nbsp;national title as a&nbsp;player at Salisbury in&nbsp;2023.</p>
+            <div class="creds">
+              <div><b>CSCS</b><span>Certified Strength and&nbsp;Conditioning Specialist, NSCA</span></div>
+              <div><b>M.S.</b><span>Strength and&nbsp;Conditioning, George Washington</span></div>
+              <div><b>2023</b><span>NCAA national champion, Salisbury lacrosse</span></div>
+            </div>
+            <a class="btn secondary" href="about.html">Read Charlie's story</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reel-band" aria-label="Coaching photos">
+      <div class="reel" aria-roledescription="carousel" aria-label="Coaching photos">
+        <ul class="reel-track">
+            <li class="reel-slide"><figure>
+              <img style="object-position:50% 15%" src="assets/img/coaching-brotherhood.jpg?v=5" alt="Charlie, in a Brotherhood shirt, talking to the team as they stand arm in arm" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:50% 25%" src="assets/img/floor-trophy.jpg" alt="Charlie holding the 2023 NCAA Division III national championship trophy" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:45% 30%" src="assets/img/floor-gw-talk.jpg?v=5" alt="Charlie coaching athletes in the George Washington weight room" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:54% 25%" src="assets/img/coaching-intensity.jpg?v=5" alt="Charlie shouting encouragement during a field session" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:40% 12%" src="assets/img/floor-maryland.jpg?v=5" alt="Charlie on the field at University of Maryland football practice" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:22% 25%" src="assets/img/coaching-bench.jpg?v=5" alt="Charlie spotting an athlete's heavy bench press while teammates cheer" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:70% 50%" src="assets/img/floor-shot.jpg?v=5" alt="Charlie shooting on goal for Salisbury at the NCAA championship" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:58% 35%" src="assets/img/floor-gw-intensity.jpg?v=5" alt="Charlie firing up athletes during a George Washington lift" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:53% 20%" src="assets/img/coaching-field.jpg?v=5" alt="Charlie walking the line during a lacrosse field warm-up" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:45% 30%" src="assets/img/floor-celebrate.jpg?v=5" alt="Charlie celebrating the national championship with a teammate" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:45% 18%" src="assets/img/floor-gw-arms.jpg?v=5" alt="Charlie watching a lift with arms crossed in the George Washington weight room" loading="lazy">
+            </figure></li>
+            <li class="reel-slide"><figure>
+              <img style="object-position:27% 15%" src="assets/img/coaching-talk.jpg?v=5" alt="Charlie briefing the team before a lift" loading="lazy">
+            </figure></li>
+          </ul>
+      </div>
+    </section>
+
+    <section class="section members" aria-labelledby="members-h">
+      <div class="wrap">
+        <div>
+          <h2 id="members-h">Already training with&nbsp;us?</h2>
+          <p>Sign in&nbsp;to&nbsp;see the&nbsp;programs your&nbsp;coach prescribed and&nbsp;pick up where you&nbsp;left&nbsp;off.</p>
+        </div>
+        <a class="btn secondary" href="login.html">Sign in</a>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-labelledby="cta-h">
+      <div class="wrap">
+        <div class="cta-row">
+          <div>
+            <h2 id="cta-h">Give your&nbsp;athletes <br class="m-br"><span class="nw">structure off the&nbsp;field.</span></h2>
+          </div>
+          <div class="actions" style="margin:0">
+            <a class="btn" href="contact.html">Contact Us</a>
+            <a class="btn alt" href="mailto:betweenthelinesperformance@gmail.com">Email Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <span class="brand"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><rect x="41.5" y="8" width="3.5" height="32" rx="1.75" fill="#5cc8ff"/><text x="24" y="31.5" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="19" letter-spacing="0.4" fill="currentColor">BTL</text></svg><span>Between&nbsp;the&nbsp;Lines<small>Performance</small></span></span>
+        <p class="foot-tag">Developing the&nbsp;athlete beyond the&nbsp;game.</p>
+        <div class="foot-cta"><a class="btn" href="contact.html">Contact Us</a></div>
+      </div>
+      <div>
+        <p class="foot-h">Site</p>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services and&nbsp;pricing</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="policies.html">Policies and&nbsp;agreements</a></li>
+          <li><a href="privacy.html">Privacy policy</a></li>
+          <li><a href="terms.html">Terms of&nbsp;service</a></li>
+          <li><a href="login.html">Athlete sign in</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">Contact</p>
+        <ul>
+          <li><a href="contact.html">Contact form</a></li>
+          <li><a href="mailto:betweenthelinesperformance@gmail.com">betweenthelinesperformance@gmail.com</a></li>
+          <li><a href="https://instagram.com/betweenthelinesperformance" target="_blank" rel="noreferrer">@betweenthelinesperformance</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <div class="wrap">
+        <p>© 2026 Between&nbsp;the&nbsp;Lines&nbsp;Performance</p>
+        <p>Structure. Strength. Speed.&nbsp;Performance.</p>
+        <p class="foot-note">Between&nbsp;the&nbsp;Lines Performance is independently owned and is not affiliated with or endorsed by Johns Hopkins University or any program named on this&nbsp;site.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/js/season.js?v=2"></script>
+  <script src="assets/js/motion.js?v=3"></script>
+  <script>
+    (function () {
+      var b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
+      if (!b || !n) return;
+      b.addEventListener('click', function () {
+        var open = n.classList.toggle('open');
+        b.setAttribute('aria-expanded', open);
+        b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      });
+    })();
+  </script>
+  <script src="assets/js/app-preview.js" defer></script>
+  <script>
+  (function(){
+    var t=document.querySelector('.reel-track'); if(!t) return;
+    [].slice.call(t.children).forEach(function(li){
+      var c=li.cloneNode(true); c.setAttribute('aria-hidden','true');
+      c.querySelectorAll('img').forEach(function(i){ i.alt=''; });
+      t.appendChild(c);
+    });
+    t.classList.add('looping');
+  })();
+  </script>
+</body>
+</html>

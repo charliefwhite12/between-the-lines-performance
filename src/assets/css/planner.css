@@ -1,0 +1,16 @@
+/* Coach side: an athlete's calendar */
+.app .plan h3 { margin-top: 1.5rem; } .app .plan .card h3 { margin: 0; } .app .plan .card .list { margin: 0; } .app .plan p.empty { margin: 0; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; } .cal-top strong { font-size: 1.0625rem; }
+.cal-step { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: none; color: var(--chalk); font: 400 1.5rem/1 var(--body); cursor: pointer; } .cal-step:hover { border-color: var(--sky); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; } .app .cal-grid small { text-align: center; }
+.cal-day { display: flex; flex-direction: column; align-items: center; gap: .2rem; min-width: 0; min-height: 3.25rem; padding: .35rem .2rem; border-radius: .6rem; border: 1px solid transparent; background: rgba(255,255,255,.04); color: var(--chalk); font: inherit; cursor: pointer; }
+.cal-day b { font-size: .875rem; font-weight: 600; } .cal-day.out { background: none; } .cal-day.out b { color: var(--mute); } .cal-day.now b { color: var(--sky); } .cal-day:hover { border-color: rgba(255,255,255,.3); } .cal-day[aria-pressed="true"] { border-color: var(--sky); background: rgba(92,200,255,.14); }
+.cal .chip { --k: #5cc8ff; width: 1.3rem; height: .32rem; border-radius: 9px; background: var(--k); font-size: 0; } .cal .k-field { --k: #61f2a5; } .cal .k-primer { --k: #fdc56a; } .cal .k-game { --k: #eef8ff; } .cal .k-off { --k: #8497a2; } .cal .chip.hid { background: none; box-shadow: inset 0 0 0 1.5px var(--k); }
+@media (min-width: 48rem) {
+  .cal-day { align-items: stretch; min-height: 5.75rem; padding: .4rem; text-align: left; }
+  .cal .chip { width: auto; height: auto; padding: .2rem .4rem; border-radius: .35rem; font-size: .75rem; line-height: 1.25; color: var(--chalk); background: color-mix(in srgb, var(--k) 24%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cal .chip.hid { box-shadow: none; outline: 1px dashed var(--k); outline-offset: -1px; }
+}
+.btn.danger { color: #ffb4ad; background: rgba(255,89,86,.1); border: 1px solid rgba(255,120,113,.45); } .btn.danger:hover { background: rgba(255,89,86,.22); }
+.ask { width: min(27rem, calc(100vw - 2rem)); margin: auto; padding: 1.4rem; border-radius: 1.2rem; background: #0a1c26; color: var(--chalk); } .ask::backdrop { background: rgba(1,9,15,.72); }
+.ask h3 { margin: 0 0 .5rem; font-size: 1.25rem; overflow-wrap: anywhere; } .ask p { margin: 0 0 1.1rem; color: var(--chalk-2); } .ask-btns { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; } .ask .btn { min-height: 2.75rem; padding: .5rem 1.25rem; font-size: .9375rem; } .ask .link { font: 600 .9375rem var(--body); color: var(--sky); background: none; border: 0; padding: .65rem .5rem; cursor: pointer; }
+.app .plan .item .grow > .done, .app .plan .item .grow > .draft { display: block; margin-top: .2rem; }

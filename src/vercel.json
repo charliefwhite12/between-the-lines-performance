@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/approach", "destination": "/services.html", "permanent": true },
+    { "source": "/partnerships", "destination": "/services.html", "permanent": true },
+    { "source": "/training-system", "destination": "/services.html", "permanent": true },
+    { "source": "/about", "destination": "/about.html", "permanent": true },
+    { "source": "/contact", "destination": "/contact.html", "permanent": true }
+  ]
+}

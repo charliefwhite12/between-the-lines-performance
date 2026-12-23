@@ -1,0 +1,46 @@
+import { account, useSession } from "./app/lib.js?v=3";
+
+const $ = (id) => document.getElementById(id);
+const token = location.hash.slice(1);
+const form = $("setup-form");
+
+try {
+  const i = await account("peek", { token });
+  $("username").value = i.email;
+  if (i.purpose === "reset") {
+    $("setup-title").textContent = "Choose a new password";
+    $("setup-intro").textContent = `For ${i.email}`;
+  } else if (i.waiting_for_parent) {
+    $("setup-intro").textContent = `Hi ${i.name}. Your parent or guardian needs to approve your account first, using the link Charlie sent them. Open this link again after that.`;
+  } else if (i.kind === "parent") {
+    $("setup-title").textContent = `Approve ${i.athlete_name}'s account`;
+    $("setup-intro").textContent = `Your own sign-in will be ${i.email}. You'll be able to see ${i.athlete_name}'s program, training logs and feedback.`;
+    $("consent-row").hidden = false;
+    $("consent").required = true;
+  } else $("setup-intro").textContent = `Hi ${i.name}. You'll sign in with ${i.email}.`;
+  if (i.has_account && i.kind === "parent") {
+    $("password-label").textContent = "Your current password";
+    $("password-hint").textContent = "You already have an account, so use the password you sign in with.";
+    $("password").autocomplete = "current-password";
+  } else $("password").minLength = 10;
+  form.hidden = i.waiting_for_parent;
+} catch (e) {
+  $("setup-intro").textContent = e.message;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const button = form.querySelector("button");
+  button.disabled = true;
+  $("setup-status").className = "status";
+  $("setup-status").textContent = "Saving…";
+  try {
+    await useSession(await account("accept", { token, password: $("password").value, consent: $("consent").checked }));
+    location.replace("app.html");
+  } catch (e) {
+    $("setup-status").textContent = e.message;
+    $("setup-status").className = "status error";
+    button.disabled = false;
+  }
+});
