@@ -4,7 +4,7 @@ import { chat } from "./chat.js?v=7";
 import { ask, planner } from "./planner.js?v=7";
 import { birthday, dateField } from "./dates.js?v=3";
 import { athleteStatus, byTeam, weekCount } from "./status.js?v=7";
-import { KEY_LIFTS, WEEKS, liftProgress } from "./progress.js?v=3";
+import { KEY_LIFTS, WEEKS, allRows, liftName, liftProgress, swapOf } from "./progress.js?v=4";
 
 const CATEGORIES = ["strength", "power", "speed", "agility", "conditioning", "mobility", "core", "recovery", "skill"];
 const uses = (...words) => (e) => e.equipment.some((g) => words.some((w) => g.toLowerCase().includes(w)));
@@ -268,7 +268,7 @@ export async function coachApp(root, me) {
       sb.from("profiles").select("*").eq("id", id).single().then(ok),
       sb.from("programs").select("id, title").is("athlete_id", null).order("title").then(ok),
       sb.from("workout_logs").select("*, module_exercises(module_id)").eq("user_id", id).order("performed_on", { ascending: false }).order("created_at").limit(1000).then(ok),
-      sb.from("workout_logs").select("exercise_name, performed_on, load_lbs, reps, rpe, prescribed").eq("user_id", id).in("exercise_name", KEY_LIFTS).gt("load_lbs", 0).gte("performed_on", addDays(today(), -7 * WEEKS)).order("performed_on", { ascending: false }).limit(1000).then(ok),
+      allRows((from, to) => sb.from("workout_logs").select("exercise_name, performed_on, load_lbs, reps, rpe, prescribed, notes").eq("user_id", id).gt("load_lbs", 0).gte("performed_on", addDays(today(), -7 * WEEKS)).order("performed_on", { ascending: false }).order("id").range(from, to).then(ok)),
       parentsOf(id),
       sb.from("module_progress").select("module_id, completed_at, data, program_modules(title)").eq("user_id", id).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(20).then(ok),
       loadTeams(), loadNew(),
@@ -297,12 +297,12 @@ export async function coachApp(root, me) {
     const setText = (s) => { const lb = s.load_lbs != null && Number(s.load_lbs), hard = s.rpe != null ? `, RPE ${Number(s.rpe)}` : "";
       return lb ? [h("b", {}, `${lb} lb`), s.reps != null ? ` × ${s.reps}` : "", hard] : s.reps != null ? [h("b", {}, String(s.reps)), s.reps === 1 ? " rep" : " reps", hard] : ["Done", hard]; };
     const workoutCard = (w, i) => {
-      const byName = new Map(); for (const l of w.sets) { const n = l.exercise_name ?? "Exercise"; byName.set(n, [...(byName.get(n) ?? []), l]); }
+      const byName = new Map(); for (const l of w.sets) { const n = liftName(l) ?? "Exercise"; byName.set(n, [...(byName.get(n) ?? []), l]); }
       const lb = Math.round(w.sets.reduce((t, l) => t + Number(l.load_lbs ?? 0) * Number(l.reps ?? 0), 0)), n = byName.size;
       const facts = [n ? `${n} exercise${n === 1 ? "" : "s"}` : "Finished", lb ? `${lb.toLocaleString()} lb lifted` : null].filter(Boolean).join(", ");
       return h("details", { class: "card wk", open: i === 0 }, h("summary", {}, h("span", {}, h("small", {}, fmt(w.date)), h("strong", {}, w.title), h("small", {}, facts)), w.note ? h("i", { class: "wk-tag" }, "Note") : null),
         w.note ? h("blockquote", { class: "wk-note" }, h("small", {}, `${(p.full_name || "Athlete").trim().split(/\s+/)[0]}'s note`), w.note) : null,
-        n ? h("ul", { class: "wk-list" }, [...byName].map(([name, sets]) => h("li", {}, h("strong", {}, name), sets[0].prescribed ? h("small", {}, `Plan: ${sets[0].prescribed.replace(/^(\d+) x /, "$1 × ").replace(/ ?@ /, ", ")}`) : null,
+        n ? h("ul", { class: "wk-list" }, [...byName].map(([name, sets]) => h("li", {}, h("strong", {}, name), swapOf(sets[0]) ? h("small", {}, `Swapped from ${sets[0].exercise_name}`) : null, sets[0].prescribed ? h("small", {}, `Plan: ${sets[0].prescribed.replace(/^(\d+) x /, "$1 × ").replace(/ ?@ /, ", ")}`) : null,
           h("ol", {}, [...sets].sort((a, b) => a.set_number - b.set_number).map((s) => h("li", {}, setText(s))))))) : h("p", { class: "meta" }, "No sets to log, or none were logged."));
     };
     const trainingTab = () => [progressCard(gains, !recent.length), recent.length ? [h("h3", {}, "Logged workouts"), recent.map(workoutCard)] : null];

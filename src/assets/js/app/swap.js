@@ -189,5 +189,4 @@ export function savedSwaps(moduleId, fromServer) {
 export function rememberSwaps(moduleId, swaps) {
   try { Object.keys(swaps).length ? localStorage.setItem(key(moduleId), JSON.stringify(swaps)) : localStorage.removeItem(key(moduleId)); } catch {}
 }
-export const SWAP_NOTE = /^Swapped for (.+)$/;
 export const swapNote = (e) => (e ? `Swapped for ${e.name}` : null);
