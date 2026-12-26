@@ -10,6 +10,7 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - Source branch: `claude/project-thread-q6qy3m`
 - The terms, privacy and policies pages name Between The Lines Performance LLC, a New Jersey company, instead of Charlie personally. The pages are still drafts that no attorney has reviewed.
+- The website says the business is based in New Jersey instead of Baltimore. The terms still follow Maryland law until an attorney decides whether that should change.
 
 ## v2.2: free exercise videos
 
