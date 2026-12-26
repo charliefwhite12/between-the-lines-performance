@@ -2,8 +2,9 @@
 // The look comes from the phone on the public site (assets/css/athlete.css).
 import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName, labels } from "./lib.js?v=4";
 import { chat } from "./chat.js?v=8";
-import { suggestWeight } from "./weights.js?v=3";
-import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, SWAP_NOTE, youtubeLink } from "./swap.js?v=4";
+import { suggestWeight } from "./weights.js?v=4";
+import { allRows, isLift, liftGraphs } from "./progress.js?v=4";
+import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink } from "./swap.js?v=5";
 
 // ---------- Small helpers ----------
 const ICONS = {
@@ -319,18 +320,23 @@ export async function athleteApp(root, { athlete, readOnly }) {
     top();
     // Swaps the athlete made in this workout: planned exercise row -> exercise done instead.
     const swaps = savedSwaps(s.id, progress.get(s.id)?.data?.swaps);
-    let rows, logs, past, swapped;
+    let rows, logs, past, swapped, mine;
+    // Earlier weights for these exercises, newest first, whether they were planned or swapped in.
+    const earlier = async (list) => {
+      const read = (col, values) => sb.from("workout_logs").select("id, module_exercise_id, exercise_id, performed_on, set_number, load_lbs, reps, rpe, prescribed, notes, completed").eq("user_id", me).eq("completed", true).gt("load_lbs", 0).in(col, [...new Set(values)]).order("performed_on", { ascending: false }).order("id").limit(1000).then(ok);
+      const found = (await Promise.all([read("exercise_id", list.map((e) => e.id)), read("notes", list.map(swapNote))])).flat();
+      return [...new Map(found.map((l) => [l.id, l])).values()].filter((l) => !mine.has(l.module_exercise_id)).sort((a, b) => (a.performed_on < b.performed_on ? 1 : a.performed_on > b.performed_on ? -1 : 0));
+    };
     try {
       rows = await plan(s);
       for (const id of Object.keys(swaps)) if (!rows.some((r) => r.id === id)) delete swaps[id];
-      [logs, past, swapped] = rows.length ? await Promise.all([
+      mine = new Set(rows.map((r) => r.id));
+      swapped = await exercisesById(Object.values(swaps)).catch(() => new Map());
+      [logs, past] = rows.length ? await Promise.all([
         sb.from("workout_logs").select("*").eq("user_id", me).in("module_exercise_id", rows.map((r) => r.id)).then(ok),
-        sb.from("workout_logs").select("module_exercise_id, exercise_id, performed_on, set_number, load_lbs, reps, rpe, prescribed, notes").eq("user_id", me).in("exercise_id", [...new Set(rows.map((r) => r.exercise_id))]).gt("load_lbs", 0).order("performed_on", { ascending: false }).limit(1000).then(ok),
-        exercisesById(Object.values(swaps)).catch(() => new Map()),
-      ]) : [[], [], new Map()];
+        earlier([...rows.map((r) => ({ id: r.exercise_id, name: r.exercises?.name })), ...swapped.values()]),
+      ]) : [[], []];
     } catch (e) { toast(e.message, true); return go(tab); }
-    const mine = new Set(rows.map((r) => r.id));
-    past = past.filter((l) => !mine.has(l.module_exercise_id) && !SWAP_NOTE.test(l.notes ?? "")); // a swapped exercise's weights don't count toward the planned one
 
     const tag = labels(rows), total = ring(), items = [], pending = new Set();
     const blocks = group(rows, (r) => r.block).map(([, b]) => b);
@@ -376,7 +382,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
     const exercise = (r, i, at = items.length) => {
       const planned = { id: r.exercise_id, ...(r.exercises ?? {}) }, instead = swaps[r.id] ? swapped.get(swaps[r.id]) : null;
       const ex = instead ?? planned, name = ex.name ?? "Exercise", count = r.sets ?? 1, wk = weightKind(ex), goal = targetReps(r), timed = !goal;
-      const before = instead ? [] : past.filter((l) => l.exercise_id === r.exercise_id), lastDay = before[0]?.performed_on, last = before.filter((l) => l.performed_on === lastDay);
+      const before = past.filter((l) => isLift(l, ex)), lastDay = before[0]?.performed_on, last = before.filter((l) => l.performed_on === lastDay);
       const top1 = last.length ? last.reduce((a, b) => (Number(b.load_lbs) > Number(a.load_lbs) ? b : a)) : null;
       const aim = wk === "lb" && !done(s) ? suggestWeight({ reps: r.reps, load: r.load, now: today() }, before) : null;
       const item = { r, name, best: Math.max(0, ...before.map((l) => Number(l.load_lbs))), sets: [], done: () => item.sets.every((x) => isDone(x.log)), logs: () => item.sets.map((x) => x.log).filter(isDone) };
@@ -445,6 +451,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
       const swapTo = async (pick) => {
         await Promise.all(item.sets.map((y) => y.flush())); await Promise.all(pending);
         if (pick && !swapped.has(pick.id)) { const got = await exercisesById([pick.id]).catch(() => new Map()); swapped.set(pick.id, got.get(pick.id) ?? pick); }
+        if (pick) { const more = await earlier([swapped.get(pick.id)]).catch(() => []), have = new Set(past.map((l) => l.id)); past.push(...more.filter((l) => !have.has(l.id))); }
         if (pick && pick.id !== r.exercise_id) swaps[r.id] = pick.id; else delete swaps[r.id];
         saveSwaps();
         const ids = item.sets.map((x) => x.log?.id).filter(Boolean), note = swapNote(pick && pick.id !== r.exercise_id ? swapped.get(pick.id) : null);
@@ -551,22 +558,18 @@ export async function athleteApp(root, { athlete, readOnly }) {
 
   // ---------- Progress ----------
   async function progressTab() {
-    // Every saved weight, newest first. A swapped exercise gets its own graph under the name of what was actually done.
-    // Rows with no exercise, an impossible weight or zero reps are left out so one typo can't bend a graph.
-    const logs = ok(await sb.from("workout_logs").select("exercise_name, performed_on, load_lbs, reps, prescribed, notes, created_at, updated_at").eq("user_id", me).gt("load_lbs", 0).order("performed_on", { ascending: false }).order("updated_at", { ascending: false }).limit(1000))
-      .map((l) => ({ ...l, exercise_name: l.notes?.match(SWAP_NOTE)?.[1] ?? l.exercise_name, load: Number(l.load_lbs), reps: l.reps ?? (Number(l.prescribed?.match(/x\s*(\d+)/i)?.[1]) || null) }))
-      .filter((l) => l.exercise_name && l.load > 0 && l.load <= 2000 && l.reps !== 0);
-    const names = [...new Set(logs.map((l) => l.exercise_name))], count = [...progress.values()].filter((p) => p.completed_at).length;
+    // Every saved weight. A swapped exercise gets its own graph under the name of what was actually done.
+    const logs = await allRows((from, to) => sb.from("workout_logs").select("exercise_name, performed_on, load_lbs, reps, prescribed, notes").eq("user_id", me).gt("load_lbs", 0).order("performed_on", { ascending: false }).order("updated_at", { ascending: false }).order("id").range(from, to).then(ok));
+    const lifts = liftGraphs(logs), names = lifts.map((x) => x.name), count = [...progress.values()].filter((p) => p.completed_at).length;
     // Bars are blue until the weight goes up from the first day. A gain turns the bar green, deeper the bigger it is (fullest at +15%).
     const shade = (v, from) => (v > from ? (0.15 + 0.85 * Math.min(1, (v - from) / from / 0.15)).toFixed(2) : -1);
-    // Estimated one-rep max (Epley) from a weight and reps: 110 lb for 6 reps is about 132 lb.
-    const oneRep = (l) => (l.reps >= 1 && l.reps <= 15 ? Math.round(l.reps === 1 ? l.load : l.load * (1 + l.reps / 30)) : null);
-    const graph = (name, pts, example, est) => {
-      const max = Math.max(...pts.map((p) => p[1])), diff = pts.at(-1)[1] - pts[0][1];
+    // start: the weight from the very first day, which may be further back than the bars on show.
+    const graph = (name, pts, example, est, start = pts[0][1]) => {
+      const max = Math.max(...pts.map((p) => p[1])), diff = pts.at(-1)[1] - start;
       return h("section", { class: `ax-panel ax-chart${example ? " ax-sample" : ""}` }, h("div", { class: "ax-chart-top" }, h("h3", {}, name), example ? h("em", {}, "Example") : pts.length > 1 && diff ? h("em", { class: diff > 0 ? "up" : "" }, `${diff > 0 ? "+" : ""}${diff} lb`) : ""),
         h("p", {}, example ? "Heaviest set each week" : "Heaviest set each day"),
-        h("ol", { class: "ax-bars" }, pts.map(([d, v], i) => { const g = shade(v, pts[0][1]); return h("li", { class: `${i === pts.length - 1 ? "now" : ""}${g < 0 ? " flat" : ""}`, style: `--i:${i}` }, h("b", {}, String(v)), h("i", { style: `--h:${(v / max) * 100}%;--g:${Math.max(0, g)}` }), h("span", {}, d)); })),
-        est ? h("div", { class: "ax-max" }, h("small", {}, "Estimated max"), h("b", {}, `${est.max} lb`)) : null,
+        h("ol", { class: "ax-bars" }, pts.map(([d, v], i) => { const g = shade(v, start); return h("li", { class: `${i === pts.length - 1 ? "now" : ""}${g < 0 ? " flat" : ""}`, style: `--i:${i}` }, h("b", {}, String(v)), h("i", { style: `--h:${(v / max) * 100}%;--g:${Math.max(0, g)}` }), h("span", {}, d)); })),
+        est ? h("div", { class: "ax-max" }, h("small", {}, "Estimated max"), h("b", {}, `${est} lb`)) : null,
         pts.length > 1 ? h("p", { class: "ax-shade" }, h("i", {}), "Blue is no gain yet. Green means more weight than your first day, deeper as it climbs") : null);
     };
     const head = h("header", { class: "ax-hello" }, h("p", {}, count ? `${count} workout${count === 1 ? "" : "s"} finished` : "Every workout counts"), h("h1", {}, "Progress"));
@@ -577,12 +580,8 @@ export async function athleteApp(root, { athlete, readOnly }) {
         graph("Barbell Bench Press", weeks(135, 140, 145, 155), true), graph("Back Squat", weeks(185, 195, 205, 225), true)];
     }
     const spot = h("div", {}), show = (name) => {
-      const mine = logs.filter((l) => l.exercise_name === name), best = new Map();
-      for (const l of mine) best.set(l.performed_on, Math.max(best.get(l.performed_on) ?? 0, l.load));
-      // From the latest day with a weight and reps logged, the set that gives the highest estimate.
-      const day = mine.find((l) => oneRep(l))?.performed_on, top = mine.filter((l) => l.performed_on === day && oneRep(l)).reduce((a, l) => (!a || oneRep(l) > oneRep(a) ? l : a), null);
-      const est = top ? { max: oneRep(top), load: top.load, reps: top.reps, date: top.performed_on } : null;
-      spot.replaceChildren(graph(name, [...best].slice(0, 8).reverse().map(([d, v]) => [fmt(d, { month: "numeric", day: "numeric" }), v]), false, est));
+      const { days, max } = lifts.find((x) => x.name === name);
+      spot.replaceChildren(graph(name, days.slice(-8).map(([d, v]) => [fmt(d, { month: "numeric", day: "numeric" }), v]), false, max, days[0][1]));
     };
     show(names[0]);
     return [head, field("Exercise", h("select", { onchange: (e) => show(e.target.value) }, options(names))), spot];

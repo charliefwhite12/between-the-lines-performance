@@ -25,6 +25,7 @@ All releases of the Between the Lines Performance website. Branch and version ru
 - Urgency in words: due and late workouts for athletes, last-active and program-end dates for coaches.
 - Page descriptions, share tags, a share preview image and site icons.
 - Photo carousels keep rolling when the mouse is over them.
+- Progress graphs read the whole history and compare with the first day logged. Suggested weights follow swapped exercises, keep small lifts climbing and stay under a weight that was missed. Checks: `node --test tests/*.test.mjs`.
 
 ## v1.1-backend: Supabase backend and Cloudflare gateway
 

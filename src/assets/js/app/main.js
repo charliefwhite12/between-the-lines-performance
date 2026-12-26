@@ -1,6 +1,6 @@
 import { sb, ok, h, field, options, empty } from "./lib.js?v=4";
-import { athleteApp } from "./athlete.js?v=20";
-import { coachApp } from "./coach.js?v=31";
+import { athleteApp } from "./athlete.js?v=21";
+import { coachApp } from "./coach.js?v=32";
 
 const root = document.getElementById("app");
 // Opening moment: the BTL mark draws itself on every sign-in and refresh, while the training loads behind it.
