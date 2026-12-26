@@ -76,7 +76,7 @@
 .toast.bad { background: #3a1715; color: #ffc9c4; }
 .check { display: flex; gap: .7rem; align-items: start; }
 .check input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; flex: none; }
-#sign-out { flex: none; white-space: nowrap; padding: .55rem 1rem; font-size: .8125rem; }
+#sign-out, #billing-link { flex: none; white-space: nowrap; padding: .55rem 1rem; font-size: .8125rem; }
 @media (max-width: 40rem) {
   .app-bar .brand > span, .app-bar #who { font-size: .875rem; }
   .app-bar .brand > span { white-space: nowrap; letter-spacing: .06em; margin-right: 0; align-items: flex-start; }
