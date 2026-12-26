@@ -33,7 +33,7 @@
       ]
     },
     {
-      "source": "/((?!app\\.html|login\\.html|setup\\.html).*)",
+      "source": "/((?!app\\.html|login\\.html|setup\\.html|consent\\.html).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "source": "/(app|login|setup)\\.html",
+      "source": "/(app|login|setup|consent)\\.html",
       "headers": [
         {
           "key": "Content-Security-Policy",

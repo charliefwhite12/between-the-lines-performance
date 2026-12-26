@@ -1,9 +1,10 @@
 // Charlie's screens: athletes, programs, exercise library, program builder.
-import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=3";
-import { chat } from "./chat.js?v=7";
-import { ask, planner } from "./planner.js?v=7";
-import { birthday, dateField } from "./dates.js?v=3";
+import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=4";
+import { chat } from "./chat.js?v=8";
+import { ask, planner } from "./planner.js?v=8";
+import { birthday, dateField } from "./dates.js?v=4";
 import { athleteStatus, byTeam, weekCount } from "./status.js?v=7";
+import { loadForms, formRequired, formLine, formsCard } from "./forms.js?v=1";
 import { KEY_LIFTS, WEEKS, liftProgress } from "./progress.js?v=3";
 
 const CATEGORIES = ["strength", "power", "speed", "agility", "conditioning", "mobility", "core", "recovery", "skill"];
@@ -133,10 +134,10 @@ export async function coachApp(root, me) {
 
   let seek = "", show = "all"; // Kept, like the team, so the list looks the same after opening an athlete.
   async function athletes(made) {
-    const [people, invites, about, unread, templates] = await Promise.all([
+    const [people, invites, about, unread, templates, papers, required] = await Promise.all([
       sb.from("profiles").select("id, full_name, email, sport, position, team, is_suspended, created_at").eq("role", "client").not("date_of_birth", "is", null).order("full_name").then(ok),
       sb.from("invites").select("id, full_name, email, expires_at, athlete_invite_id, team, date_of_birth, program_id, program_starts_on").eq("purpose", "invite").eq("role", "client").is("used_at", null).order("created_at", { ascending: false }).then(ok),
-      training(), loadNew(), loadTemplates(),
+      training(), loadNew(), loadTemplates(), loadForms(), formRequired(),
     ]);
     const info = new Map(people.map((p) => { const s = athleteStatus({ ...about(p.id), paused: p.is_suspended, since: p.created_at?.slice(0, 10) }); return [p.id, { ...s, fresh: unread.get(p.id) ?? 0 }]; }));
     people.sort(byTeam);
@@ -158,7 +159,7 @@ export async function coachApp(root, me) {
       h("span", { class: "who" }, h("strong", {}, p.full_name || p.email), h("small", {}, [p.sport, p.position].filter(Boolean).join(", ") || p.email)),
       h("span", { class: `state ${i.tone}` }, i.text), i.fresh ? badge(i.fresh) : null); };
     const waiting = (i) => h("div", { class: "item wraps" },
-      h("span", { class: "grow" }, h("strong", {}, i.full_name), h("small", {}, [i.athlete_invite_id ? `Parent of ${kid.get(i.athlete_invite_id)?.full_name ?? "athlete"}` : "Athlete", i.email, new Date(i.expires_at) < new Date() && "expired"].filter(Boolean).join(", ")), i.program_id ? h("small", { class: "starts" }, `Starts with ${templates.find((t) => t.id === i.program_id)?.title ?? "a program"} on ${fmt(i.program_starts_on)}`) : null),
+      h("span", { class: "grow" }, h("strong", {}, i.full_name), h("small", {}, [i.athlete_invite_id ? `Parent of ${kid.get(i.athlete_invite_id)?.full_name ?? "athlete"}` : "Athlete", i.email, new Date(i.expires_at) < new Date() && "expired"].filter(Boolean).join(", ")), i.program_id ? h("small", { class: "starts" }, `Starts with ${templates.find((t) => t.id === i.program_id)?.title ?? "a program"} on ${fmt(i.program_starts_on)}`) : null, formLine(papers, required, child(i)) ? h("small", { style: "display:block" }, formLine(papers, required, child(i))) : null),
       h("span", { class: "pair-btns" }, me.role === "admin" || !i.athlete_invite_id ? small("Edit", () => open(() => invitee(i, names, templates))) : null,
         small("Resend activation email", async () => { const r = await account("renew", { invite_id: i.id }); await open(() => athletes(r)); }, { "aria-label": `Resend activation email to ${i.full_name}` }),
         me.role === "admin" ? small("Delete", async () => { if (await deleteAthlete({ invite_id: i.id }, i.full_name, i.athlete_invite_id ? "Their setup link stops working. This can't be undone." : "Their setup link stops working, and so does a parent's. This can't be undone.")) await open(() => athletes()); }, { class: "btn small danger", "aria-label": `Delete ${i.full_name}` }) : null));
@@ -193,6 +194,10 @@ export async function coachApp(root, me) {
     const add = h("button", { type: "button", class: "btn small", "aria-expanded": String(!form.hidden), onclick: () => { form.hidden = !form.hidden; add.setAttribute("aria-expanded", String(!form.hidden)); add.textContent = form.hidden ? "Add athlete" : "Close form"; if (!form.hidden) name.focus(); } }, form.hidden ? "Add athlete" : "Close form");
     draw();
     return [h("div", { class: "screen-top" }, h("h2", {}, "Athletes"), add), made ? linkBox(made) : null, form,
+      formsCard(papers, new Set([...people, ...invites.filter((i) => !i.athlete_invite_id)].map((x) => x.email)), { again: () => open(() => athletes()), give: async (f) => {
+        const minor = f.signer_relationship !== "self", r = await account("invite", { full_name: f.athlete_name, email: f.athlete_email, date_of_birth: f.date_of_birth, ...(minor && { guardian_name: f.signer_name, guardian_email: f.signer_email }) });
+        show = "waiting"; await open(() => athletes(r));
+      } }),
       people.length || invites.length ? h("div", { class: "finder" }, search, filter && field("Show team", filter)) : null, people.length || invites.length ? chips : null, roster];
   }
 
