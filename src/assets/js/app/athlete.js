@@ -4,7 +4,7 @@ import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate
 import { chat } from "./chat.js?v=8";
 import { suggestWeight } from "./weights.js?v=4";
 import { allRows, isLift, liftGraphs } from "./progress.js?v=4";
-import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink } from "./swap.js?v=5";
+import { chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, videoLink, youtubeId } from "./swap.js?v=6";
 
 // ---------- Small helpers ----------
 const ICONS = {
@@ -75,11 +75,9 @@ export const minutes = (rows) => Math.max(5, Math.round(rows.reduce((t, r) => {
 // ---------- Form guide: video, steps and cues for one exercise ----------
 function formGuide(e, name) {
   const list = (x) => (x ?? []).filter(Boolean), steps = (e?.instructions ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
-  const id = e?.video_url?.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)?.[1];
   const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
-  // The demo plays right away at the top, with the cues and steps underneath. With no saved video, a link searches YouTube.
-  const video = id ? h("div", { class: "ax-video ax-video-live" }, h("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`, title: `${name} demo`, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }))
-    : h("a", { class: "ax-yt", href: youtubeLink(e, name), target: "_blank", rel: "noopener" }, icon("play"), "Find a demo on YouTube");
+  // The video opens on the free videos page in its own tab, so the workout stays where it was.
+  const video = h("a", { class: "btn", href: videoLink(e, name), target: "_blank", rel: "noopener" }, icon("play"), youtubeId(e.video_url) ? "Watch the free video" : "Find a demo on YouTube");
   const sheet = h("dialog", { class: "ax-sheet", "aria-label": `${name} video and form`, onclose: () => sheet.remove(), onclick: (ev) => { if (ev.target === sheet) sheet.close(); } },
     h("div", { class: "ax-sheet-in" },
       h("header", {}, h("div", {}, h("small", {}, "Video and form"), h("h2", {}, name)), iconBtn("close", "Close", () => sheet.close())),
@@ -473,7 +471,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
       const sum = h("span", { class: "ax-sum" }), all = h("button", { type: "button", class: "ax-check big", "aria-label": `Check off every set of ${name}`, disabled: readOnly, onclick: act(async () => { if (item.done()) return item.open(); for (const x of item.sets) await x.finish(true); startRest(0); advance(item); }) }, icon("check"));
       // One button opens the video with the form cues under it; Swap sits beside it.
       const acts = h("div", { class: "ax-acts" },
-        h("button", { type: "button", class: "ax-act", onclick: () => (hasGuide(ex) ? formGuide(ex, name) : playVideo(ex, name)) }, icon("play"), "Video & form"),
+        h("button", { type: "button", class: "ax-act", onclick: () => (hasGuide(ex) ? formGuide(ex, name) : window.open(videoLink(ex, name), "_blank", "noopener")) }, icon("play"), "Video & form"),
         readOnly ? null : h("button", { type: "button", class: "ax-act", onclick: () => chooseSwap({ original: planned, current: ex, coachText: altText, onPick: (c) => swapTo(c).catch((e) => toast(e.message, true)) }) }, icon("swap"), "Swap"));
       const body = h("div", { class: "ax-open", id: `ax-${r.id}`, hidden: true },
         instead ? h("p", { class: "ax-was" }, icon("swap"), h("span", {}, "Swapped from ", h("b", {}, planned.name)), readOnly ? null : h("button", { type: "button", onclick: () => swapTo(null).catch((e) => toast(e.message, true)) }, "Undo")) : null,

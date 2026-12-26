@@ -25,7 +25,7 @@ export function formsCard(list, taken, { give, again }) {
   const isNew = (f) => !f.athlete_id && !f.invite_id && !taken.has(f.athlete_email);
   signed.sort((a, b) => isNew(b) - isNew(a));
   const ready = signed.filter(isNew).length;
-  return h("details", { class: "card", open: !!ready }, h("summary", {}, `Consent forms${ready ? ` (${ready} need access)` : ""}`),
+  return h("details", { class: "card", open: !!ready }, h("summary", {}, `Consent forms${ready ? ` (${ready} waiting for access)` : ""}`),
     h("div", { class: "list" },
       signed.map((f) => h("div", { class: "item wraps" }, h("span", { class: "grow" }, h("strong", {}, f.athlete_name), h("small", { class: "state good", style: "display:block" }, `Signed ${fmt(f.signed_at, { month: "short", day: "numeric" })}`), details(f)),
         isNew(f) ? h("span", { class: "pair-btns" }, small("Give access", () => give(f), `Give ${f.athlete_name} access`)) : null)),
