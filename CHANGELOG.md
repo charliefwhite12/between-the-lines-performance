@@ -6,7 +6,17 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
-- `claude/project-thread-q6qy3m`: the terms, privacy and policies pages name Between The Lines Performance LLC, a New Jersey company, instead of Charlie personally. Not live. Hold until the name is checked against the state formation document, and set the "Last updated" dates to the day it goes live.
+## v2.3: company name on the legal pages
+
+- Source branch: `claude/project-thread-q6qy3m`
+- The terms, privacy and policies pages name Between The Lines Performance LLC, a New Jersey company, instead of Charlie personally. The pages are still drafts that no attorney has reviewed.
+
+## v2.2: free exercise videos
+
+- Source branch: `claude/project-thread-olbp3v`
+- `videos.html` lists every exercise video, and anyone can watch without an account. YouTube doesn't allow charging people to watch its embedded player.
+- The training app no longer plays YouTube videos inside a member's account. "Video & form" keeps the cues and steps and links to the free page.
+- Visitors can read six columns of published exercises with a video, and nothing else in the database.
 
 ## v2.1: consent form before athlete access
 
