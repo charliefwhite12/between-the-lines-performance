@@ -12,7 +12,7 @@ All releases of the Between the Lines Performance website. Branch and version ru
 - Someone who asks about coaching or membership on the contact page is emailed a private link to the consent and liability form (`consent.html`).
 - An athlete's account can't be created until the form is signed. Under 18, a parent or guardian has to sign.
 - The coach side lists sent and signed forms, with a Give access button once a form is signed.
-- Off until the form's wording is switched on in the database. See `supabase/README.md`.
+- Live and switched on December 26, 2026, with draft wording that no attorney has reviewed. How to replace the wording or switch it off: `supabase/README.md`.
 
 ## v2.0: website and training app redesign
 
