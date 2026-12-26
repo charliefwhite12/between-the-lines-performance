@@ -6,6 +6,13 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.2: free exercise videos
+
+- Source branch: `claude/project-thread-olbp3v`
+- `videos.html` lists every exercise video, and anyone can watch without an account. YouTube doesn't allow charging people to watch its embedded player.
+- The training app no longer plays YouTube videos inside a member's account. "Video & form" keeps the cues and steps and links to the free page.
+- Visitors can read six columns of published exercises with a video, and nothing else in the database.
+
 ## v2.1: consent form before athlete access
 
 - Source branch: `claude/project-thread-snp7at`
