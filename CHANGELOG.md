@@ -6,12 +6,18 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
-## v2.4: both sign, automatic accounts
+## v2.5: both sign, automatic accounts
 
 - Source branch: `claude/project-thread-snp7at`
 - Under 18, the athlete and a parent or guardian both enter their details and sign the consent form.
 - Submitting the form creates the athlete's account and emails a link to log in. A parent gets their own login. **Give access** stays as a fallback.
 - The form names Between The Lines Performance LLC (wording version 2, still not reviewed by an attorney).
+
+## v2.4: Billing page
+
+- Source branch: `claude/project-thread-gimtc2`
+- Members and parents get a Billing page (`billing.html`) with their plan, next charge, payments, a card update link and a Cancel plan button. Cancelling takes two taps, keeps access to the end of the paid time and is confirmed by email.
+- Stripe is not connected yet, so the page says there's no plan. How to connect it: `supabase/README.md`.
 
 ## v2.3: company name on the legal pages
 
@@ -23,7 +29,7 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - Source branch: `claude/project-thread-olbp3v`
 - `videos.html` lists every exercise video, and anyone can watch without an account. YouTube doesn't allow charging people to watch its embedded player.
-- The training app no longer plays YouTube videos inside a member's account. "Video & form" keeps the cues and steps and links to the free page.
+- In the training app, "Video & form" plays the same video in place, above the cues and steps.
 - Visitors can read six columns of published exercises with a video, and nothing else in the database.
 
 ## v2.1: consent form before athlete access

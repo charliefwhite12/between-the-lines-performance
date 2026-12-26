@@ -1,5 +1,5 @@
 import { sb, ok, h, field, options, empty } from "./lib.js?v=4";
-import { athleteApp } from "./athlete.js?v=22";
+import { athleteApp } from "./athlete.js?v=23";
 import { coachApp } from "./coach.js?v=33";
 
 const root = document.getElementById("app");
@@ -25,6 +25,7 @@ try {
     const uid = data.session.user.id;
     const profile = ok(await sb.from("profiles").select("*").eq("id", uid).single());
     document.getElementById("who").textContent = profile.full_name || profile.email;
+    document.getElementById("billing-link").hidden = profile.role !== "client"; // paused members can still cancel
     if (profile.is_suspended) root.replaceChildren(empty("This account is paused. Contact Charlie to turn it back on."));
     else if (profile.role !== "client") await coachApp(root, profile);
     else {
