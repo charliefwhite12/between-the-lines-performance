@@ -1,5 +1,5 @@
 // Video and Swap for one exercise in a workout.
-// Video links to the demo on the free videos page. Swap lists exercises that train the same thing with other equipment,
+// Video plays the YouTube demo in a sheet. Swap lists exercises that train the same thing with other equipment,
 // so an athlete without a barbell (or a machine, or a bench) can still do the work. Swaps are saved with the workout.
 import { sb, ok, h } from "./lib.js?v=4";
 
@@ -131,9 +131,16 @@ const closeBtn = (get) => h("button", { type: "button", class: "ax-round", "aria
 export const youtubeId = (url) => url?.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)?.[1] ?? null;
 export const youtubeLink = (e, name) => e?.video_url || `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercise demo`)}`;
 
-// Videos play on the public videos page, never inside the app: YouTube doesn't allow charging people to watch its player,
-// and the app is part of a paid plan. With no saved video, the link searches YouTube.
-export const videoLink = (e, name) => (youtubeId(e?.video_url) ? `videos.html#${e.id}` : youtubeLink(e, name));
+// The demo plays right away inside the app. With no saved video, YouTube opens on a search for the exercise.
+export function playVideo(e, name) {
+  const id = youtubeId(e?.video_url);
+  if (!id) { window.open(youtubeLink(e, name), "_blank", "noopener"); return; }
+  let d;
+  d = sheet(`${name} video`,
+    h("header", {}, h("div", {}, h("small", {}, "Video demo"), h("h2", {}, name)), closeBtn(() => d)),
+    h("div", { class: "ax-video ax-video-live" }, h("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`, title: `${name} demo`, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" })),
+    h("a", { class: "ax-yt", href: e.video_url, target: "_blank", rel: "noopener" }, svg("ext"), "Watch on YouTube"));
+}
 
 // Swaps in tabs: Coach's choice first, then one tab per kind of equipment. onPick(exercise or null) swaps, or puts the original back.
 export async function chooseSwap({ original, current, coachText, onPick }) {
