@@ -43,7 +43,7 @@ function planCard(p) {
   const change = (action) => async () => {
     try {
       const r = await billing(action, { plan: p.id });
-      toast(action === "keep" ? "Your plan will keep going." : r.emailed.length ? "Plan cancelled. We emailed you a confirmation." : "Plan cancelled.");
+      toast(action === "keep" ? "Your plan will keep going." : r.emailed.length ? "Plan cancelled. Check your email." : "Plan cancelled.");
     } finally { await load().catch(() => {}); }
   };
   const cancel = h("button", { type: "button", class: "btn danger", onclick: act(async () => { if (await sure(p)) await change("cancel")(); }) }, "Cancel plan");
@@ -51,8 +51,8 @@ function planCard(p) {
   const keep = h("button", { type: "button", class: "btn secondary", onclick: act(change("keep")) }, "Keep my plan");
   const buttons = { active: [card, cancel], due: [card, cancel], ending: [keep], ended: [] }[p.state];
   return h("section", { class: `card plan-card${p.state === "ended" ? " over" : ""}`, "aria-label": p.name },
-    h("div", {}, p.athlete ? h("small", {}, `For ${p.athlete}`) : null, h("h2", {}, p.name), h("p", { class: "price" }, `${money(p.cents, p.currency)} ${p.every}`)),
-    h("p", { class: `next${p.state === "due" ? " due" : ""}` }, whatsNext(p)),
+    h("div", {}, p.athlete ? h("small", {}, `For ${p.athlete}`) : null, h("h2", {}, p.name), h("p", { class: "cost" }, `${money(p.cents, p.currency)} ${p.every}`)),
+    h("div", { class: `next${p.state === "due" ? " due" : ""}` }, whatsNext(p)),
     buttons.length ? h("div", { class: "actions" }, buttons) : null);
 }
 
@@ -67,7 +67,7 @@ const help = () => h("section", { class: "help" }, h("h3", {}, "Other ways to ca
 async function load() {
   const { plans, payments } = await billing("show");
   root.replaceChildren(h("div", { class: "co-body" }, h("h1", {}, "Billing"),
-    plans.length ? h("div", {}, plans.map(planCard)) : h("section", { class: "card plan-card" }, h("div", {}, h("h2", {}, "No plan on this account")), h("p", { class: "next" }, "You aren't being charged for anything here. When you start a monthly plan, you can see it and cancel it on this page.")),
+    plans.length ? h("div", {}, plans.map(planCard)) : h("section", { class: "card plan-card" }, h("div", {}, h("h2", {}, "No plan on this account")), h("div", { class: "next" }, "You aren't being charged for anything here. When you start a monthly plan, you can see it and cancel it on this page.")),
     payments.length ? h("section", {}, h("h3", {}, "Payments"), h("ul", { class: "pays" }, payments.map(payment))) : null,
     help()));
 }

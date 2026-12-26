@@ -17,7 +17,7 @@ function setup(subs, { customers = [{ customer: "cus_me", athlete: null }], owne
     const id = path.split("/")[2];
     if (path === "/subscriptions") return { data: [...all.values()].filter((s) => s.customer === params.customer) };
     if (path === "/invoices") return { data: [
-      { id: "in_1", status: "paid", amount_paid: 15000, currency: "usd", created: 10, status_transitions: { paid_at: 20 }, hosted_invoice_url: "https://invoice.stripe.com/i/1" },
+      { id: "in_1", status: "paid", amount_paid: 15000, currency: "usd", created: 10, status_transitions: { paid_at: 20 }, hosted_invoice_url: "https://invoice.stripe.com/i/1", lines: { data: [{ description: "1 × Remote coaching (at $150.00 / month)" }] } },
       { id: "in_2", status: "paid", amount_paid: 0, currency: "usd", created: 11 }, { id: "in_3", status: "void", amount_due: 15000, currency: "usd", created: 12 }, { id: "in_4", status: "open", amount_due: 15000, currency: "usd", created: 30 }] };
     if (path.startsWith("/products/")) return { name: "Remote coaching" };
     if (path.startsWith("/customers/")) return { email: "Payer@example.com" };
@@ -42,6 +42,7 @@ test("shows the plan, its price and real payments only", async () => {
   const { plans, payments } = await setup([sub("sub_1")]).desk.show(ME);
   assert.deepEqual(plans, [{ id: "sub_1", name: "Remote coaching", athlete: null, state: "active", trial: false, cents: 15000, currency: "usd", every: "a month", date: END }]);
   assert.deepEqual(payments.map((p) => [p.id, p.paid]), [["in_4", false], ["in_1", true]]);
+  assert.equal(payments[1].what, "Remote coaching");
 });
 test("no Stripe customer means nothing is asked of Stripe", async () => {
   const t = setup([sub("sub_1")], { customers: [] });

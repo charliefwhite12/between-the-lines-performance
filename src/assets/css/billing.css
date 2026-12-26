@@ -1,14 +1,15 @@
 /* The Billing page: one card per plan, what happens next in words, then payments in the open. */
 body:not(.ax) .app.bill { max-width: 46rem; }
-.bill h1 { font-size: clamp(2.25rem, 7vw, 3.25rem); line-height: 1.05; margin: 1.5rem 0 1.75rem; }
+body:not(.ax) .bill h1 { font-size: clamp(2.25rem, 7vw, 3.25rem); line-height: 1.05; margin: 1.5rem 0 1.75rem; }
 .bill .plan-card { gap: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
-.bill .plan-card h2 { font-size: clamp(1.375rem, 5vw, 1.75rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+body:not(.ax) .bill .plan-card h2 { font-size: clamp(1.25rem, 5.4vw, 1.75rem); overflow-wrap: break-word; line-height: 1.15; margin: 0; text-wrap: balance; }
 .bill .plan-card small { display: block; margin-bottom: .35rem; font-size: .9375rem; }
-.bill .price { margin: .4rem 0 0; font-size: 1.125rem; font-weight: 600; color: var(--chalk-2); }
+.bill .cost { margin: .4rem 0 0; font-size: 1.125rem; font-weight: 600; color: var(--chalk-2); }
 .bill .next { margin: 0; font-size: 1.0625rem; color: var(--chalk); text-wrap: pretty; }
 .bill .next.due { color: #fdc76f; font-weight: 500; }
 .bill .over { background: none; box-shadow: none; padding-block: 0; }
 .bill .btn { min-height: 2.75rem; }
+@media (max-width: 40rem) { .bill .plan-card .btn { padding-inline: 1.1rem; font-size: .875rem; } .bill .plan-card .actions { gap: .6rem; } }
 .bill .pays { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
 .bill .pays li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1.25rem; align-items: baseline; }
 .bill .pays strong { font-weight: 600; overflow-wrap: anywhere; }

@@ -31,6 +31,9 @@ const UNPAID = ["past_due", "unpaid", "incomplete", "paused"];
 const periodEnd = (s: any): number | null => s.current_period_end ?? s.items?.data?.[0]?.current_period_end ?? null;
 const productOf = (s: any): string | null => { const p = s.items?.data?.[0]?.price?.product; return typeof p === "string" ? p : p?.id ?? null; };
 
+// Stripe writes "1 × Remote coaching (at $150.00 / month)".
+const plain = (t: string) => t.replace(/^1 × /, "").replace(/ \(at [^()]*\)$/, "");
+
 export function describe(s: any, name: string, athlete: string | null): Plan {
   const items = s.items?.data ?? [], every = items[0]?.price?.recurring, n = every?.interval_count ?? 1;
   const ending = s.cancel_at_period_end || s.cancel_at;
@@ -72,7 +75,7 @@ export function billing(stripe: Stripe, store: Store) {
       ]);
       const plans = await Promise.all(subs.data.map(async (s: any) => describe(s, await nameOf(s), athlete)));
       const payments = invoices.data.filter((i: any) => (i.status === "paid" && i.amount_paid > 0) || (i.status === "open" && i.amount_due > 0)).map((i: any): Payment => ({
-        id: i.id, date: i.status_transitions?.paid_at ?? i.created, what: i.lines?.data?.[0]?.description ?? i.description ?? "Payment",
+        id: i.id, date: i.status_transitions?.paid_at ?? i.created, what: plain(i.lines?.data?.[0]?.description ?? i.description ?? "Payment"),
         cents: i.status === "paid" ? i.amount_paid : i.amount_due, currency: i.currency, paid: i.status === "paid", url: i.hosted_invoice_url ?? null,
       }));
       return { plans, payments };
