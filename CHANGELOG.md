@@ -6,6 +6,8 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+- `claude/project-thread-q6qy3m`: the terms, privacy and policies pages name Between The Lines Performance LLC, a New Jersey company, instead of Charlie personally. Not live. Hold until the name is checked against the state formation document, and set the "Last updated" dates to the day it goes live.
+
 ## v2.1: consent form before athlete access
 
 - Source branch: `claude/project-thread-snp7at`
