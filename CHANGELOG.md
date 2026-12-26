@@ -6,6 +6,12 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.4: Billing page
+
+- Source branch: `claude/project-thread-gimtc2`
+- Members and parents get a Billing page (`billing.html`) with their plan, next charge, payments, a card update link and a Cancel plan button. Cancelling takes two taps, keeps access to the end of the paid time and is confirmed by email.
+- Stripe is not connected yet, so the page says there's no plan. How to connect it: `supabase/README.md`.
+
 ## v2.3: company name on the legal pages
 
 - Source branch: `claude/project-thread-q6qy3m`
