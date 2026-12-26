@@ -6,6 +6,14 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.1: consent form before athlete access
+
+- Source branch: `claude/project-thread-snp7at`
+- Someone who asks about coaching or membership on the contact page is emailed a private link to the consent and liability form (`consent.html`).
+- An athlete's account can't be created until the form is signed. Under 18, a parent or guardian has to sign.
+- The coach side lists sent and signed forms, with a Give access button once a form is signed.
+- Live and switched on December 26, 2026, with draft wording that no attorney has reviewed. How to replace the wording or switch it off: `supabase/README.md`.
+
 ## v2.0: website and training app redesign
 
 - Source branch: `claude/project-thread-spfyv8`

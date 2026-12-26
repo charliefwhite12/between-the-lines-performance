@@ -1,10 +1,10 @@
 // What an athlete sees: a home screen, the workout itself, schedule, progress and the chat with Charlie. Parents get the same screens, read-only.
 // The look comes from the phone on the public site (assets/css/athlete.css).
-import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName, labels } from "./lib.js?v=3";
-import { chat } from "./chat.js?v=7";
+import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName, labels } from "./lib.js?v=4";
+import { chat } from "./chat.js?v=8";
 import { suggestWeight } from "./weights.js?v=4";
 import { allRows, isLift, liftGraphs } from "./progress.js?v=4";
-import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink } from "./swap.js?v=4";
+import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink } from "./swap.js?v=5";
 
 // ---------- Small helpers ----------
 const ICONS = {

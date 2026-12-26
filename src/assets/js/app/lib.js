@@ -7,11 +7,14 @@ export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey
 });
 
 // Calls the accounts service (invites, setup, sign-in).
-export async function account(action, body = {}) {
+export const account = (action, body) => service("accounts", action, body);
+// Calls the consent form service (sending, showing and signing the form).
+export const forms = (action, body) => service("forms", action, body);
+async function service(name, action, body = {}) {
   const { data } = await sb.auth.getSession();
   let res;
   try {
-    res = await fetch(`${CONFIG.supabaseUrl}/functions/v1/accounts`, {
+    res = await fetch(`${CONFIG.supabaseUrl}/functions/v1/${name}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

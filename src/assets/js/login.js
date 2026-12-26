@@ -1,4 +1,4 @@
-import { sb, account, useSession } from "./app/lib.js?v=3";
+import { sb, account, useSession } from "./app/lib.js?v=4";
 
 const form = document.getElementById("login-form");
 const status = document.getElementById("login-status");
