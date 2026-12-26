@@ -22,7 +22,7 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - Source branch: `claude/project-thread-olbp3v`
 - `videos.html` lists every exercise video, and anyone can watch without an account. YouTube doesn't allow charging people to watch its embedded player.
-- The training app no longer plays YouTube videos inside a member's account. "Video & form" keeps the cues and steps and links to the free page.
+- In the training app, "Video & form" plays the same video in place, above the cues and steps.
 - Visitors can read six columns of published exercises with a video, and nothing else in the database.
 
 ## v2.1: consent form before athlete access
