@@ -4,7 +4,7 @@ import { chat } from "./chat.js?v=8";
 import { ask, planner } from "./planner.js?v=8";
 import { birthday, dateField } from "./dates.js?v=4";
 import { athleteStatus, byTeam, weekCount } from "./status.js?v=7";
-import { loadForms, formRequired, formLine, formsCard } from "./forms.js?v=1";
+import { loadForms, formRequired, formLine, formsCard } from "./forms.js?v=2";
 import { KEY_LIFTS, WEEKS, allRows, liftName, liftProgress, swapOf } from "./progress.js?v=4";
 
 const CATEGORIES = ["strength", "power", "speed", "agility", "conditioning", "mobility", "core", "recovery", "skill"];

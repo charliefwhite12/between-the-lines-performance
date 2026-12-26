@@ -1,7 +1,7 @@
 import { account, forms, useSession } from "./app/lib.js?v=4";
 
 const $ = (id) => document.getElementById(id);
-const token = location.hash.slice(1);
+const [token, fresh] = location.hash.slice(1).split("."); // "new" marks a link from a signed consent form
 const form = $("setup-form");
 
 try {
@@ -9,13 +9,16 @@ try {
   // The database won't create an athlete's account without a signed form, so signing comes before the password.
   const unsigned = i.purpose === "invite" && !i.waiting_for_parent ? (await forms("needed", { invite: token }).catch(() => ({}))).needed : false;
   $("username").value = i.email;
-  if (i.purpose === "reset") {
+  if (i.purpose === "reset" && fresh) {
+    $("setup-title").textContent = "Choose your\u00a0password";
+    $("setup-intro").textContent = `Hi ${i.name}. Your account is ready. You'll log in with ${i.email}.`;
+  } else if (i.purpose === "reset") {
     $("setup-title").textContent = "Choose a new password";
     $("setup-intro").textContent = `For ${i.email}`;
   } else if (i.waiting_for_parent) {
     $("setup-intro").textContent = `Hi ${i.name}. Your parent or guardian needs to approve your account first, using the link Charlie sent them. Open this link again after that.`;
   } else if (i.kind === "parent") {
-    $("setup-title").textContent = `Approve ${i.athlete_name}'s account`;
+    $("setup-title").textContent = fresh ? "Your parent\u00a0login" : `Approve ${i.athlete_name}'s account`;
     $("setup-intro").textContent = `Your own sign-in will be ${i.email}. You'll be able to see ${i.athlete_name}'s program, training logs and feedback.`;
     $("consent-row").hidden = false;
     $("consent").required = true;

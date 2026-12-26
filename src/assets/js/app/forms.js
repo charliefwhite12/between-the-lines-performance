@@ -1,8 +1,8 @@
-// The coach's list of consent forms: who has been sent one, who signed, and the button that gives a signed athlete access.
+// The coach's list of consent forms: who has been sent one, who signed, and a Give access button for the rare signed form whose account couldn't be made.
 import { sb, ok, forms, h, act, toast, fmt } from "./lib.js?v=4";
 
 // Before the form exists in the database, or if it can't load, the athletes page still works without it.
-export const loadForms = () => sb.from("consent_forms").select("id, email, name, inquiry_id, invite_id, athlete_id, created_at, expires_at, emailed_at, signed_at, athlete_name, athlete_email, date_of_birth, signer_name, signer_relationship, signer_email, emergency_name, emergency_phone, document_version").order("created_at", { ascending: false }).limit(500).then(({ data, error }) => { if (error) console.error(error); return data ?? []; });
+export const loadForms = () => sb.from("consent_forms").select("id, email, name, inquiry_id, invite_id, athlete_id, created_at, expires_at, emailed_at, signed_at, athlete_name, athlete_email, date_of_birth, signer_name, signer_relationship, signer_email, emergency_name, emergency_phone, document_version, athlete_signature").order("created_at", { ascending: false }).limit(500).then(({ data, error }) => { if (error) console.error(error); return data ?? []; });
 export const formRequired = () => sb.from("agreement_documents").select("version").eq("code", "training-consent").eq("is_active", true).limit(1).then(({ data }) => !!data?.length);
 
 const signedFor = (list, i) => list.find((f) => f.signed_at && (f.invite_id === i.id || f.athlete_email === i.email));
@@ -12,6 +12,7 @@ export const formLine = (list, required, athlete) => { const f = signedFor(list,
 const row = (k, v) => h("p", { class: "meta" }, `${k}: ${v}`);
 const details = (f) => h("details", {}, h("summary", {}, "View form"),
   row("Athlete", `${f.athlete_name}, born ${fmt(f.date_of_birth, { month: "short", day: "numeric", year: "numeric" })}`), row("Athlete's email", f.athlete_email),
+  ...(f.signer_relationship === "self" ? [] : [row("Athlete's signature", f.athlete_signature)]),
   row("Signed by", `${f.signer_name} (${f.signer_relationship === "self" ? "athlete" : f.signer_relationship}), ${f.signer_email}`),
   row("Emergency contact", `${f.emergency_name}, ${f.emergency_phone}`), row("Signed", `${new Date(f.signed_at).toLocaleString()}, form version ${f.document_version}`));
 
@@ -24,7 +25,7 @@ export function formsCard(list, taken, { give, again }) {
   const isNew = (f) => !f.athlete_id && !f.invite_id && !taken.has(f.athlete_email);
   signed.sort((a, b) => isNew(b) - isNew(a));
   const ready = signed.filter(isNew).length;
-  return h("details", { class: "card", open: !!ready }, h("summary", {}, `Consent forms${ready ? ` (${ready} ready for access)` : ""}`),
+  return h("details", { class: "card", open: !!ready }, h("summary", {}, `Consent forms${ready ? ` (${ready} need access)` : ""}`),
     h("div", { class: "list" },
       signed.map((f) => h("div", { class: "item wraps" }, h("span", { class: "grow" }, h("strong", {}, f.athlete_name), h("small", { class: "state good", style: "display:block" }, `Signed ${fmt(f.signed_at, { month: "short", day: "numeric" })}`), details(f)),
         isNew(f) ? h("span", { class: "pair-btns" }, small("Give access", () => give(f), `Give ${f.athlete_name} access`)) : null)),
