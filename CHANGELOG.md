@@ -6,6 +6,11 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.6: New Jersey and Maryland on the consent form
+
+- Source branch: `claude/project-thread-snp7at`
+- The consent form covers in-person training in New Jersey and Maryland and says which state's law applies (wording version 3, still not reviewed by an attorney).
+
 ## v2.5: both sign, automatic accounts
 
 - Source branch: `claude/project-thread-snp7at`
