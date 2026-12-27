@@ -56,7 +56,7 @@ form.addEventListener("submit", async (event) => {
     form.reset();
     // The server emails the consent form for these two topics.
     const training = ["program", "subscription"].includes(data.category);
-    setStatus(training ? "Message sent. Charlie will reply by email. Look for a consent form in your inbox too. It has to be signed before you get app access." : "Message sent. Charlie will reply by email.", "ok");
+    setStatus(training ? "Message sent. Charlie will reply by email. Look for a consent form in your inbox too. Once it's signed, we email your login." : "Message sent. Charlie will reply by email.", "ok");
   } catch {
     // What they typed stays in the form, and the link carries it into an email.
     setStatus("Message not sent. Try again, or email it to", "error", link);

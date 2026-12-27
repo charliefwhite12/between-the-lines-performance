@@ -11,7 +11,8 @@ export function formMail({ name, url }: { name: unknown; url: string }) {
   const first = firstName(name), hi = first ? `Hi ${first},` : "Hi,", button = "Fill out the form";
   const lines = [
     "Thanks for your interest in training with Between the Lines. Charlie will reply to your message by email.",
-    "Before an athlete gets access to the training app, we need a signed consent and liability form. It takes about 5 minutes. A parent or legal guardian has to sign for an athlete under 18.",
+    "Before an athlete gets access to the training app, we need a signed consent and liability form. It takes about 5 minutes. If the athlete is under 18, a parent or legal guardian has to sign too.",
+    "Once the form is submitted, the account is created and we email a link to log in.",
   ];
   const end = ["The link is just for you and lasts 30 days.", "Writing for a club? You can skip this. Each athlete gets their own form.", "Didn't contact us? You can ignore this email. Questions? Just reply."];
   return {
@@ -21,8 +22,29 @@ export function formMail({ name, url }: { name: unknown; url: string }) {
   };
 }
 
-export type Signed = { athlete_name: string; athlete_email: string; signer_name: string; signer_email: string; relationship: string; minor: boolean; signed_on: string; title: string; version: number; body: string; invited: boolean };
-const signature = (s: Signed) => `Signed by ${s.signer_name}${s.minor ? `, ${s.relationship === "guardian" ? "legal guardian" : "parent"} of ${s.athlete_name}` : ""} on ${s.signed_on}.`;
+export type Signed = { athlete_name: string; athlete_email: string; date_of_birth: string; signer_name: string; signer_email: string; relationship: string; minor: boolean; signed_on: string; title: string; version: number; body: string; invited: boolean };
+// made: the account was created, and whether each login email went out. exists: they already had one. invited: they already have a setup link.
+export type Account = { state: "made" | "exists" | "invited" | "failed"; athlete?: boolean; parent?: boolean };
+const signature = (s: Signed) => `Signed by ${s.minor ? `${s.athlete_name} and ${s.signer_name}, ${s.relationship === "guardian" ? "legal guardian" : "parent"},` : s.signer_name} on ${s.signed_on}.`;
+
+// The login emails. Names come from a public form, so only plain first names are used.
+const LOGIN = "https://between-the-lines-performance.vercel.app/login.html";
+function linkMail(subject: string, hi: string, lines: string[], button: string, url: string) {
+  const end = ["The link works once and lasts 14 days. Please don't forward it.", `After that, sign in any time at ${LOGIN}`, "Didn't expect this? You can ignore it. Questions? Just reply."];
+  return {
+    subject,
+    text: [hi, ...lines, `${button}: ${url}`, ...end, BRAND].join("\n\n"),
+    html: wrap(`${p(hi)}${lines.map(p).join("")}<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:13px 24px;border-radius:8px;background:#0b6fb8;color:#ffffff;font-weight:bold;text-decoration:none">${button}</a></p>${end.map(p).join("")}`),
+  };
+}
+export function loginMail(s: Signed, url: string) {
+  const first = firstName(s.athlete_name);
+  return linkMail("Your Between the Lines login", first ? `Hi ${first},` : "Hi,", ["Your consent form is in, and your training account is ready.", `You'll log in with ${s.athlete_email}. Choose a password to get started.`], "Choose my password", url);
+}
+export function parentMail(s: Signed, url: string) {
+  const first = firstName(s.signer_name), kid = firstName(s.athlete_name) || "your athlete";
+  return linkMail("Your Between the Lines parent login", first ? `Hi ${first},` : "Hi,", [`The consent form is in, and the training account for ${kid} is ready. We emailed ${kid} a link to log in.`, `You get your own login to see ${kid}'s training. You'll use ${s.signer_email}.`], "Set up my login", url);
+}
 
 // The signer's own copy, with the full wording they agreed to.
 export function copyMail(s: Signed) {
@@ -35,8 +57,14 @@ export function copyMail(s: Signed) {
   };
 }
 
-export function coachMail(s: Signed) {
-  const next = s.invited ? "They can now finish setting up their account with the link you already sent." : "To give them access, open Athletes in the app, find them under Consent forms, and tap Give access.";
-  const text = [`${s.athlete_name}'s consent form is signed.`, signature(s), `Athlete's email: ${s.athlete_email}${s.minor ? `\nParent's email: ${s.signer_email}` : ""}`, next, "https://between-the-lines-performance.vercel.app/login.html"].join("\n\n");
+export function coachMail(s: Signed, account: Account) {
+  const missed = account.athlete === false || account.parent === false;
+  const next = {
+    made: `Their account is ready${missed ? ", but a login email didn't go out. Open them under Athletes in the app to send a new link." : `, and we emailed ${s.minor ? "them both links" : "them a link"} to log in. They have no program yet.`}`,
+    exists: "They already have an account with that email, so nothing else changed.",
+    invited: "They can now finish setting up their account with the link you already sent.",
+    failed: "Their account couldn't be created. Open Athletes in the app, find them under Consent forms, and tap Give access.",
+  }[account.state];
+  const text = [`${s.athlete_name}'s consent form is signed.`, signature(s), `Athlete's email: ${s.athlete_email}${s.minor ? `\nParent's email: ${s.signer_email}` : ""}`, next, LOGIN].join("\n\n");
   return { subject: `Consent form signed: ${s.athlete_name}`, text };
 }

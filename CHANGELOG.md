@@ -6,6 +6,13 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.5: both sign, automatic accounts
+
+- Source branch: `claude/project-thread-snp7at`
+- Under 18, the athlete and a parent or guardian both enter their details and sign the consent form.
+- Submitting the form creates the athlete's account and emails a link to log in. A parent gets their own login. **Give access** stays as a fallback.
+- The form names Between The Lines Performance LLC (wording version 2, still not reviewed by an attorney).
+
 ## v2.4: Billing page
 
 - Source branch: `claude/project-thread-gimtc2`
