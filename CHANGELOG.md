@@ -6,6 +6,12 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.6: training in New Jersey and Maryland
+
+- Source branch: `claude/project-thread-q6qy3m`
+- The website says in-person training happens in New Jersey and Maryland.
+- The terms, privacy and policies pages name both states. The law of the state where the athlete trains in person applies, and New Jersey law applies to online-only training. No attorney has reviewed this.
+
 ## v2.5: both sign, automatic accounts
 
 - Source branch: `claude/project-thread-snp7at`
