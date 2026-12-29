@@ -97,7 +97,7 @@ body.ax .ax-bill { padding: 0; margin-top: 1rem; } body.ax .ax-papers { margin-t
 @media (prefers-reduced-motion: reduce) { .ax-block, .ax-block-ok, .ax-wu-body > * { animation: none !important; transition: none !important; } }
 /* During a workout, messages drop in under the title so they never cover the set being logged */
 body.ax-live .toast { top: 6.25rem; bottom: auto; }
-@media (max-width: 24rem) { .ax-screen :is(.ax-days h2, .ax-days p, .ax-moved p) { font-size: 1rem; } .ax-screen :is(.ax-days h2, .ax-moved p) b { margin-right: .1rem; font-size: 2.25rem; } }
+@media (max-width: 24rem) { .ax-screen :is(.ax-days h2, .ax-days p, .ax-moved p) { font-size: .9375rem; } .ax-screen :is(.ax-days h2, .ax-moved p) b { margin-right: .1rem; font-size: 2.25rem; } }
 .ax-screen .ax-up .ax-cta:not(.quiet) { background-image: none; }
 .ax-screen .ax-up .ax-cta:not(.quiet)::after { display: none; } /* tapped every set, so no passing shine over the words */
 .ax-body > :is(.ax-dates, .ax-papers):empty { display: none; }
