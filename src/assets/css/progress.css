@@ -18,9 +18,9 @@
 #axfl-o stop:nth-child(1) { stop-color: #0893c9; } #axfl-o stop:nth-child(2) { stop-color: #5cc8ff; } #axfl-o stop:nth-child(3) { stop-color: #abe1ff; }
 #axfl-m stop:nth-child(1) { stop-color: #5cc8ff; } #axfl-m stop:nth-child(2) { stop-color: #cfedfe; }
 #axfl-c stop:nth-child(1) { stop-color: #ffffff; } #axfl-c stop:nth-child(2) { stop-color: #d8f0fe; }
-.ax-streak .fl-s { fill: #abe1ff; } .ax-streak .fl-s2 { fill: #5cc8ff; }
+.ax-flame .fl-s { fill: #abe1ff; } .ax-flame .fl-s2 { fill: #5cc8ff; }
 /* The glow behind the flame is the same blue, not orange. */
-.ax-screen .ax-board .ax-streak .ax-i { animation-name: ax-ember-blue; }
+.ax-screen .ax-flame .ax-i { animation-name: ax-ember-blue; }
 @keyframes ax-ember-blue { 0%, 100% { filter: drop-shadow(0 0 4px rgba(92,200,255,.45)); } 50% { filter: drop-shadow(0 0 12px rgba(92,200,255,.85)); } }
 /* Motion: each graph builds when the page opens. Bars rise one after another with a soft overshoot,
    then the numbers, the estimated max and the color key fade up. Off when the phone asks for less motion. */

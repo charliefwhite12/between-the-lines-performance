@@ -1,0 +1,102 @@
+/* The workout as one card per block, the warm-up, the bar that logs the next set, the season line with the flame, and Profile.
+   Loads last. A card here means "do these together": one block, in order. Everything else on the screen stays in the open. */
+
+/* Inside the app, Profile holds billing and signing out */
+body.ax :is(#billing-link, #sign-out) { display: none; }
+
+/* ---------- Blocks ---------- */
+.ax-list { display: grid; gap: 1rem; }
+.ax-top + .ax-body { padding-inline: 1rem; }
+.ax-brief, .ax-tell { padding-inline: .25rem; }
+.ax-block { min-width: 0; padding: 1.1rem 1.1rem .5rem; border-radius: 1.5rem; background: rgba(155,219,255,.09); transition: background-color .4s, box-shadow .4s; }
+.ax-block.now { background: #0a5678; box-shadow: 0 30px 50px -30px rgba(0,41,60,.95); }
+.ax-block.fin { background: rgba(155,219,255,.05); }
+.ax-screen .ax-block-top { display: flex; align-items: center; gap: .85rem; width: 100%; min-height: 2.5rem; }
+.ax-block-top > span:not(.ax-block-ok, .ax-sum) { flex: 1; min-width: 0; }
+.ax-screen .ax-block-top h2, .ax-screen .ax-warm .ax-block-top b { display: block; font: 600 1.25rem/1.15 var(--display); text-transform: uppercase; letter-spacing: .01em; color: #ffffff; text-wrap: balance; }
+.ax-screen .ax-block-top p { margin-top: .25rem; font-size: .9375rem; font-weight: 500; line-height: 1.35; color: #cdecfe; text-wrap: pretty; }
+.ax-block-top p b { font-weight: 700; color: #ffffff; }
+.ax-facts span { display: block; }
+.ax-letter { flex: none; align-self: start; width: 1.9rem; font: 600 2rem/1.15 var(--display); font-style: normal; text-align: center; color: var(--lift); }
+.ax-block.fin .ax-letter { color: var(--ice-3); }
+.ax-block-ok:empty { display: none; }
+.ax-block-ok { flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; color: #02131d; background: var(--done); animation: ax-pop .4s var(--spring); } .ax-block-ok .ax-i { width: 1.05rem; height: 1.05rem; stroke-width: 3; }
+.ax-block > ul { margin-top: .35rem; }
+.ax-block .ax-main em { font: 600 1.0625rem/1 var(--display); letter-spacing: .02em; }
+.ax-open { margin-left: 0; padding: .15rem 0 1.1rem; }
+/* A superset's checks are tied together, top to bottom, in the order they're done */
+.ax-pair .ax-ex:not(:last-child)::before { content: ""; position: absolute; left: calc(1rem - 1.5px); top: 3.15rem; height: calc(100% - 2.4rem); width: 3px; border-radius: 3px; background: rgba(143,214,255,.35); }
+.ax-pair .ax-open { margin-left: 2.85rem; }
+@media (max-width: 24rem) { .ax-pair .ax-open { margin-left: 2.35rem; } .ax-block { padding-inline: .9rem; } }
+
+/* The set to do now */
+.ax-screen .ax-sets li { margin-inline: -.5rem; padding: .3rem .5rem; scroll-margin-block: 7rem 12rem; }
+.ax-sets { gap: .15rem; }
+.ax-screen .ax-sets li.next { background: rgba(92,200,255,.2); }
+.ax-sets li.next .ax-n { color: #ffffff; } .ax-screen .ax-sets li.next .ax-check { border-color: var(--lift); }
+.ax-screen .ax-sets li.next input { background: rgba(1,14,22,.55); }
+.ax-screen .ax-sets li.next input::placeholder { color: #cdecfe; }
+
+/* ---------- Log bar ---------- */
+.ax-up { display: flex; align-items: center; gap: .75rem; min-height: 4rem; padding: .5rem .5rem .5rem 1.35rem; border-radius: 99px; background: #06405a; box-shadow: 0 18px 40px -14px rgba(0,24,38,.95); }
+.ax-screen .ax-next-set { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.ax-next-set b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 1rem; color: #ffffff; } .ax-next-set em { margin-right: .4rem; font: 600 1rem/1 var(--display); color: #a4deff; }
+.ax-screen .ax-next-set small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; color: #cdecfe; }
+.ax-screen .ax-up .ax-cta { flex: none; width: auto; min-height: 3rem; padding: 0 1.35rem; }
+.ax-screen .ax-early { justify-self: start; align-self: flex-start; }
+
+/* ---------- Warm-up ---------- */
+.ax-screen .ax-warm .ax-block-h { font: inherit; text-transform: none; letter-spacing: 0; }
+.ax-warm { padding-bottom: 1.1rem; }
+.ax-warm .ax-block-top small { display: block; margin-top: .15rem; font-size: .9375rem; color: #cdecfe; }
+.ax-warm .ax-block-top > .ax-i { width: 1.1rem; height: 1.1rem; color: var(--ice-3); transition: transform .35s var(--spring); } .ax-warm.open .ax-block-top > .ax-i { transform: rotate(180deg); }
+.ax-warm.fin .ax-sum { color: var(--done); font-weight: 600; }
+.ax-wu-body { display: grid; gap: .9rem; padding-top: .9rem; } .ax-wu-body > * { animation: ax-rise .4s var(--glide) backwards; }
+.ax-seg { display: grid; grid-template-columns: 1fr 1fr; padding: .25rem; border-radius: 99px; background: rgba(0,20,32,.4); }
+.ax-screen .ax-seg button { min-height: 2.5rem; border-radius: 99px; text-align: center; font-weight: 600; font-size: .9375rem; color: var(--ice-2); transition: background .25s, color .2s; } .ax-screen .ax-seg button[aria-pressed="true"] { color: #00121d; background: var(--lift); }
+.ax-wu li { display: flex; align-items: center; gap: .5rem; }
+.ax-screen .ax-wu-move { flex: 1; min-width: 0; display: flex; align-items: center; gap: .85rem; min-height: 3.5rem; white-space: normal; } .ax-wu-move:disabled { cursor: default; }
+.ax-wu-move b { display: block; font-weight: 600; line-height: 1.25; color: #ffffff; } .ax-wu-move small { display: block; margin-top: .1rem; font-size: .875rem; }
+.ax-wu-move[aria-pressed="true"] b { color: var(--ice-2); }
+.ax-screen .ax-wu .ax-round { background: none; color: #a4deff; }
+.ax-screen .ax-wu-note { font-size: .9375rem; line-height: 1.45; color: #cdecfe; } .ax-wu-note b { display: block; font-weight: 600; color: #ffffff; }
+
+/* ---------- Season line ---------- */
+/* Drawn between two bars like the ones in the BTL mark. The flame rides the end of the lit part and grows with the streak. */
+.ax-screen .ax-season h2 { font-size: 2rem; } .ax-season > p:not(.ax-season-foot) { margin-top: .35rem; font-weight: 500; color: var(--ice-2); }
+@property --at { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ax-track { --at: 0; --heat: 0; position: relative; height: 5.25rem; margin-top: .5rem; animation: ax-run 1.6s .35s cubic-bezier(.3,.7,.2,1) backwards; }
+@keyframes ax-run { from { --at: 0; } }
+.ax-track::before, .ax-track::after { content: ""; position: absolute; bottom: 0; width: .3rem; height: 2.25rem; border-radius: 99px; background: var(--lift); } .ax-track::after { right: 0; }
+.ax-rail { position: absolute; inset: auto .3rem .825rem; height: .6rem; background: rgba(155,219,255,.16); } .ax-rail i { display: block; width: calc(var(--at) * 100%); height: 100%; border-radius: 0 99px 99px 0; background: linear-gradient(90deg, #0a7fae 0%, #1f97c9 35%, #42b3ec 70%, #5cc8ff 100%); }
+.ax-flame { position: absolute; bottom: .5rem; left: calc(1.5rem + var(--at) * (100% - 3rem)); display: block; transform: translateX(-50%); }
+.ax-screen .ax-flame .ax-i { width: calc(3.25rem + 1rem * var(--heat)); height: calc(3.25rem + 1rem * var(--heat)); padding: 0; border-radius: 0; }
+.ax-screen .ax-season-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: .7rem; font-size: .9375rem; font-weight: 500; color: var(--ice-2); } .ax-season-foot b { color: #ffffff; font-weight: 600; }
+
+/* ---------- Profile ---------- */
+.ax-screen .ax-nav button { font-size: .75rem; min-width: 0; }
+.ax-me { display: flex; align-items: center; gap: 1rem; padding-top: .75rem; } .ax-me .ax-face { width: 4.25rem; height: 4.25rem; font-size: 1.5rem; } .ax-me > div { min-width: 0; }
+.ax-screen .ax-me h1 { font-size: min(2rem, 8.4vw); line-height: 1.05; } .ax-screen .ax-me p { margin-top: .3rem; font-weight: 500; color: var(--ice-2); }
+.ax-stats { display: flex; flex-wrap: wrap; gap: 1.25rem 2.25rem; } .ax-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .ax-stats dt { font-size: .875rem; font-weight: 500; color: var(--ice-2); } .ax-stats dd { font: 600 2.25rem/1.1 var(--display); color: #ffffff; }
+.ax-stats div:nth-child(3) { flex-basis: 100%; } .ax-stats div:nth-child(3) dd { font: 600 1.125rem/1.3 var(--body); }
+.ax-screen :is(.ax-about, .ax-plan-box) h2 { margin: 0; font-size: 1.5rem; }
+.ax-about-top { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; margin-bottom: .75rem; }
+.ax-screen .ax-about .ax-act, .ax-screen .ax-out { padding-inline: 1.15rem; background: rgba(155,219,255,.14) !important; color: #ffffff; } .ax-screen .ax-out { align-self: flex-start; min-height: 2.75rem; }
+.ax-about dl { display: grid; gap: .95rem; } .ax-about dl div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .75rem; align-items: baseline; } .ax-about dt { font-size: .9375rem; font-weight: 500; color: var(--ice-2); } .ax-about dd { font-weight: 600; color: #ffffff; overflow-wrap: anywhere; } .ax-about dd.none { font-weight: 500; color: var(--ice-3); }
+.ax-edit { display: grid; gap: 1rem; } .ax-edit label { display: block; margin-bottom: .35rem; font-size: .9375rem; font-weight: 600; color: #ffffff; } .ax-screen .ax-edit input { width: 100%; min-height: 3rem; font: 500 1rem var(--body); color: #ffffff; background: var(--well); border: 0; border-radius: .9rem; padding: .7rem .9rem; } .ax-screen .ax-hint { font-size: .875rem; font-weight: 500; color: var(--ice-2); }
+.ax-edit-btns { display: flex; align-items: center; gap: .75rem; } .ax-screen .ax-edit-btns .ax-cta { width: auto; padding-inline: 2rem; } .ax-screen .ax-edit-btns .ax-act { min-height: 3.25rem; }
+body.ax .ax-bill { padding: 0; margin-top: 1rem; } .ax-screen .ax-bill .ax-loading { padding: 1rem 0 !important; margin: 0 !important; }
+.ax-screen .ax-bill .plan-card { margin: 0 0 1.5rem; padding: 1.35rem; border-radius: 1.5rem; background: #0a5678; box-shadow: 0 30px 50px -30px rgba(0,41,60,.95); } .ax-screen .ax-bill .plan-card.over { padding: 0; background: none; box-shadow: none; }
+.ax-screen .ax-bill .plan-card h2 { font-size: 1.375rem; } .ax-bill h3 { margin: 1.5rem 0 .75rem !important; font: 600 1.125rem/1.3 var(--body); color: #ffffff; } .ax-bill .help { margin-top: 1.75rem; } .ax-bill .help h3 { margin-top: 0 !important; } .ax-screen .ax-bill .help p { margin-bottom: .6rem; font-size: .9375rem; }
+.ax-screen .ax-bill .btn { padding: .6rem 1.1rem; border-radius: 99px; text-align: center; text-transform: none; letter-spacing: 0; font: 600 .9375rem var(--body); } .ax-screen .ax-bill .btn.secondary { background: rgba(155,219,255,.18); color: #ffffff; } .ax-screen .ax-bill .btn.danger { background: rgba(255,89,86,.2); color: #ffc9c4; }
+
+/* ---------- Swap sheet ---------- */
+.ax-sheet .ax-swap-tip { font-size: 1rem; line-height: 1.45; color: #cdecfe; } .ax-swap-tip b { display: block; font-weight: 600; color: #ffffff; }
+
+@media (prefers-reduced-motion: reduce) { .ax-track, .ax-block, .ax-block-ok, .ax-wu-body > * { animation: none !important; transition: none !important; } }
+/* During a workout, messages drop in under the title so they never cover the set being logged */
+body.ax-live .toast { top: 6.25rem; bottom: auto; }
+@media (max-width: 24rem) { .ax-about dl div { grid-template-columns: 7rem minmax(0, 1fr); } }
+.ax-up .ax-cta::after { display: none; } /* tapped every set, so no passing shine over the words */
+.ax-body > :is(.ax-dates, .ax-papers):empty { display: none; }
+.ax-screen .ax-papers .card { margin: 0; padding: 0; background: none; } .ax-screen .ax-papers .card h3 { margin: 0; font: 600 1.5rem/1.1 var(--display); text-transform: uppercase; } .ax-screen .ax-papers .item { padding: 0; background: none; }
