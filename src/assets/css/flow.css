@@ -127,10 +127,6 @@ body.ax .toast { transition: transform .35s var(--spring), opacity .25s; }
 @keyframes ax-spark { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(1px, -8px) scale(.3); } }
 @keyframes ax-ember { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,104,99,.5)); } 50% { filter: drop-shadow(0 0 12px rgba(241,170,17,.85)); } }
 
-.ax-screen .ax-moved[hidden] { display: none; }
-/* The fun fact fades out, then the next one fades in, every few seconds */
-.ax-screen .ax-moved small.ax-fact { display: block; min-height: 1.3em; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; will-change: opacity, transform; }
-.ax-screen .ax-moved small.ax-fact.ax-fact-out { opacity: 0; transform: translateY(-.3rem); filter: blur(2px); }
 
 .ax-screen .ax-flame .ax-i { background: none; }
 

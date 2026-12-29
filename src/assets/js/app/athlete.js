@@ -7,7 +7,7 @@ import { allRows, isLift, liftGraphs } from "./progress.js?v=4";
 import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink, library } from "./swap.js?v=8";
 import { nextSet, howTo } from "./order.js?v=1";
 import { warmupCard, warmupName } from "./warmup.js?v=1";
-import { profileTab } from "./profile.js?v=1";
+import { profileTab } from "./profile.js?v=2";
 
 // ---------- Small helpers ----------
 const ICONS = {
@@ -207,12 +207,13 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
       board(),
     ];
   }
-  // The season as a run down the field: the flame moves along the line with every finished workout. Under it, the weight moved this week.
+  // The flame with the days done in this phase, then the weight moved and a fun fact about it that keeps changing.
   const HEAVY = [[25000, "a school bus"], [13000, "an elephant"], [5000, "a pickup truck"], [1000, "a grand piano"], [600, "a grizzly bear"]];
   const EACH = [[45, (n) => `Same as ${n} plates of 45 lb`], [16, (n) => `Same as ${n} bowling balls`], [70, (n) => `Same as ${n} golden retrievers`], [250, (n) => `Same as ${n} NFL linemen`], [4000, (n) => `Same as ${n} cars`]];
   function funFacts(lb) {
     const like = HEAVY.find(([n]) => lb >= n), out = like ? [`More than ${like[1]}`] : [];
     for (const [w, say] of EACH) { const n = Math.floor(lb / w); if (n >= 2) out.push(say(n.toLocaleString())); }
+    if (out.length < 2) out.push(...HEAVY.filter(([n]) => n > lb).reverse().map(([n, what]) => `Next up: ${what}, about ${n.toLocaleString()} lb`));
     return out;
   }
   // Planned workouts finished in a row. Rest days, unfinished recovery days and a workout still to do today don't break it.
@@ -223,27 +224,23 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
     }
     return n;
   }
-  function streakWords() {
-    const n = streak(), due = sessions.some((s) => s.date === today() && s.kind !== "off" && !done(s));
-    const [title, text] = n ? [`${n}-workout streak`, due && !readOnly ? `Finish today's workout to make it ${n + 1}.` : "Rest days don't break it."]
-      : readOnly ? ["No streak yet", "It starts with the next finished workout."] : ["Start a streak", "Finish your next workout to get it going."];
-    return { n, title, text };
-  }
   function board() {
     const now = sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0];
     if (!now) return null;
     const mine = sessions.filter((s) => s.program.id === now.program.id), start = mondayOf(mine[0].date), weekOf = (d) => Math.round((Date.parse(mondayOf(d)) - Date.parse(start)) / 6048e5);
     const total = weekOf(mine.at(-1).date) + 1, week = Math.min(total, Math.max(1, weekOf(today()) + 1));
-    const finished = mine.filter(done).length, lifted = h("div", { class: "ax-moved", hidden: true }), run = streakWords();
-    const flame = h("span", { class: `ax-flame${run.n ? "" : " cold"}` }, icon("flame"));
-    const track = h("div", { class: "ax-track", role: "img", style: `--at:${(finished / mine.length).toFixed(4)};--heat:${Math.min(1, run.n / 8).toFixed(2)}`, "aria-label": `${finished} of ${mine.length} workouts finished, week ${week} of ${total}` }, h("i", { class: "ax-rail" }, h("i", {})), flame);
+    // Days with a workout. A day counts once everything planned on it is finished; rest and recovery days don't count.
+    const work = mine.filter((s) => s.kind !== "off"), dates = [...new Set(work.map((s) => s.date))], finished = dates.filter((d) => work.every((s) => s.date !== d || done(s))).length;
+    const lifted = h("div", { class: "ax-moved", hidden: true });
     (async () => {
-      const logs = ok(await sb.from("workout_logs").select("load_lbs, reps").eq("user_id", me).eq("completed", true).gte("performed_on", mondayOf(today())).gt("load_lbs", 0).limit(1000)); // only checked-off sets, not numbers still being typed
-      const lb = Math.round(logs.reduce((t, l) => t + Number(l.load_lbs) * Number(l.reps ?? 0), 0));
-      if (!lb) return;
+      const logs = ok(await sb.from("workout_logs").select("load_lbs, reps, performed_on").eq("user_id", me).eq("completed", true).gt("load_lbs", 0).order("performed_on", { ascending: false }).limit(1000)); // only checked-off sets, not numbers still being typed
+      // A new week, or one with only bodyweight work so far, keeps showing the last week that had weight in it.
+      const thisWeek = mondayOf(today()), from = logs.length ? mondayOf(logs[0].performed_on) : thisWeek;
+      const lb = Math.round(logs.filter((l) => mondayOf(l.performed_on) === from).reduce((t, l) => t + Number(l.load_lbs) * Number(l.reps ?? 0), 0));
+      const when = from >= thisWeek ? "this week" : from === addDays(thisWeek, -7) ? "last week" : `the week of ${fmt(from, { month: "short", day: "numeric" })}`;
       lifted.hidden = false;
-      const facts = funFacts(lb), fact = h("small", { class: "ax-fact" }, facts[0] ?? "");
-      lifted.replaceChildren(h("b", {}, lb.toLocaleString()), h("span", {}, "pounds lifted this week", facts.length ? fact : null));
+      const facts = funFacts(lb), fact = h("p", { class: "ax-fact" }, facts[0]);
+      lifted.replaceChildren(h("p", {}, h("b", {}, lb.toLocaleString()), ` pounds lifted ${when}`), fact);
       if (facts.length > 1) {
         let i = 0;
         const t = setInterval(() => {
@@ -254,8 +251,9 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => {});
-    return h("section", { class: "ax-season" }, h("h2", {}, finished === mine.length ? "You showed up for all of it" : run.title), h("p", {}, run.text), track,
-      h("p", { class: "ax-season-foot" }, h("span", {}, `Week ${week} of ${total}`), h("span", {}, h("b", {}, String(finished)), ` of ${mine.length} done`)), lifted);
+    const all = finished === dates.length;
+    return h("section", { class: "ax-season" }, h("div", { class: "ax-days" }, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")),
+      h("div", {}, h("h2", {}, all ? `All ${dates.length} days done` : `${finished} of ${dates.length} days done`), h("p", {}, `Week ${week} of ${total} in this phase`))), lifted);
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
@@ -641,11 +639,9 @@ facts.replaceChildren(...(rows.length ? [warm ? h("span", {}, warm) : null, h("s
   }
   // ---------- Profile ----------
   function profileScreen() {
-    const finished = [...progress.values()].filter((p) => p.completed_at).length, program = (sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0])?.program;
     const papers = h("div", { class: "app ax-bill ax-papers" }); // the signed forms, once there are any
     import("./paperwork.js?v=1").then((m) => m.paperwork(me)).then((card) => { if (card) papers.replaceChildren(card); }).catch(() => {});
-    const dates = readOnly ? null : h("button", { type: "button", class: "ax-row", onclick: () => go("schedule") }, h("i", { class: "k-game" }), h("span", {}, h("b", {}, "Games, tournaments and showcases"), h("small", {}, "See your dates on the schedule")), icon("next"));
-    return profileTab({ athlete, readOnly, signOut, extras: [dates, papers].filter(Boolean), stats: [["Workouts finished", String(finished)], ["Streak", String(streak())], ...(program ? [["Program", program.title]] : [])] });
+    return profileTab({ athlete, readOnly, signOut, extras: [papers] });
   }
   await go(location.hash === "#profile" ? "profile" : "today");
 }
