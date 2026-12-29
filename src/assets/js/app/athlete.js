@@ -192,19 +192,18 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
       })));
   }
   function todayTab() {
-    const strip = h("div", {}), spot = h("div", { class: "ax-stack" }), [run, lifted] = board();
+    const strip = h("div", {}), spot = h("div", { class: "ax-stack" });
     const draw = () => {
       const focus = strip.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") : null;
       strip.replaceChildren(weekStrip(draw));
       if (focus) [...strip.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === focus)?.focus();
       const items = dayItems(picked);
       spot.replaceChildren(...(items.length ? items.map((x) => (x.program ? workoutCard(x) : eventCard(x))) : [restCard()]));
-      if (run) spot.firstElementChild.append(run); // the flame sits in the day's first card, whichever day is picked
     };
     draw();
     return [
       h("header", { class: "ax-hello" }, h("p", {}, fmt(today(), { weekday: "long", month: "long", day: "numeric" })), h("h1", {}, readOnly ? `${first || "Your athlete"}'s training` : first ? `Let's work, ${first}` : "Let's work")),
-      strip, spot, lifted,
+      strip, spot, board(),
     ];
   }
   // The flame with the days done in this phase, then the weight moved and a fun fact about it that keeps changing.
@@ -226,20 +225,20 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
   }
   function board() {
     const now = sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0];
-    if (!now) return [null, null];
+    if (!now) return null;
     const mine = sessions.filter((s) => s.program.id === now.program.id);
     // Days with a workout. A day counts once everything planned on it is finished; rest and recovery days don't count.
     const work = mine.filter((s) => s.kind !== "off"), dates = [...new Set(work.map((s) => s.date))], finished = dates.filter((d) => work.every((s) => s.date !== d || done(s))).length;
-    const lifted = h("div", { class: "ax-moved", hidden: true });
+    const lifted = h("p", {}), fact = h("p", { class: "ax-fact" });
     (async () => {
       const logs = ok(await sb.from("workout_logs").select("load_lbs, reps, performed_on").eq("user_id", me).eq("completed", true).gt("load_lbs", 0).order("performed_on", { ascending: false }).limit(1000)); // only checked-off sets, not numbers still being typed
       // A new week, or one with only bodyweight work so far, keeps showing the last week that had weight in it.
       const thisWeek = mondayOf(today()), from = logs.length ? mondayOf(logs[0].performed_on) : thisWeek;
       const lb = Math.round(logs.filter((l) => mondayOf(l.performed_on) === from).reduce((t, l) => t + Number(l.load_lbs) * Number(l.reps ?? 0), 0));
       const when = from >= thisWeek ? "this week" : from === addDays(thisWeek, -7) ? "last week" : `the week of ${fmt(from, { month: "short", day: "numeric" })}`;
-      lifted.hidden = false;
-      const facts = funFacts(lb), fact = h("p", { class: "ax-fact" }, facts[0]);
-      lifted.replaceChildren(h("p", {}, h("b", {}, lb.toLocaleString()), " ", h("span", {}, `pounds lifted ${when}`)), fact);
+      const facts = funFacts(lb);
+      fact.textContent = facts[0];
+      lifted.replaceChildren(h("b", {}, lb.toLocaleString()), " ", h("span", {}, `lb lifted ${when}`));
       if (facts.length > 1) {
         let i = 0;
         const t = setInterval(() => {
@@ -249,9 +248,9 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
           setTimeout(() => { fact.textContent = facts[i]; fact.classList.remove("ax-fact-out"); }, 450);
         }, 5000);
       }
-    })().catch(() => {});
-    return [h("div", { class: "ax-run" }, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")),
-      h("p", {}, h("b", {}, String(finished)), ` of ${dates.length} days done`)), lifted];
+    })().catch(() => { lifted.remove(); fact.remove(); });
+    return h("section", { class: "ax-totals", "aria-label": "Your progress" },
+      h("p", {}, h("b", {}, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`)), lifted, fact);
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);

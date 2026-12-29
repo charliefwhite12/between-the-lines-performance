@@ -1,5 +1,5 @@
 import { sb, ok, h, field, options, empty } from "./lib.js?v=4";
-import { athleteApp } from "./athlete.js?v=29";
+import { athleteApp } from "./athlete.js?v=30";
 import { coachApp } from "./coach.js?v=35";
 
 const root = document.getElementById("app");
