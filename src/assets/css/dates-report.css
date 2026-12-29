@@ -16,6 +16,7 @@
 .ev-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem 1rem; }
 .ev-text { min-width: 0; } .ev-row b, .ar-row b { display: block; font-weight: 600; color: #ffffff; overflow-wrap: anywhere; }
 .ev-row small, .ar-row small { display: block; margin-top: .1rem; font-size: .875rem; font-weight: 500; line-height: 1.45; }
+.ev-text small span { display: inline-block; }
 .ev-soon { grid-column: 1; font-size: .875rem; font-weight: 600; color: #96d9ff; }
 #app .ev-x, .club .ev-x { grid-column: 2; grid-row: 1 / span 2; min-height: 2.75rem; padding: 0 .25rem; border: 0; background: none; font: 600 .9375rem var(--body); color: var(--chalk-2); cursor: pointer; } #app .ev-x:hover, .club .ev-x:hover { color: #ffb4ad; }
 #app .ev-x:focus-visible, .club .ev-x:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: .4rem; }
@@ -50,11 +51,11 @@
 @keyframes yr-grow { from { opacity: 0; transform: scaleX(.2); } }
 .yr, .yr-body { display: grid; gap: 1.5rem; } .yr-slot:not(:empty) { margin-top: 1.25rem; }
 .app .yr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
-.yr-list li { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: .5rem .8rem; align-items: end; }
-.yr-when { grid-column: 1 / -1; } .yr-when b { display: block; font-size: 1.0625rem; font-weight: 600; color: #ffffff; } .yr-when small { font-size: .875rem; font-weight: 500; }
-.yr-tools { grid-column: 1 / -1; display: flex; gap: .75rem; } .yr-tools .link { min-width: 2.25rem; min-height: 2.5rem; white-space: nowrap; } .yr-tools .link:last-child { margin-left: auto; }
+.yr-list li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .5rem .8rem; align-items: end; }
+.yr-when, .yr-when + .field { grid-column: 1 / -1; } .yr-when b { display: block; font-size: 1.0625rem; font-weight: 600; color: #ffffff; } .yr-when small { font-size: .875rem; font-weight: 500; }
+.yr-tools { display: flex; gap: .75rem; } .yr-tools .link { min-width: 2.25rem; min-height: 2.5rem; white-space: nowrap; } .yr-tools .link:last-child { margin-left: auto; }
 .app .yr-sum { margin: 0; font-size: 1.0625rem; font-weight: 600; color: #ffffff; }
-@media (min-width: 48rem) { .yr-list li { grid-template-columns: 13rem minmax(0, 1fr) 6rem auto; align-items: end; } .yr-when, .yr-tools { grid-column: auto; } .yr-when { padding-bottom: .35rem; } .yr-tools .link:last-child { margin-left: 0; } }
+@media (min-width: 48rem) { .yr-list li { grid-template-columns: 13rem minmax(0, 1fr) 6rem auto; align-items: end; } .yr-when, .yr-when + .field { grid-column: auto; } .yr-when { padding-bottom: .35rem; } .yr-tools .link:last-child { margin-left: 0; } }
 .app .yr-track .yr-top { flex: 1; min-width: 0; display: grid; gap: .35rem; } .app .yr-top strong { font-size: 1.25rem; font-weight: 600; } .app .yr-top small { font-size: .9375rem; } .yr-top .yr-strip { margin-top: .4rem; }
 .app .yr-track[open] > .actions { margin: 1.5rem 0 1.75rem; }
 .app .item .about b { font-weight: 600; color: var(--chalk-2); }

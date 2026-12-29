@@ -13,7 +13,7 @@ const soon = (e) => { const n = Math.round((Date.parse(e.starts_on) - Date.parse
 
 // One event in a list. `from` is a word on who added it, `remove` runs on the button at the end.
 export const eventRow = (e, { from, remove } = {}) => h("div", { class: "ev-row" },
-  h("span", { class: "ev-text" }, h("b", {}, e.title), h("small", {}, `${eventName(e.kind)}, ${span(e)}${from ? `, ${from}` : ""}`)),
+  h("span", { class: "ev-text" }, h("b", {}, e.title), h("small", {}, h("span", {}, `${eventName(e.kind)}, ${span(e)}${from ? "," : ""}`), from ? [" ", h("span", {}, from)] : null)),
   h("span", { class: "ev-soon" }, soon(e)),
   remove ? h("button", { type: "button", class: "ev-x", "aria-label": `Remove ${e.title}`, onclick: act(remove) }, "Remove") : null);
 

@@ -1,6 +1,6 @@
 import { sb, ok, h, field, options, empty } from "./lib.js?v=4";
-import { athleteApp } from "./athlete.js?v=23";
-import { coachApp } from "./coach.js?v=34";
+import { athleteApp } from "./athlete.js?v=24";
+import { coachApp } from "./coach.js?v=35";
 
 const root = document.getElementById("app");
 // Opening moment: the BTL mark draws itself on every sign-in and refresh, while the training loads behind it.
@@ -15,7 +15,8 @@ function splash() {
 }
 let lift = () => {};
 const leave = () => location.replace("login.html");
-document.getElementById("sign-out").addEventListener("click", async () => { await sb.auth.signOut({ scope: "local" }); leave(); });
+const signOut = async () => { await sb.auth.signOut({ scope: "local" }); leave(); };
+document.getElementById("sign-out").addEventListener("click", signOut);
 
 try {
   const { data } = await sb.auth.getSession();
@@ -25,18 +26,18 @@ try {
     const uid = data.session.user.id;
     const profile = ok(await sb.from("profiles").select("*").eq("id", uid).single());
     document.getElementById("who").textContent = profile.full_name || profile.email;
-    document.getElementById("billing-link").hidden = profile.role !== "client"; // paused members can still cancel
+    document.getElementById("billing-link").hidden = profile.role !== "client"; // paused members can still cancel. Inside the athlete app, Profile has billing and signing out, so athlete.css hides these two.
     if (profile.is_suspended) root.replaceChildren(empty("This account is paused. Contact Charlie to turn it back on."));
     else if (profile.role !== "client") await coachApp(root, profile);
     else {
       const links = ok(await sb.from("guardian_links").select("athlete_id").eq("guardian_id", uid).eq("status", "active"));
       if (profile.date_of_birth || !links.length) {
-        if (profile.date_of_birth) await athleteApp(root, { athlete: profile, readOnly: false });
+        if (profile.date_of_birth) await athleteApp(root, { athlete: profile, readOnly: false, signOut });
         else root.replaceChildren(empty("You're set up. Your athlete's program appears here once they finish setting up their own account."));
       } else {
-        const kids = ok(await sb.from("profiles").select("id, full_name").in("id", links.map((l) => l.athlete_id)).order("full_name"));
+        const kids = ok(await sb.from("profiles").select("id, full_name, email, phone, date_of_birth, school, grad_year, sport, position, team").in("id", links.map((l) => l.athlete_id)).order("full_name"));
         const body = h("div", {});
-        const show = (id) => athleteApp(body, { athlete: kids.find((k) => k.id === id), readOnly: true });
+        const show = (id) => athleteApp(body, { athlete: kids.find((k) => k.id === id), readOnly: true, signOut });
         root.replaceChildren(kids.length > 1 ? field("Athlete", h("select", { onchange: (e) => show(e.target.value) }, options(kids.map((k) => [k.id, k.full_name])))) : h("p", { class: "meta" }, `Viewing ${kids[0].full_name}'s training`), body);
         await show(kids[0].id);
       }

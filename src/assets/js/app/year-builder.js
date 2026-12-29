@@ -19,6 +19,8 @@ export function yearBuilder({ templates, people, who, onDone, first }) {
   let track = tracks.find((t) => t.name === first) ?? tracks[0], slots = [];
   const start = dateField("Start training", nextMonday(today()), { changed: () => fill() }), season = dateField("First game of the season", seasonGuess(today()), { changed: () => fill() });
   const level = h("select", { onchange: () => { track = tracks.find((t) => t.name === level.value); fill(); } }, options([...tracks.map((t) => [t.name, t.name]), ["", "Build my own"]], track?.name ?? ""));
+  // Inside the chosen level the name is short ("5. Power and Speed"), so it fits on a phone. Others keep their full name.
+  const label = (x) => { const b = track?.blocks.find((k) => k.id === x.id); return b?.short ? `${b.n}. ${b.short}` : x.title; };
   const body = h("div", { class: "yr-body" }), live = h("input", { type: "checkbox" });
   // Programs run Monday to Sunday, so the year begins on the Monday of the week that was picked.
   const from = () => mondayOf(start.value());
@@ -31,7 +33,7 @@ export function yearBuilder({ templates, people, who, onDone, first }) {
       h("ol", { class: "yr-list" }, plan.map((s, i) => {
         const t = byId.get(s.id), set = (v) => { slots[i] = { ...slots[i], ...v }; draw(); };
         return h("li", {}, h("div", { class: "yr-when" }, h("b", {}, `${short(s.starts_on)} to ${short(s.ends_on)}`), h("small", {}, s.weeks === t.weeks ? `All ${t.weeks} weeks` : `Weeks ${s.from} to ${s.from + s.weeks - 1} of ${t.weeks}`)),
-          field("Program", h("select", { onchange: (e) => set({ id: e.target.value, from: 1, weeks: byId.get(e.target.value).weeks }) }, options(ready.map((x) => [x.id, x.title]), s.id))),
+          field("Program", h("select", { onchange: (e) => set({ id: e.target.value, from: 1, weeks: byId.get(e.target.value).weeks }) }, options(ready.map((x) => [x.id, label(x)]), s.id))),
           field("Weeks", h("select", { onchange: (e) => set({ weeks: Number(e.target.value) }) }, options(Array.from({ length: t.weeks - s.from + 1 }, (_, n) => [String(n + 1), String(n + 1)]), String(s.weeks)))),
           h("div", { class: "yr-tools" }, h("button", { type: "button", class: "link", "aria-label": `Move ${t.title} earlier`, disabled: i === 0, onclick: () => swap(i, i - 1) }, "↑"), h("button", { type: "button", class: "link", "aria-label": `Move ${t.title} later`, disabled: i === plan.length - 1, onclick: () => swap(i, i + 1) }, "↓"),
             h("button", { type: "button", class: "link", "aria-label": `Take ${t.title} out`, onclick: () => { slots.splice(i, 1); draw(); } }, "Take out")));

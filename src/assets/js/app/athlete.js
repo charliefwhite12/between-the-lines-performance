@@ -1,10 +1,13 @@
-// What an athlete sees: a home screen, the workout itself, schedule, progress and the chat with Charlie. Parents get the same screens, read-only.
+// What an athlete sees: a home screen, the workout itself, schedule, progress, the chat with Charlie and their profile. Parents get the same screens, read-only.
 // The look comes from the phone on the public site (assets/css/athlete.css).
 import { sb, ok, h, field, options, toast, act, today, addDays, fmt, sessionDate, kindName, labels } from "./lib.js?v=4";
 import { chat } from "./chat.js?v=8";
 import { suggestWeight } from "./weights.js?v=4";
 import { allRows, isLift, liftGraphs } from "./progress.js?v=4";
-import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink } from "./swap.js?v=7";
+import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink, library } from "./swap.js?v=8";
+import { nextSet, howTo } from "./order.js?v=1";
+import { warmupCard, warmupName } from "./warmup.js?v=1";
+import { profileTab } from "./profile.js?v=1";
 
 // ---------- Small helpers ----------
 const ICONS = {
@@ -12,6 +15,7 @@ const ICONS = {
   play: '<path d="M8.5 5.8v12.4L18.5 12z" fill="currentColor" stroke="none"/>', swap: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>', guide: '<path d="M5 4.5h10.5A3.5 3.5 0 0119 8v11.5H8.5A3.5 3.5 0 015 16z"/><path d="M9 9h6M9 13h4"/>',
   today: '<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>', schedule: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
   flame: '<defs><linearGradient id="axfl-b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b3200c"/><stop offset=".6" stop-color="#ff4d12"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient><linearGradient id="axfl-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8340c"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb347" stop-opacity=".75"/></linearGradient><linearGradient id="axfl-m" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffe066"/></linearGradient><radialGradient id="axfl-c" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe27a"/></radialGradient></defs><path class="fl-b" d="M10.5 1.8c1.7 2.7 1.2 4.9 2.8 7 1-1.3 1.3-3 1-4.7 2.7 2.1 4.6 5.3 4.4 8.8A6.7 6.7 0 0 1 12 19.6a6.6 6.6 0 0 1-6.6-6.3c-.1-3.2 1.7-5.7 3.4-7.5.4-1.5.9-2.9 1.7-4z" fill="url(#axfl-b)" stroke="none" opacity=".85"/><path class="fl-o" d="M12 2.5c.9 3.2 3.4 4.9 5 7.6 1.5 2.5 1.7 5.6.3 8.1A6.6 6.6 0 0 1 12 22a6.6 6.6 0 0 1-5.6-3.1c-1.5-2.4-1.3-5.4.3-7.7.5 1.4 1.3 2.3 2.4 2.8-.6-3.6.8-6.9 2.9-11.5z" fill="url(#axfl-o)" stroke="none"/><path class="fl-m" d="M12.3 8c.5 2.2 2.4 3.6 3.3 5.4.9 1.9.7 4.1-.6 5.6A4.3 4.3 0 0 1 12 20.5a4.3 4.3 0 0 1-3.4-1.6c-1-1.4-1-3.3-.1-4.8.4.9 1 1.4 1.8 1.6-.3-2.6.6-4.9 2-7.7z" fill="url(#axfl-m)" stroke="none"/><path class="fl-c" d="M12.2 13.5c.4 1.3 1.6 2.1 1.9 3.3.3 1.3-.5 2.7-2.1 2.7s-2.4-1.2-2.1-2.5c.3-1.3 1.6-2 2.3-3.5z" fill="url(#axfl-c)" stroke="none"/><circle class="fl-s" cx="15.5" cy="6.5" r=".8" fill="#ffd36b" stroke="none"/><circle class="fl-s fl-s2" cx="8.6" cy="8.5" r=".6" fill="#ff9a3d" stroke="none"/>',
+  profile: '<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.7-3.9 3.5-5.9 7.2-5.9s6.5 2 7.2 5.9"/>',
   progress: '<path d="M5 19v-6M10 19V9M15 19v-8M20 19V5"/>', feedback: '<path d="M5 5h14a1.5 1.5 0 011.5 1.5v9A1.5 1.5 0 0119 17h-7l-4.5 3.5V17H5a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 015 5z"/>',
 };
 const icon = (name) => {
@@ -59,7 +63,7 @@ export function blockName(rows, kind) {
 const isTimed = (r) => /\b(sec|s|min|yd|yard|yards|m|meters?|miles?)\b/i.test(r.reps ?? "");
 const repsText = (r) => (r.reps ?? "").replace(/\s*\/\s*(side|leg|arm)\b/gi, " per $1"); // "8 / leg" reads as "8 per leg"
 // Sets, reps and effort as one plain line: "4 × 6, leave 2 in the tank".
-const doseLine = (r) => [r.sets ? `${r.sets} × ${repsText(r)}`.trim() : repsText(r), ...chips(r.load).map((c) => c.replace(/^(Leave|All out)/, (x) => x.toLowerCase())), r.tempo ? `tempo ${r.tempo}` : null].filter(Boolean).join(", ");
+const doseLine = (r) => [r.sets ? `${r.sets}\u00a0×\u00a0${repsText(r)}`.trim() : repsText(r), ...chips(r.load).map((c) => c.replace(/^(Leave|All out)/, (x) => x.toLowerCase())), r.tempo ? `tempo ${r.tempo}` : null].filter(Boolean).join(", ");
 const targetReps = (r) => (isTimed(r) ? null : Number((r.reps ?? "").match(/^\s*(\d+)/)?.[1]) || null);
 // "lb" when the exercise is loaded, "BW" when weight is extra (pull-ups), nothing when it never takes weight (planks, bikes).
 const weightKind = (e = {}) => {
@@ -99,7 +103,7 @@ const hasGuide = (e) => !!(e && (e.instructions || e.coaching_cues?.length || e.
 
 const EX_COLS = "id, name, category, level, equipment, primary_muscles, video_url, coaching_cues, instructions, purpose, common_mistakes, easier, harder, source_name, source_url";
 
-export async function athleteApp(root, { athlete, readOnly }) {
+export async function athleteApp(root, { athlete, readOnly, signOut }) {
   const me = athlete.id, first = (athlete.full_name ?? "").trim().split(/\s+/)[0];
   document.body.classList.add("ax");
   const screen = h("div", { class: "ax-screen" }), phone = h("div", { class: "ax-phone" }, screen);
@@ -108,19 +112,28 @@ export async function athleteApp(root, { athlete, readOnly }) {
   const top = () => { screen.scrollTop = 0; window.scrollTo(0, 0); };
 
   let programs, events, modules, progress, sessions;
-  [programs, events] = await Promise.all([
+  const loadEvents = async () => (events = ok(await sb.from("schedule_events").select("*").eq("athlete_id", me).gte("on_date", addDays(today(), -365)).order("on_date")));
+  [programs] = await Promise.all([
     sb.from("programs").select("*").eq("athlete_id", me).order("starts_on", { ascending: false }).then(ok),
-    sb.from("schedule_events").select("*").eq("athlete_id", me).gte("on_date", addDays(today(), -365)).order("on_date").then(ok),
+    loadEvents(),
   ]);
   modules = programs.length ? ok(await sb.from("program_modules").select("*").in("program_id", programs.map((p) => p.id)).order("week").order("day").order("position")) : [];
   progress = new Map(ok(await sb.from("module_progress").select("*").eq("user_id", me)).map((p) => [p.module_id, p]));
   sessions = modules.map((m) => { const program = programs.find((p) => p.id === m.program_id); return { ...m, program, date: sessionDate(program, m) }; }).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.position - b.position));
   const done = (s) => !!progress.get(s.id)?.completed_at;
+  // Swaps, notes and the warm-up share one saved record per workout, so each change is added to the newest copy.
+  let saving = Promise.resolve();
+  const saveData = (s, patch) => {
+    const data = { ...(progress.get(s.id)?.data ?? {}), ...patch };
+    progress.set(s.id, { ...(progress.get(s.id) ?? { user_id: me, module_id: s.id }), data });
+    if (!readOnly) saving = saving.then(() => sb.from("module_progress").upsert({ user_id: me, module_id: s.id, data: progress.get(s.id).data }).then(ok)).catch(() => {});
+    return saving;
+  };
   const plans = new Map(); // workouts already opened, so going back and forth is instant
   const plan = (s) => { if (!plans.has(s.id)) plans.set(s.id, sb.from("module_exercises").select(`*, exercises(${EX_COLS})`).eq("module_id", s.id).order("position").then(ok).catch((e) => { plans.delete(s.id); throw e; })); return plans.get(s.id); };
 
   let tab = "today", picked = today(), calDay = today(), month = calDay.slice(0, 7), leave = null;
-  const TABS = [["today", "Today"], ["schedule", "Schedule"], ["progress", "Progress"], ["feedback", "Chat"]];
+  const TABS = [["today", "Today"], ["schedule", "Schedule"], ["progress", "Progress"], ["feedback", "Chat"], ["profile", "Profile"]];
   // How many messages from Charlie haven't been opened yet, shown on the Chat button.
   const dot = h("i", { class: "ax-dot", hidden: true }), bellDot = h("i", { class: "ax-dot" });
   // A workout has no Chat button, so a red-badged one appears there only while a reply is waiting. Sets are saved on the way out.
@@ -150,7 +163,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
     for (const b of nav.querySelectorAll("button")) { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
     countNew().catch(() => {});
     let ready = false;
-    const work = Promise.resolve().then(() => ({ today: todayTab, schedule: scheduleTab, progress: progressTab, feedback: feedbackTab }[t]())).then((x) => [x].flat().filter(Boolean));
+    const work = Promise.resolve().then(() => ({ today: todayTab, schedule: scheduleTab, progress: progressTab, feedback: feedbackTab, profile: profileScreen }[t]())).then((x) => [x].flat().filter(Boolean));
     work.then(() => { ready = true; }, () => { ready = true; });
     const old = nav.parentNode === screen ? screen.querySelector(":scope > .ax-body") : null;
     if (old && !still()) { old.style.setProperty("--dir", dir); old.classList.add("ax-leave"); await new Promise((r) => setTimeout(r, 170)); }
@@ -194,7 +207,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
       board(),
     ];
   }
-  // The whole block as a wall of tiles that light up as workouts get finished, plus the weight moved this week.
+  // The season as a run down the field: the flame moves along the line with every finished workout. Under it, the weight moved this week.
   const HEAVY = [[25000, "a school bus"], [13000, "an elephant"], [5000, "a pickup truck"], [1000, "a grand piano"], [600, "a grizzly bear"]];
   const EACH = [[45, (n) => `Same as ${n} plates of 45 lb`], [16, (n) => `Same as ${n} bowling balls`], [70, (n) => `Same as ${n} golden retrievers`], [250, (n) => `Same as ${n} NFL linemen`], [4000, (n) => `Same as ${n} cars`]];
   function funFacts(lb) {
@@ -210,26 +223,20 @@ export async function athleteApp(root, { athlete, readOnly }) {
     }
     return n;
   }
-  function streakNote() {
+  function streakWords() {
     const n = streak(), due = sessions.some((s) => s.date === today() && s.kind !== "off" && !done(s));
-    const [title, text] = n ? [`${n}-workout streak`, due && !readOnly ? `Finish today's workout to keep it going and make it ${n + 1}.` : "Rest days don't break it."]
+    const [title, text] = n ? [`${n}-workout streak`, due && !readOnly ? `Finish today's workout to make it ${n + 1}.` : "Rest days don't break it."]
       : readOnly ? ["No streak yet", "It starts with the next finished workout."] : ["Start a streak", "Finish your next workout to get it going."];
-    return h("p", { class: `ax-streak${n ? "" : " cold"}`, style: `--heat:${Math.min(1, n / 8).toFixed(2)}` }, icon("flame"), h("span", {}, h("b", {}, title), h("small", {}, text)));
+    return { n, title, text };
   }
   function board() {
     const now = sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0];
     if (!now) return null;
     const mine = sessions.filter((s) => s.program.id === now.program.id), start = mondayOf(mine[0].date), weekOf = (d) => Math.round((Date.parse(mondayOf(d)) - Date.parse(start)) / 6048e5);
-    const total = weekOf(mine.at(-1).date) + 1, current = Math.min(total - 1, Math.max(0, weekOf(today()))), from = Math.max(0, Math.min(current - 2, total - 6));
-    const finished = mine.filter(done).length, lifted = h("div", { class: "ax-moved", hidden: true });
-    // How long the streak had run by each day, so finished boxes burn hotter the longer it goes.
-    const run = new Map(); let n = 0;
-    for (const x of mine) { if (done(x)) n++; else if (x.date < today() && x.kind !== "off") n = 0; run.set(x.date, n); }
-    const rows = Array.from({ length: Math.min(6, total) }, (_, i) => from + i).map((w) => h("div", { class: `ax-wk${w === current ? " now" : ""}` }, h("small", {}, `Wk ${w + 1}`),
-      Array.from({ length: 7 }, (_, d) => {
-        const date = addDays(start, w * 7 + d), day = mine.filter((x) => x.date === date), s = day.find((x) => !done(x)) ?? day[0], lit = day.every(done), half = !lit && day.some(done);
-        return s ? h("button", { type: "button", class: `ax-tile${lit ? " lit" : half ? " half" : ""}${lit && run.get(date) >= 6 ? " hot" : ""}${date === today() ? " today" : ""}`, style: `--i:${(w - from) * 7 + d};--h:${Math.min(1, (run.get(date) ?? 0) / 8).toFixed(2)}`, "aria-label": `${fmt(date)}, ${day.map((x) => x.title).join(" and ")}${lit ? ", finished" : half ? `, ${day.filter(done).length} of ${day.length} finished` : ""}`, onclick: () => openSession(s) }) : h("i", {});
-      })));
+    const total = weekOf(mine.at(-1).date) + 1, week = Math.min(total, Math.max(1, weekOf(today()) + 1));
+    const finished = mine.filter(done).length, lifted = h("div", { class: "ax-moved", hidden: true }), run = streakWords();
+    const flame = h("span", { class: `ax-flame${run.n ? "" : " cold"}` }, icon("flame"));
+    const track = h("div", { class: "ax-track", role: "img", style: `--at:${(finished / mine.length).toFixed(4)};--heat:${Math.min(1, run.n / 8).toFixed(2)}`, "aria-label": `${finished} of ${mine.length} workouts finished, week ${week} of ${total}` }, h("i", { class: "ax-rail" }, h("i", {})), flame);
     (async () => {
       const logs = ok(await sb.from("workout_logs").select("load_lbs, reps").eq("user_id", me).eq("completed", true).gte("performed_on", mondayOf(today())).gt("load_lbs", 0).limit(1000)); // only checked-off sets, not numbers still being typed
       const lb = Math.round(logs.reduce((t, l) => t + Number(l.load_lbs) * Number(l.reps ?? 0), 0));
@@ -247,7 +254,8 @@ export async function athleteApp(root, { athlete, readOnly }) {
         }, 5000);
       }
     })().catch(() => {});
-    return h("section", { class: "ax-panel ax-board" }, h("div", { class: "ax-board-top" }, h("h2", {}, finished === mine.length ? "You showed up for all of it" : finished ? "Keep showing up" : "Start stacking days"), h("span", {}, h("b", {}, String(finished)), ` of ${mine.length}`)), finished ? null : h("p", { class: "ax-board-sub" }, readOnly ? "Completed lifts will appear here." : "Your completed lifts will appear here."), h("div", { class: "ax-wall" }, rows), streakNote(), lifted);
+    return h("section", { class: "ax-season" }, h("h2", {}, finished === mine.length ? "You showed up for all of it" : run.title), h("p", {}, run.text), track,
+      h("p", { class: "ax-season-foot" }, h("span", {}, `Week ${week} of ${total}`), h("span", {}, h("b", {}, String(finished)), ` of ${mine.length} done`)), lifted);
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
@@ -262,16 +270,18 @@ export async function athleteApp(root, { athlete, readOnly }) {
     const late = Math.round((Date.parse(today()) - Date.parse(s.date)) / 864e5);
     return late > 0 ? `${late} day${late === 1 ? "" : "s"} late, still counts` : `Due ${soon(s.date)}`;
   };
-  const eventCard = (e) => h("section", { class: `ax-panel ax-event k-${e.kind}` }, h("small", {}, `${kindName(e.kind)}${e.on_date >= today() ? ` ${soon(e.on_date)}` : ""}`), h("h3", {}, e.title));
+  const eventCard = (e) => h("section", { class: `ax-panel ax-event k-${e.kind}` }, h("small", {}, `${e.label ?? kindName(e.kind)}${e.on_date >= today() ? ` ${soon(e.on_date)}` : ""}`), h("h3", {}, e.title));
   // The big card: what today's workout is, how far along it is, and one button to start.
   function workoutCard(s) {
-    const r = ring(), facts = h("p", { class: "ax-facts" }), go1 = h("button", { type: "button", class: "ax-cta", onclick: () => openSession(s) }, readOnly || done(s) ? "View workout" : "Get started");
+    const r = ring(), facts = h("p", { class: "ax-facts" }), go1 = h("button", { type: "button", class: "ax-cta", onclick: () => openSession(s) }, readOnly || done(s) ? "View workout" : "Start workout");
     r.el.hidden = true;
     (async () => {
       const rows = await plan(s), logs = rows.length ? ok(await sb.from("workout_logs").select("module_exercise_id, set_number, completed").eq("user_id", me).in("module_exercise_id", rows.map((x) => x.id))) : [];
       const n = rows.filter((x) => logs.filter((l) => l.module_exercise_id === x.id && isDone(l)).length >= (x.sets ?? 1)).length;
       r.set(n, rows.length, "exercises done"); r.el.hidden = !rows.length;
-      facts.textContent = rows.length ? `${rows.length} exercises, about ${minutes(rows)} minutes` : "";
+      if (n && !readOnly && !done(s)) go1.textContent = "Keep going";
+      const warm = warmupName(s, rows), count = `${rows.length} exercise${rows.length === 1 ? "" : "s"}`;
+facts.replaceChildren(...(rows.length ? [warm ? h("span", {}, warm) : null, h("span", {}, `${count}, about ${minutes(rows) + (warm ? 5 : 0)} minutes`)].filter(Boolean) : []));
     })().catch(() => { facts.textContent = "Couldn't load the exercises. Open the workout to try again."; });
     return h("section", { class: "ax-panel ax-hero" }, h("div", { class: "ax-head" }, h("div", {}, h("small", {}, dueWords(s) ? h("b", { class: "mark" }, dueWords(s)) : null, `Week ${s.week}, day ${s.day}${done(s) ? ", finished" : ""}`), h("h2", {}, s.title)), r.el), facts, go1);
   }
@@ -281,7 +291,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
   // A month at a glance. Tapping a day lists what's on it underneath.
   function scheduleTab() {
     const cal = h("section", { class: "ax-panel ax-cal", "aria-label": "Calendar" }), list = h("section", { class: "ax-plan", "aria-live": "polite" });
-    const label = (x) => (x.program ? kindLabel(x) : kindName(x.kind));
+    const label = (x) => (x.program ? kindLabel(x) : x.label ?? kindName(x.kind));
     const finishedDay = (items) => { const w = items.filter((x) => x.program); return w.length > 0 && w.every(done); };
     const show = (m) => { // a new month opens on today, or on its first day with something planned
       month = m;
@@ -311,7 +321,14 @@ export async function athleteApp(root, { athlete, readOnly }) {
       list.replaceChildren(h("h3", {}, fmt(calDay, { weekday: "long", month: "long", day: "numeric" })), ...(items.length ? items.map(entry) : [h("p", {}, sessions.length || events.length ? "Nothing planned." : "Workouts and game days show up here.")]));
     }
     draw();
-    return [h("header", { class: "ax-hello" }, h("h1", {}, "Schedule")), cal, list];
+    // Where games, tournaments and showcases get reported. A change reloads the calendar in place.
+    const dates = h("div", { class: "ax-dates" });
+    const report = async () => {
+      const { reportDates } = await import("./dates-report.js?v=1");
+      dates.replaceChildren(...[reportDates({ athlete, readOnly, events, onChange: async () => { await loadEvents(); draw(); await report(); } })].filter(Boolean));
+    };
+    report().catch(() => {});
+    return [h("header", { class: "ax-hello" }, h("h1", {}, "Schedule")), cal, list, dates];
   }
 
   // ---------- Workout ----------
@@ -339,15 +356,13 @@ export async function athleteApp(root, { athlete, readOnly }) {
     } catch (e) { toast(e.message, true); return go(tab); }
 
     const tag = labels(rows), total = ring(), items = [], pending = new Set();
-    const blocks = group(rows, (r) => r.block).map(([, b]) => b);
+    const blocks = group(rows, (r) => r.block).map(([, b]) => b), panels = [];
     let timer = null, closed = false;
     // Keeps the list of saved sets current, so redrawing an exercise after a swap shows what's already logged.
     const keep = (was, now) => { const i = logs.indexOf(was); if (i >= 0) logs.splice(i, 1); if (now) logs.push(now); };
     const saveSwaps = () => {
       rememberSwaps(s.id, swaps);
-      if (readOnly) return;
-      const data = { ...(progress.get(s.id)?.data ?? {}), swaps: { ...swaps } };
-      sb.from("module_progress").upsert({ user_id: me, module_id: s.id, data }).select().single().then(ok).then((p) => progress.set(s.id, p)).catch(() => {});
+      if (!readOnly) saveData(s, { swaps: { ...swaps } });
     };
 
     // Rest countdown: starts by itself when a set is checked off. Runs on the clock, so locking the phone doesn't stop it.
@@ -369,14 +384,32 @@ export async function athleteApp(root, { athlete, readOnly }) {
     const startRest = (sec) => { stopRest(); if (!sec) return; timer = { end: Date.now() + sec * 1e3, all: sec, id: setInterval(tick, 250) }; rest.hidden = false; sweep(); tick(); };
 
     const finishBtn = h("button", { type: "button", class: "ax-cta quiet" }, done(s) ? "Save changes" : "Finish workout");
-    const refresh = () => { const n = items.filter((x) => x.done()).length; total.set(n, items.length, "exercises done"); finishBtn.classList.toggle("quiet", n < items.length); };
+    // The bar at the bottom always holds the next set, so a whole workout can be logged with one thumb.
+    const logs1 = !readOnly && !done(s), upText = h("small", {}), upName = h("b", {});
+    const upBtn = h("button", { type: "button", class: "ax-next-set", onclick: () => follow() }, upName, upText);
+    const logBtn = h("button", { type: "button", class: "ax-cta", onclick: act(async () => { const x = upNext(); if (!x) return; if (x.set.bare()) { follow(); x.set.ask(); } else await x.set.finish(); }) }, "Log set");
+    const upBar = h("div", { class: "ax-up", hidden: true }, upBtn, logBtn);
+    const early = h("button", { type: "button", class: "ax-act ax-early", hidden: true }, "Finish workout early");
+    const upNext = () => { const at = nextSet(items.map((x) => ({ block: x.r.block, sets: x.sets.map((y) => isDone(y.log)) }))); return at ? { item: items[at[0]], set: items[at[0]].sets[at[1]], n: at[1] } : null; };
+    const refresh = () => {
+      const n = items.filter((x) => x.done()).length, up = logs1 ? upNext() : null;
+      total.set(n, items.length, "exercises done"); finishBtn.classList.toggle("quiet", n < items.length);
+      for (const x of items) for (const y of x.sets) { y.el.classList.toggle("next", y === up?.set); if (y === up?.set) y.el.setAttribute("aria-current", "step"); else y.el.removeAttribute("aria-current"); }
+      for (const p of panels) { const mine = items.filter((x) => x.r.block === p.block), fin = mine.length > 0 && mine.every((x) => x.done()); p.el.classList.toggle("fin", fin); p.el.classList.toggle("now", !!up && up.item.r.block === p.block); p.state.replaceChildren(...(fin ? [icon("check"), h("span", { class: "sr-only" }, "Finished")] : [])); }
+      upBar.hidden = early.hidden = !up; finishBtn.hidden = !!up;
+      if (up) { upName.replaceChildren(up.item.tag ? h("em", {}, up.item.tag) : "", up.item.name); upText.textContent = `Set ${up.n + 1} of ${up.item.sets.length}${up.set.bare() ? "" : `, ${up.set.say()}`}`; logBtn.textContent = up.set.bare() ? "Add weight" : "Log set"; }
+    };
+    // Brings the next set into view, only as far as needed.
+    const follow = () => { const up = upNext(); if (!up) return; up.item.open(true); up.set.el.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" }); };
     const advance = (from) => {
       const block = items.filter((x) => x.r.block === from.r.block);
       if (from.done() && block.length === 1) from.open(false);
-      if (!block.every((x) => x.done())) return;
-      block.forEach((x) => x.open(false));
-      const next = items.find((x) => !x.done());
-      if (next) { items.filter((x) => x.r.block === next.r.block && !x.done()).forEach((x) => x.open(true)); next.el.closest(".ax-block").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+      if (block.every((x) => x.done())) {
+        block.forEach((x) => x.open(false));
+        const next = upNext()?.item;
+        if (next) items.filter((x) => x.r.block === next.r.block && !x.done()).forEach((x) => x.open(true));
+      }
+      follow();
     };
 
     const exercise = (r, i, at = items.length) => {
@@ -385,7 +418,8 @@ export async function athleteApp(root, { athlete, readOnly }) {
       const before = past.filter((l) => isLift(l, ex)), lastDay = before[0]?.performed_on, last = before.filter((l) => l.performed_on === lastDay);
       const top1 = last.length ? last.reduce((a, b) => (Number(b.load_lbs) > Number(a.load_lbs) ? b : a)) : null;
       const aim = wk === "lb" && !done(s) ? suggestWeight({ reps: r.reps, load: r.load, now: today() }, before) : null;
-      const item = { r, name, best: Math.max(0, ...before.map((l) => Number(l.load_lbs))), sets: [], done: () => item.sets.every((x) => isDone(x.log)), logs: () => item.sets.map((x) => x.log).filter(isDone) };
+      const alone = rows.filter((x) => x.block === r.block).length === 1; // supersets read D1 and D2, a lone exercise needs no number
+      const item = { r, name, tag: alone ? null : tag[i], best: Math.max(0, ...before.map((l) => Number(l.load_lbs))), sets: [], done: () => item.sets.every((x) => isDone(x.log)), logs: () => item.sets.map((x) => x.log).filter(isDone) };
       const [plainNote, alt] = (r.notes ?? "").split(/Alternative exercise/i), altText = alt?.replace(/^[^:]*:\s*/, "").replace(/\.$/, ""), altWhen = alt?.match(/^\s*([^:]+):/)?.[1]?.trim();
 
       const setRow = (n) => {
@@ -404,6 +438,13 @@ export async function athleteApp(root, { athlete, readOnly }) {
           return prev ?? aim?.weight ?? then ?? (Number(top1?.load_lbs) || null);
         };
         st.weight = () => val(load);
+        // A first time on a lift has no weight to suggest, so the bar asks for one. The check beside the set still saves it without.
+        st.bare = () => wk === "lb" && val(load) === null && !st.suggest();
+        st.ask = () => load.focus({ preventScroll: true });
+        st.say = () => { // "45 lb × 8", as it will be saved
+          const w = val(load) ?? (wk === "lb" ? st.suggest() : null), n = val(reps) ?? goal, how = !n || (n === goal && !/^\d+$/.test(r.reps.trim())) ? repsText(r) : String(n);
+          return w ? `${w} lb × ${how}` : /^\d+$/.test(how) ? `${how} rep${how === "1" ? "" : "s"}` : how;
+        };
         st.hint = () => { if (load && wk === "lb") load.placeholder = st.suggest() ?? "–"; };
         let queue = Promise.resolve();
         const run = (job) => { const p = (queue = queue.then(job).catch((e) => { toast(`Set ${n} of ${name} didn't save. ${e.message}`, true); st.failed = true; paint(); })); pending.add(p); p.finally(() => pending.delete(p)); return p; };
@@ -423,6 +464,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
           if (reps && reps.value === "") reps.value = goal;
           await write();
           if (!st.log || quiet) return;
+          warm?.collapse(); // lifting has started
           startRest(items.every((x) => x.done()) ? 0 : r.rest_seconds);
           advance(item);
         };
@@ -434,6 +476,7 @@ export async function athleteApp(root, { athlete, readOnly }) {
           await write(false); // unchecking keeps the numbers as a draft
         }));
         // Every number saves the moment it's entered. Reps on a set not yet checked off finish it, like before.
+        if (!readOnly) for (const x of [load, reps]) x?.addEventListener("input", () => refresh());
         if (!readOnly) for (const x of [load, reps]) x?.addEventListener("change", () => {
           if (!valid()) return; item.sets.forEach((y) => y.hint());
           if (isDone(st.log)) return write(true);
@@ -459,10 +502,9 @@ export async function athleteApp(root, { athlete, readOnly }) {
           const fixed = await sb.from("workout_logs").update({ notes: note }).in("id", ids).select().then(ok).catch(() => []);
           for (const f of fixed) keep(logs.find((l) => l.id === f.id), f);
         }
-        const wasOpen = !body.hidden, pos = items.indexOf(item), link = item.el.querySelector(":scope > .ax-link");
+        const wasOpen = !body.hidden, pos = items.indexOf(item);
         items.splice(pos, 1);
         const el = exercise(r, i, pos);
-        if (link) el.append(link);
         item.el.replaceWith(el);
         items[pos].open(wasOpen);
         el.classList.add("ax-swapped-now");
@@ -484,9 +526,8 @@ export async function athleteApp(root, { athlete, readOnly }) {
           : top1 ? h("p", { class: "ax-last" }, "Last time ", h("b", {}, `${Number(top1.load_lbs)} lb${top1.reps ? ` × ${top1.reps}` : ""}`)) : null,
         h("div", { class: "ax-log" }, h("div", { class: "ax-cols", "aria-hidden": "true" }, h("span", {}, "Set"), wk ? h("span", {}, wk === "BW" ? "Added lb" : "Weight, lb") : null, h("span", {}, goal ? "Reps" : "Target"), h("span", {})),
           h("ol", { class: "ax-sets" }, item.sets.map((x) => x.el))));
-      const alone = rows.filter((x) => x.block === r.block).length === 1; // pairs read D1 and D2, a lone exercise just A
       const toggle = h("button", { type: "button", class: "ax-main", "aria-expanded": "false", "aria-controls": `ax-${r.id}`, onclick: () => item.open() },
-        h("span", {}, h("b", {}, h("em", {}, alone ? r.block : tag[i]), name), h("span", { class: "ax-do" }, instead ? h("i", { class: "ax-swap-tag" }, "Swapped") : null, doseLine(r))), sum, icon("down"));
+        h("span", {}, h("b", {}, alone ? null : h("em", {}, tag[i]), name), h("span", { class: "ax-do" }, instead ? h("i", { class: "ax-swap-tag" }, "Swapped") : null, doseLine(r))), sum, icon("down"));
       item.open = (want = body.hidden) => { body.hidden = !want; toggle.setAttribute("aria-expanded", String(want)); item.el.classList.toggle("open", want); };
       item.paint = () => {
         const fin = item.done(), w = item.sets.map((x) => Number(x.log?.load_lbs)).filter(Boolean), n = item.logs().length;
@@ -500,15 +541,14 @@ export async function athleteApp(root, { athlete, readOnly }) {
       return item.el;
     };
 
-    // One running list. Neighbouring blocks of the same kind share a heading, and paired exercises are joined by a line.
-    let heading = null;
-    const panels = blocks.map((b) => {
-      const name = blockName(b, s.kind), fresh = name !== heading, link = b.length > 1 ? (b.length === 2 ? "Alternate sets" : "One set each, then repeat") : null;
-      heading = name;
-      const list = b.map((r) => exercise(r, rows.indexOf(r)));
-      if (link) list[0].append(h("p", { class: "ax-link" }, link));
-      return h("section", { class: `ax-block${link ? " ax-pair" : ""}${fresh ? " ax-fresh" : ""}` }, fresh ? h("h3", {}, name) : null, h("ul", {}, list));
-    });
+    // One card per block, in the order they're done. Everything inside a card belongs together: a superset or circuit says how to alternate.
+    for (const b of blocks) {
+      const how = howTo(b.map((r) => tag[rows.indexOf(r)]), b.map((r) => r.sets ?? 1)), state = h("span", { class: "ax-block-ok" });
+      const name = blockName(b, s.kind), el = h("section", { class: `ax-block${how.kind ? " ax-pair" : ""}` },
+        h("header", { class: "ax-block-top" }, h("i", { class: "ax-letter", "aria-hidden": "true" }, b[0].block), h("span", {}, h("h2", {}, name), how.text ? h("p", {}, h("b", {}, `${how.kind}. `), how.text.replace("then ", "then\u00a0")) : null), state),
+        h("ul", {}, b.map((r) => exercise(r, rows.indexOf(r)))));
+      panels.push({ block: b[0].block, el, state });
+    }
     refresh();
 
     const exit = async () => { closed = true; stopRest(); leave = null; await Promise.all(items.flatMap((x) => x.sets.map((y) => (readOnly ? null : y.flush())))); await Promise.all(pending); };
@@ -518,24 +558,28 @@ export async function athleteApp(root, { athlete, readOnly }) {
     const finish = act(async () => {
       await Promise.all(items.flatMap((x) => x.sets.map((y) => y.flush()))); await Promise.all(pending);
       if (items.some((x) => x.sets.some((y) => y.failed))) throw new Error("Some sets didn't save. Check your connection, then finish again.");
+      await saving;
       const p = ok(await sb.from("module_progress").upsert({ user_id: me, module_id: s.id, completed_at: new Date().toISOString(), data: { ...(progress.get(s.id)?.data ?? {}), note: note.value.trim(), swaps: { ...swaps } } }).select().single());
       progress.set(s.id, p); stopRest(); closed = true;
       finished(s, items, rows.length);
     });
 
-    finishBtn.addEventListener("click", finish);
+    finishBtn.addEventListener("click", finish); early.addEventListener("click", finish);
 
-    // Notes written as "Warm-up: ..." get a label; anything else shows as a plain line.
-    const brief = (s.notes ?? "").split("\n").map((x) => x.trim()).filter(Boolean).map((x) => { const m = x.match(/^([A-Z][\w -]{2,18}):\s+(.+)$/); return m ? h("div", {}, h("dt", {}, m[1]), h("dd", {}, m[2])) : h("div", {}, h("dd", {}, x)); });
+    // The coach's own "Warm-up: ..." line sits with the warm-up. Other labelled notes get a label; anything else shows as a plain line.
+    const said = (s.notes ?? "").split("\n").map((x) => x.trim()).filter(Boolean), isWarm = (x) => /^warm-?up:\s+/i.test(x), started = logs.some(isDone);
+    const demo = async (name) => { try { const e = (await library()).find((x) => x.name === name), got = e && (await exercisesById([e.id])).get(e.id); if (got) formGuide(got, name); else throw new Error("That video isn't available right now."); } catch (e) { toast(e.message, true); } };
+    const warm = warmupCard({ session: s, rows, date: s.date < today() ? s.date : today(), saved: progress.get(s.id)?.data?.warmup, save: (w) => saveData(s, { warmup: w }), demo, note: said.filter(isWarm).map((x) => x.replace(/^warm-?up:\s+/i, "")).join(" "), readOnly, icon, open: !readOnly && !done(s) && !started });
+    const brief = said.filter((x) => !warm || !isWarm(x)).map((x) => { const m = x.match(/^([A-Z][\w -]{2,18}):\s+(.+)$/); return m ? h("div", {}, h("dt", {}, m[1]), h("dd", {}, m[2])) : h("div", {}, h("dd", {}, x)); });
     const title = h("h1", { tabindex: "-1" }, s.title);
     screen.replaceChildren(
       h("header", { class: "ax-top" }, iconBtn("back", "Back", back), h("div", {}, h("small", {}, `${fmt(s.date, { weekday: "short", month: "short", day: "numeric" })}, week ${s.week}`), title), bell, rows.length ? total.el : ""),
-      h("div", { class: "ax-body" }, brief.length ? h("dl", { class: "ax-brief" }, brief) : "", panels.length ? h("div", { class: "ax-list" }, panels) : "", rows.length ? "" : nothing("No exercises listed", "Ask Charlie what's planned for this one."),
-        !readOnly || note.value ? h("section", { class: "ax-tell" }, field("Note to your coach", note)) : ""),
-      readOnly ? "" : h("footer", { class: "ax-foot" }, rest, finishBtn));
+      h("div", { class: "ax-body" }, brief.length ? h("dl", { class: "ax-brief" }, brief) : "", panels.length ? h("div", { class: "ax-list" }, warm?.el, panels.map((p) => p.el)) : "", rows.length ? "" : nothing("No exercises listed", "Ask Charlie what's planned for this one."),
+        !readOnly || note.value ? h("section", { class: "ax-tell" }, field("Note to your coach", note)) : "", readOnly ? "" : early),
+      readOnly ? "" : h("footer", { class: "ax-foot" }, rest, upBar, finishBtn));
     document.body.classList.add("ax-live");
     const start = items.find((x) => !x.done());
-    if (start && !done(s) && !readOnly) items.filter((x) => x.r.block === start.r.block).forEach((x) => x.open(true));
+    if (start && !done(s) && !readOnly) items.filter((x) => x.r.block === start.r.block && !x.done()).forEach((x) => x.open(true));
     history.pushState({ ax: s.id }, "");
     top(); title.focus({ preventScroll: true });
   }
@@ -595,5 +639,13 @@ export async function athleteApp(root, { athlete, readOnly }) {
         start: readOnly ? ["No messages yet", `Messages between ${first || "your athlete"} and Charlie show up here.`] : ["Your coach is here", "Ask about a workout, send an update, or tell Charlie how you're feeling."],
         hint: readOnly ? `You can read this chat. Only ${first || "your athlete"} and Charlie can write in it.` : parents.length ? "Your parent or guardian can read this chat too." : null })];
   }
-  await go("today");
+  // ---------- Profile ----------
+  function profileScreen() {
+    const finished = [...progress.values()].filter((p) => p.completed_at).length, program = (sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0])?.program;
+    const papers = h("div", { class: "app ax-bill ax-papers" }); // the signed forms, once there are any
+    import("./paperwork.js?v=1").then((m) => m.paperwork(me)).then((card) => { if (card) papers.replaceChildren(card); }).catch(() => {});
+    const dates = readOnly ? null : h("button", { type: "button", class: "ax-row", onclick: () => go("schedule") }, h("i", { class: "k-game" }), h("span", {}, h("b", {}, "Games, tournaments and showcases"), h("small", {}, "See your dates on the schedule")), icon("next"));
+    return profileTab({ athlete, readOnly, signOut, extras: [dates, papers].filter(Boolean), stats: [["Workouts finished", String(finished)], ["Streak", String(streak())], ...(program ? [["Program", program.title]] : [])] });
+  }
+  await go(location.hash === "#profile" ? "profile" : "today");
 }
