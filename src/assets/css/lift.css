@@ -62,14 +62,17 @@ body.ax :is(#billing-link, #sign-out) { display: none; }
 .ax-screen .ax-wu-note { font-size: .9375rem; line-height: 1.45; color: #cdecfe; } .ax-wu-note b { display: block; font-weight: 600; color: #ffffff; }
 
 /* ---------- Days done and weight moved ---------- */
-/* Two lines built the same way, a big number and its words, both starting at the page edge */
-.ax-days { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .ax-days > div { min-width: 0; }
-.ax-screen .ax-days p { margin-top: .5rem; font-size: 1.0625rem; font-weight: 500; color: var(--ice-2); }
-.ax-flame { flex: none; display: block; } .ax-screen .ax-flame .ax-i { display: block; width: 4.25rem; height: 4.25rem; padding: 0; border-radius: 0; }
-.ax-screen .ax-moved { display: block; } .ax-screen .ax-moved[hidden] { display: none; }
-.ax-screen :is(.ax-days h2, .ax-moved p) { margin: 0; font: 500 1.0625rem/1.3 var(--body); text-transform: none; letter-spacing: 0; color: #ffffff; text-wrap: balance; } .ax-screen :is(.ax-days h2, .ax-moved p) b { margin-right: .35rem; font: 600 2.75rem/1 var(--display); color: #ffffff; }
-.ax-screen .ax-moved .ax-fact { margin-top: .5rem; white-space: normal; min-height: 1.4em; color: #a4deff; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; }
+/* Both numbers are the size of the workout title above them (.ax-hero h2 in look.css) */
+.ax-run { display: flex; align-items: center; gap: .85rem; text-align: left; } .ax-run > div { min-width: 0; } .ax-panel:not(.ax-hero) > .ax-run { margin-top: 1rem; }
+.ax-screen .ax-run p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.2; color: #ffffff; } .ax-run small { display: block; margin-top: .2rem; font-size: .9375rem; font-weight: 500; color: #dff3fe; }
+.ax-screen :is(.ax-run, .ax-moved) p b { font: 600 min(1.7rem, 6.6vw)/1.08 var(--display); color: #ffffff; } .ax-run p b { margin-right: .15rem; }
+.ax-flame { flex: none; display: block; } .ax-screen .ax-flame .ax-i { display: block; width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 0; margin-left: -.4rem; }
+.ax-screen .ax-moved { display: block; text-align: center; } .ax-screen .ax-moved[hidden] { display: none; }
+.ax-screen .ax-moved p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.3; color: #ffffff; text-wrap: balance; } .ax-moved p :is(b, span) { display: block; } .ax-moved p span { margin-top: .25rem; font-size: inherit; }
+.ax-screen .ax-moved .ax-fact { margin-top: .35rem; min-height: 1.4em; color: #a4deff; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; }
 .ax-screen .ax-moved .ax-fact.ax-fact-out { opacity: 0; transform: translateY(-.3rem); filter: blur(2px); }
+
+@media (max-width: 24rem) { .ax-run { gap: .4rem; } .ax-screen .ax-run p { font-size: 1rem; } .ax-screen .ax-run small { font-size: .875rem; } .ax-screen .ax-flame .ax-i { width: 3rem; height: 3rem; } }
 
 /* ---------- Profile ---------- */
 .ax-screen .ax-nav button { font-size: .75rem; min-width: 0; }
@@ -97,7 +100,6 @@ body.ax .ax-bill { padding: 0; margin-top: 1rem; } body.ax .ax-papers { margin-t
 @media (prefers-reduced-motion: reduce) { .ax-block, .ax-block-ok, .ax-wu-body > * { animation: none !important; transition: none !important; } }
 /* During a workout, messages drop in under the title so they never cover the set being logged */
 body.ax-live .toast { top: 6.25rem; bottom: auto; }
-@media (max-width: 24rem) { .ax-screen :is(.ax-days h2, .ax-days p, .ax-moved p) { font-size: .9375rem; } .ax-screen :is(.ax-days h2, .ax-moved p) b { margin-right: .1rem; font-size: 2.25rem; } }
 .ax-screen .ax-up .ax-cta:not(.quiet) { background-image: none; }
 .ax-screen .ax-up .ax-cta:not(.quiet)::after { display: none; } /* tapped every set, so no passing shine over the words */
 .ax-body > :is(.ax-dates, .ax-papers):empty { display: none; }

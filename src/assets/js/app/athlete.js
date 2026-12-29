@@ -192,19 +192,19 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
       })));
   }
   function todayTab() {
-    const strip = h("div", {}), spot = h("div", { class: "ax-stack" });
+    const strip = h("div", {}), spot = h("div", { class: "ax-stack" }), [run, lifted] = board();
     const draw = () => {
       const focus = strip.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") : null;
       strip.replaceChildren(weekStrip(draw));
       if (focus) [...strip.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === focus)?.focus();
       const items = dayItems(picked);
       spot.replaceChildren(...(items.length ? items.map((x) => (x.program ? workoutCard(x) : eventCard(x))) : [restCard()]));
+      if (run) spot.firstElementChild.append(run); // the flame sits in the day's first card, whichever day is picked
     };
     draw();
     return [
       h("header", { class: "ax-hello" }, h("p", {}, fmt(today(), { weekday: "long", month: "long", day: "numeric" })), h("h1", {}, readOnly ? `${first || "Your athlete"}'s training` : first ? `Let's work, ${first}` : "Let's work")),
-      strip, spot,
-      board(),
+      strip, spot, lifted,
     ];
   }
   // The flame with the days done in this phase, then the weight moved and a fun fact about it that keeps changing.
@@ -226,7 +226,7 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
   }
   function board() {
     const now = sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0];
-    if (!now) return null;
+    if (!now) return [null, null];
     const mine = sessions.filter((s) => s.program.id === now.program.id), start = mondayOf(mine[0].date), weekOf = (d) => Math.round((Date.parse(mondayOf(d)) - Date.parse(start)) / 6048e5);
     const total = weekOf(mine.at(-1).date) + 1, week = Math.min(total, Math.max(1, weekOf(today()) + 1));
     // Days with a workout. A day counts once everything planned on it is finished; rest and recovery days don't count.
@@ -240,7 +240,7 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
       const when = from >= thisWeek ? "this week" : from === addDays(thisWeek, -7) ? "last week" : `the week of ${fmt(from, { month: "short", day: "numeric" })}`;
       lifted.hidden = false;
       const facts = funFacts(lb), fact = h("p", { class: "ax-fact" }, facts[0]);
-      lifted.replaceChildren(h("p", {}, h("b", {}, lb.toLocaleString()), ` pounds lifted ${when}`), fact);
+      lifted.replaceChildren(h("p", {}, h("b", {}, lb.toLocaleString()), " ", h("span", {}, `pounds lifted ${when}`)), fact);
       if (facts.length > 1) {
         let i = 0;
         const t = setInterval(() => {
@@ -251,8 +251,8 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => {});
-    return h("section", { class: "ax-season" }, h("div", { class: "ax-days" }, h("div", {}, h("h2", {}, h("b", {}, String(finished)), ` of ${dates.length} days done`), h("p", {}, `Week ${week} of ${total} in this phase`)),
-      h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame"))), lifted);
+    return [h("div", { class: "ax-run" }, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")),
+      h("div", {}, h("p", {}, h("b", {}, String(finished)), ` of ${dates.length} days done`), h("small", {}, `Week ${week} of ${total} in this phase`))), lifted];
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
