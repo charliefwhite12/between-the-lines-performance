@@ -1,10 +1,11 @@
 // Charlie's screens: athletes, programs, exercise library, program builder.
-import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=4";
+import { sb, ok, account, forms, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=4";
 import { chat } from "./chat.js?v=8";
 import { ask, planner } from "./planner.js?v=8";
 import { birthday, dateField } from "./dates.js?v=4";
 import { athleteStatus, byTeam, weekCount } from "./status.js?v=7";
-import { loadForms, formRequired, formLine, formsCard } from "./forms.js?v=2";
+import { loadForms, formRequired, formLine, formsCard, signedFor } from "./forms.js?v=3";
+import { paperwork } from "./paperwork.js?v=1";
 import { KEY_LIFTS, WEEKS, allRows, liftName, liftProgress, swapOf } from "./progress.js?v=4";
 
 const CATEGORIES = ["strength", "power", "speed", "agility", "conditioning", "mobility", "core", "recovery", "skill"];
@@ -132,6 +133,7 @@ export async function coachApp(root, me) {
       days: [...finished.filter((x) => x.user_id === who && !Number.isNaN(Date.parse(x.completed_at))).map((x) => local(x.completed_at)), ...logs.filter((l) => l.user_id === who).map((l) => l.performed_on), ...sent.filter((m) => m.athlete_id === who && m.author_id === who).map((m) => local(m.created_at))] });
   }
 
+  const sentNote = (r) => toast(r.sent ? `Paperwork emailed to ${r.email}. They get a link to create a password once it's signed.` : `The email to ${r.email} didn't go out. Try again in a few minutes.`, !r.sent);
   let seek = "", show = "all"; // Kept, like the team, so the list looks the same after opening an athlete.
   async function athletes(made) {
     const [people, invites, about, unread, templates, papers, required] = await Promise.all([
@@ -158,10 +160,13 @@ export async function coachApp(root, me) {
     const row = (p) => { const i = info.get(p.id); return h("button", { type: "button", class: "item person", onclick: () => open(() => athlete(p.id)) }, face(p),
       h("span", { class: "who" }, h("strong", {}, p.full_name || p.email), h("small", {}, [p.sport, p.position].filter(Boolean).join(", ") || p.email)),
       h("span", { class: `state ${i.tone}` }, i.text), i.fresh ? badge(i.fresh) : null); };
+    const needsForm = (i) => required && !i.athlete_invite_id && !signedFor(papers, i);
     const waiting = (i) => h("div", { class: "item wraps" },
       h("span", { class: "grow" }, h("strong", {}, i.full_name), h("small", {}, [i.athlete_invite_id ? `Parent of ${kid.get(i.athlete_invite_id)?.full_name ?? "athlete"}` : "Athlete", i.email, new Date(i.expires_at) < new Date() && "expired"].filter(Boolean).join(", ")), i.program_id ? h("small", { class: "starts" }, `Starts with ${templates.find((t) => t.id === i.program_id)?.title ?? "a program"} on ${fmt(i.program_starts_on)}`) : null, formLine(papers, required, child(i)) ? h("small", { style: "display:block" }, formLine(papers, required, child(i))) : null),
       h("span", { class: "pair-btns" }, me.role === "admin" || !i.athlete_invite_id ? small("Edit", () => open(() => invitee(i, names, templates))) : null,
-        small("Resend activation email", async () => { const r = await account("renew", { invite_id: i.id }); await open(() => athletes(r)); }, { "aria-label": `Resend activation email to ${i.full_name}` }),
+        // The paperwork comes first, and it's one form per athlete. A parent only gets their own login once it's signed.
+        !needsForm(child(i)) ? small("Resend activation email", async () => { const r = await account("renew", { invite_id: i.id }); await open(() => athletes(r)); }, { "aria-label": `Resend activation email to ${i.full_name}` })
+          : i.athlete_invite_id ? null : small("Send paperwork again", async () => { sentNote(await forms("invite_again", { invite_id: i.id })); await open(() => athletes()); }, { "aria-label": `Send the paperwork for ${i.full_name} again` }),
         me.role === "admin" ? small("Delete", async () => { if (await deleteAthlete({ invite_id: i.id }, i.full_name, i.athlete_invite_id ? "Their setup link stops working. This can't be undone." : "Their setup link stops working, and so does a parent's. This can't be undone.")) await open(() => athletes()); }, { class: "btn small danger", "aria-label": `Delete ${i.full_name}` }) : null));
     const roster = h("div", { class: "list" }), chips = h("div", { class: "chips", role: "group", "aria-label": "Show" });
     const draw = () => {
@@ -178,7 +183,7 @@ export async function coachApp(root, me) {
     const pick = teamPicker(names, team), first = programPicker(templates);
     const filter = names.length ? h("select", { onchange: (e) => { team = e.target.value; draw(); pick.set(team); } }, options([["", "All teams"], ...names.map((t) => [key(t), t]), ...([...people, ...invites].some((x) => !x.team) ? [[NONE, "No team"]] : [])], team)) : null;
     const form = h("form", { class: "card", hidden: !!(people.length || invites.length), onsubmit: act(async () => {
-      const r = await account("invite", { full_name: name.value, email: email.value, date_of_birth: dob.value(), guardian_name: gName.value, guardian_email: gEmail.value });
+      const r = await (required ? forms : account)("invite", { full_name: name.value, email: email.value, date_of_birth: dob.value(), guardian_name: gName.value, guardian_email: gEmail.value });
       const t = pick.value(), plan = first.value();
       // The links only show once, so a team or program that won't save must never hide them.
       if (t || plan.id) try {
@@ -189,15 +194,13 @@ export async function coachApp(root, me) {
       } catch (e) { console.error(e); team = ""; toast("Athlete added, but the team or program didn't save. Tap Edit under Waiting to set up.", true); }
       else if (team) team = NONE;
       seek = "";
-      await open(() => athletes(r));
-    }) }, h("h3", {}, "Add an athlete"), h("div", { class: "grid2" }, field("Athlete's name", name), field("Athlete's email", email), dob.el, pick.fields, first.fields), h("p", { class: "meta" }, "If you pick a program, it's on their calendar the first time they sign in."), parent, h("button", { class: "btn", type: "submit" }, "Add and send activation email"));
+      if (required) { if (r.signed) toast("Added. Their paperwork is already signed, so tap Create account under Consent forms."); else sentNote(r); }
+      await open(() => athletes(required ? null : r));
+    }) }, h("h3", {}, "Add an athlete"), h("div", { class: "grid2" }, field("Athlete's name", name), field("Athlete's email", email), dob.el, pick.fields, first.fields), h("p", { class: "meta" }, "If you pick a program, it's on their calendar the first time they sign in."), parent, h("button", { class: "btn", type: "submit" }, required ? "Add and send paperwork" : "Add and send activation email"));
     const add = h("button", { type: "button", class: "btn small", "aria-expanded": String(!form.hidden), onclick: () => { form.hidden = !form.hidden; add.setAttribute("aria-expanded", String(!form.hidden)); add.textContent = form.hidden ? "Add athlete" : "Close form"; if (!form.hidden) name.focus(); } }, form.hidden ? "Add athlete" : "Close form");
     draw();
     return [h("div", { class: "screen-top" }, h("h2", {}, "Athletes"), add), made ? linkBox(made) : null, form,
-      formsCard(papers, new Set([...people, ...invites.filter((i) => !i.athlete_invite_id)].map((x) => x.email)), { again: () => open(() => athletes()), give: async (f) => {
-        const minor = f.signer_relationship !== "self", r = await account("invite", { full_name: f.athlete_name, email: f.athlete_email, date_of_birth: f.date_of_birth, ...(minor && { guardian_name: f.signer_name, guardian_email: f.signer_email }) });
-        show = "waiting"; await open(() => athletes(r));
-      } }),
+      formsCard(papers, new Set(people.map((x) => x.email)), () => open(() => athletes())),
       people.length || invites.length ? h("div", { class: "finder" }, search, filter && field("Show team", filter)) : null, people.length || invites.length ? chips : null, roster];
   }
 
@@ -269,7 +272,7 @@ export async function coachApp(root, me) {
 
   async function athlete(id, view = "calendar") {
     const here = (v = "calendar") => athlete(id, v);
-    const [p, templates, logs, lifts, parents, done, names, unread] = await Promise.all([
+    const [p, templates, logs, lifts, parents, done, names, unread, papers] = await Promise.all([
       sb.from("profiles").select("*").eq("id", id).single().then(ok),
       sb.from("programs").select("id, title").is("athlete_id", null).order("title").then(ok),
       sb.from("workout_logs").select("*, module_exercises(module_id)").eq("user_id", id).order("performed_on", { ascending: false }).order("created_at").limit(1000).then(ok),
@@ -277,6 +280,7 @@ export async function coachApp(root, me) {
       parentsOf(id),
       sb.from("module_progress").select("module_id, completed_at, data, program_modules(title)").eq("user_id", id).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(20).then(ok),
       loadTeams(), loadNew(),
+      paperwork(id, [h("p", { class: "note" }, "No signed forms yet."), small("Send paperwork", async () => sentNote(await forms("invite_again", { user_id: id })))]),
     ]);
     const gains = liftProgress(lifts), state = h("span", { class: "state" }), facts = h("div", { class: "facts" });
     const fact = (label, value) => h("div", {}, h("small", {}, label), h("strong", {}, value));
@@ -329,6 +333,7 @@ export async function coachApp(root, me) {
         return h("form", { class: "card", oninput: () => dirty.add(mark), onsubmit: act(async () => { if (!(await f.save())) return; dirty.delete(mark); toast("Saved."); await open(() => here("account")); }) }, h("h3", {}, "Parent"), h("div", { class: "grid2" }, f.fields), h("button", { class: "btn", type: "submit" }, "Save parent")); }) : null,
       isMinor(p.date_of_birth) && !parents.length ? h("p", { class: "note" }, "Under 18 with no parent on the account yet. Add one here.") : null,
       made, addParent({ user_id: id }, (r) => { dirty.delete("new parent"); made.replaceChildren(linkBox(r)); }, () => dirty.add("new parent")),
+      papers,
       h("section", { class: "card" }, h("h3", {}, "Sign-in"), out, h("div", { class: "actions" },
         small("Email password reset", async () => out.replaceChildren(linkBox(await account("reset", { user_id: id })))),
         parents.map((g) => small(`Email password reset to ${g.guardian.full_name}`, async () => out.replaceChildren(linkBox(await account("reset", { user_id: g.guardian.id }))))),

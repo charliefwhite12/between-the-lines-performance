@@ -1,9 +1,9 @@
-// The consent and liability form. The link holds a private code, plus the setup link's code when they came from there.
+// The consent and liability form. The link holds a private code.
 import { forms, h, field } from "./app/lib.js?v=4";
 import { birthday } from "./app/dates.js?v=4";
 
 const $ = (id) => document.getElementById(id);
-const [token, setup] = location.hash.slice(1).split(".");
+const token = location.hash.slice(1);
 const form = $("consent-form"), title = $("consent-title"), intro = $("consent-intro"), body = $("consent-body");
 
 const age = (iso) => { const [y, m, d] = iso.split("-").map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
@@ -25,18 +25,16 @@ function done(text) {
   title.textContent = "Form signed";
   intro.textContent = text;
   body.hidden = form.hidden = true;
-  if (setup) { $("consent-next").href = `setup.html#${setup}`; $("consent-next").hidden = false; }
   scrollTo(0, 0);
 }
 
-// What happens after signing. The account is made on the spot, unless they already have one or a setup link.
+// What happens after signing. The account is made on the spot, unless they already have one.
 function next({ account: a, email, athlete_email }) {
-  if (setup) return "You can finish setting up the account now.";
   if (a?.state === "exists") return `There's already an account for ${athlete_email}, so sign in as usual.`;
-  if (a?.state === "invited") return `Next, use the account setup link we already emailed to ${athlete_email}.`;
+  if (a?.state === "invited") return "Charlie will be in touch about the account.";
   if (a?.state !== "made") return "Charlie will be in touch about the account.";
   if (!a.athlete || a.parent === false) return "The account is ready, but a login email didn't go out. Ask Charlie for a new link.";
-  return `The account is ready. We emailed a link to log in to ${athlete_email}${email !== athlete_email ? `, and a parent login to ${email}` : ""}.`;
+  return `The account is ready. We emailed ${athlete_email} a link to create a password${email !== athlete_email ? `, and ${email} a link for the parent login` : ""}.`;
 }
 
 function build(f) {
