@@ -102,3 +102,5 @@ body.ax-live .toast { top: 6.25rem; bottom: auto; }
 .ax-screen .ax-up .ax-cta:not(.quiet)::after { display: none; } /* tapped every set, so no passing shine over the words */
 .ax-body > :is(.ax-dates, .ax-papers):empty { display: none; }
 .ax-screen .ax-papers .card { margin: 0; padding: 0; background: none; box-shadow: none; } .ax-screen .ax-papers .item { padding: 0; background: none; } .ax-screen .ax-papers .card { display: block; } .ax-screen .ax-papers .card h3 { margin-bottom: .5rem; }
+/* No scroll bars anywhere in the athlete app. Everything still scrolls by touch, wheel and keys. */
+html:has(body.ax), body.ax, body.ax * { scrollbar-width: none; } html:has(body.ax)::-webkit-scrollbar, body.ax::-webkit-scrollbar, body.ax ::-webkit-scrollbar { display: none; }
