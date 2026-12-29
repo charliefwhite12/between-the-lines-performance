@@ -11,7 +11,7 @@ begin
   raise exception 'should have failed: %', q;
 end $$;
 create function pg_temp.good(extra jsonb default '{}') returns jsonb language sql as $$
-  select '{"version":"2","agree":true,"esign":true,"athlete_name":"Test Adult","athlete_email":"Adult@Example.com","date_of_birth":"2000-01-02","relationship":"self","signer_name":"test  adult","emergency_name":"Pat Kin","emergency_phone":"(410) 555-0100"}'::jsonb || extra $$;
+  select '{"version":"3","agree":true,"esign":true,"athlete_name":"Test Adult","athlete_email":"Adult@Example.com","date_of_birth":"2000-01-02","relationship":"self","signer_name":"test  adult","emergency_name":"Pat Kin","emergency_phone":"(410) 555-0100"}'::jsonb || extra $$;
 create function pg_temp.kid(extra jsonb default '{}') returns jsonb language sql as $$
   select pg_temp.good(jsonb_build_object('athlete_name','Test Kid','athlete_email','kid@example.com','date_of_birth',(current_date - interval '15 years')::date,'relationship','parent','athlete_signature','test  kid','parent_name','Pat Kid','signer_name','pat kid','signer_email','pat@example.com') || extra) $$;
 create function pg_temp.inquire(e text, c text default 'program') returns void language sql as $$
@@ -25,7 +25,7 @@ do $$ begin
   assert private.form_on_file('off@example.com', '2000-01-01'), 'off: not required';
 end $$;
 
-update public.agreement_documents set is_active = true where code = 'training-consent' and version = 2;
+update public.agreement_documents set is_active = true where code = 'training-consent' and version = 3;
 
 -- Switched on: only training topics, once a day per address, and never to a strange address.
 select pg_temp.inquire('Ask@Example.com'); select pg_temp.inquire('ask@example.com'); select pg_temp.inquire('bill@example.com', 'billing'); select pg_temp.inquire('a,b@example.com');
@@ -93,7 +93,7 @@ end $$;
 
 -- Signed forms and signed wording are locked.
 select pg_temp.fails($q$update public.consent_forms set signer_name = 'x' where token_hash = pg_temp.h('a')$q$, 'can''t be changed');
-select pg_temp.fails($q$update public.agreement_documents set body = 'x' where code = 'training-consent' and version = 2$q$, 'new version');
+select pg_temp.fails($q$update public.agreement_documents set body = 'x' where code = 'training-consent' and version = 3$q$, 'new version');
 select pg_temp.fails($q$select public.form_renew((select id from public.consent_forms where token_hash = pg_temp.h('a')), 'x')$q$, 'already signed');
 
 -- Visitors and signed-in athletes can't reach the forms or the functions behind them.

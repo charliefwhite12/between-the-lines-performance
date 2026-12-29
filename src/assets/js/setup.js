@@ -33,12 +33,12 @@ try {
     const go = document.createElement("button");
     go.type = "button"; go.className = "btn"; go.textContent = "Fill out the form";
     $("setup-title").textContent = "First, the consent\u00a0form";
-    $("setup-intro").textContent = i.kind === "parent" ? `${i.athlete_name} needs a signed consent and liability form before training. It takes about 5\u00a0minutes, then you can approve the\u00a0account.` : `Hi ${i.name}. We need your signed consent and liability form before you get access. It takes about 5\u00a0minutes, then you can choose your\u00a0password.`;
+    $("setup-intro").textContent = i.kind === "parent" ? `${i.athlete_name} needs a signed consent and liability form before training. It takes about 5\u00a0minutes, then we email you both a link to create a\u00a0password.` : `Hi ${i.name}. We need your signed consent and liability form before you get access. It takes about 5\u00a0minutes, then we email you a link to create a\u00a0password.`;
     go.addEventListener("click", async () => {
       go.disabled = true;
       try {
         const { token: t } = await forms("start", { invite: token });
-        if (t) location.assign(`consent.html#${t}.${token}`); // the form leads back to this link
+        if (t) location.assign(`consent.html#${t}`);
         else location.reload();
       } catch (e) { $("setup-intro").textContent = e.message; go.disabled = false; }
     });
