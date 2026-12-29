@@ -227,8 +227,7 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
   function board() {
     const now = sessions.filter((s) => s.date <= today()).at(-1) ?? sessions[0];
     if (!now) return [null, null];
-    const mine = sessions.filter((s) => s.program.id === now.program.id), start = mondayOf(mine[0].date), weekOf = (d) => Math.round((Date.parse(mondayOf(d)) - Date.parse(start)) / 6048e5);
-    const total = weekOf(mine.at(-1).date) + 1, week = Math.min(total, Math.max(1, weekOf(today()) + 1));
+    const mine = sessions.filter((s) => s.program.id === now.program.id);
     // Days with a workout. A day counts once everything planned on it is finished; rest and recovery days don't count.
     const work = mine.filter((s) => s.kind !== "off"), dates = [...new Set(work.map((s) => s.date))], finished = dates.filter((d) => work.every((s) => s.date !== d || done(s))).length;
     const lifted = h("div", { class: "ax-moved", hidden: true });
@@ -252,7 +251,7 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
       }
     })().catch(() => {});
     return [h("div", { class: "ax-run" }, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")),
-      h("div", {}, h("p", {}, h("b", {}, String(finished)), ` of ${dates.length} days done`), h("small", {}, `Week ${week} of ${total} in this phase`))), lifted];
+      h("p", {}, h("b", {}, String(finished)), ` of ${dates.length} days done`)), lifted];
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
