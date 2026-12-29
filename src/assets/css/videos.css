@@ -1,0 +1,32 @@
+/* The free exercise video page: the player stays in view beside the list on a computer, and sits above it on a phone. */
+.vids { display: grid; gap: 2.5rem; }
+.vid-stage { scroll-margin-top: 5.5rem; animation: mv-fade .5s ease-out; }
+.vid-frame { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000000; box-shadow: var(--shadow); }
+.vid-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.vid-stage h2 { margin: 1.5rem 0 .5rem; font-size: var(--step-2); line-height: 1.1; text-wrap: balance; }
+.vid-stage p { margin-bottom: .5rem; text-wrap: pretty; }
+.vid-stage a { display: inline-block; padding-block: .5rem; font-weight: 600; }
+
+.vid-find { animation: mv-rise .9s .4s var(--mv-ease) backwards; min-width: 0; }
+.vid-find .field { max-width: 32rem; }
+.vid-kinds { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.vid-kinds button { min-height: 2.75rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--chalk-2); font: 600 .9375rem var(--body); white-space: nowrap; cursor: pointer; transition: background-color .2s, color .2s; }
+.vid-kinds button:hover { background: var(--surface-3); color: #ffffff; }
+.vid-kinds button[aria-pressed="true"] { background: var(--sky); color: #00121d; }
+.vid-count { margin: 2rem 0 .75rem; font-size: var(--step--1); font-weight: 500; color: var(--mute); }
+.vid-retry { padding: .5rem 0; border: 0; background: none; color: var(--sky); font: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; cursor: pointer; }
+
+/* Rows sit straight on the page. The highlight runs out past the words on both sides. */
+.vid-list { list-style: none; margin: 0 -.9rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .25rem; }
+.vid-list a { display: block; height: 100%; padding: .75rem .9rem; border-radius: .75rem; color: var(--chalk); text-decoration: none; transition: background-color .2s; }
+.vid-list a:hover { background: var(--surface-2); color: #ffffff; }
+.vid-list a[aria-current] { background: var(--sky); }
+.vid-list a[aria-current] :is(strong, small) { color: #00121d; }
+.vid-list strong { display: block; line-height: 1.35; text-wrap: balance; }
+.vid-list small { font-size: .875rem; font-weight: 500; color: var(--mute); }
+.vid-credit { margin-top: 4rem; margin-bottom: 0; max-width: none; font-size: var(--step--1); font-weight: 500; color: var(--mute); text-wrap: pretty; }
+
+@media (min-width: 64rem) {
+  .vids:has(.vid-stage:not([hidden])) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+  .vids:has(.vid-stage:not([hidden])) .vid-stage { position: sticky; top: 6rem; }
+}

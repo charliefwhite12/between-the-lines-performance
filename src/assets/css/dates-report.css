@@ -1,0 +1,72 @@
+/* Games, tournaments and showcases, the changes suggested around them, and the year builder.
+   Athlete app, coach side and club page. Same rules as look.css: no outlines or divider lines, room between things instead. */
+
+/* Type picker: three words, the chosen one filled */
+.ev-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; max-width: 26rem; margin-inline: -.35rem; }
+#app .ev-kinds button, .club .ev-kinds button { min-height: 2.75rem; padding: 0 .4rem; border: 0; border-radius: .7rem; font: 600 clamp(.875rem, 3.8vw, 1rem) var(--body); text-align: center; white-space: nowrap; color: var(--chalk-2); background: transparent; cursor: pointer; transition: background-color .25s, color .2s; }
+#app .ev-kinds button:hover, .club .ev-kinds button:hover { color: #ffffff; background: rgba(150,220,255,.1); }
+#app .ev-kinds button[aria-pressed="true"], .club .ev-kinds button[aria-pressed="true"] { color: #00121d; background: var(--sky, #5cc8ff); }
+details .ev-kinds { margin-inline: 0; }
+.ev-form { display: grid; gap: 1.1rem; }
+.ev-fields { display: grid; gap: 1.1rem; }
+@media (min-width: 48rem) { body:not(.ax) .ev-fields { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); align-items: start; } }
+.ev-form .hint { display: block; margin-top: .35rem; font-size: .875rem; font-weight: 500; }
+
+/* What's coming: the day, the event, then a cross or who added it */
+.ev-list { display: grid; gap: .7rem; }
+.ev-list[hidden] { display: none; }
+.ev-row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr) auto; align-items: center; gap: 0 .9rem; min-height: 3.75rem; }
+.ev-date { display: grid; justify-items: start; line-height: 1.15; } .ev-date small { font-size: .875rem; font-weight: 600; color: #96d9ff; } .ev-date b { font-size: 1.375rem; font-weight: 600; color: #ffffff; white-space: nowrap; }
+.ev-text { min-width: 0; } .ev-text b, .ar-row b { display: block; font-weight: 600; color: #ffffff; overflow-wrap: anywhere; }
+.ev-text small, .ar-row small { display: block; margin-top: .1rem; font-size: .875rem; font-weight: 500; line-height: 1.45; }
+.ev-text small span { display: inline-block; }
+.ev-note { font-size: .875rem; font-weight: 600; color: var(--chalk-2); }
+#app .ev-x, .club .ev-x { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--chalk-2); cursor: pointer; transition: background-color .2s, color .2s; } .ev-x svg { width: 1.2rem; height: 1.2rem; }
+#app .ev-x:hover, .club .ev-x:hover { color: #ffb4ad; background: rgba(255,180,173,.12); }
+#app .ev-x:focus-visible, .club .ev-x:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
+.ev-row, .ev-form { animation: ev-in .5s cubic-bezier(.16,1,.3,1) backwards; }
+@keyframes ev-in { from { opacity: 0; translate: 0 .6rem; } }
+
+/* Athlete: part of the page like the day above it, with no box around it */
+.ax .ev-panel { display: grid; gap: .9rem; margin-top: 1.25rem; scroll-margin-top: 1.25rem; }
+.ax .ev-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; } .ax .ev-head h3 { margin: 0 !important; font: 600 1.25rem var(--body); letter-spacing: 0; outline: 0; }
+.ax-screen .ev-add { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 99px; font: 600 .9375rem var(--body); white-space: nowrap; color: #00121d; background: var(--sky); } .ax-screen .ev-add[hidden] { display: none; }
+.ax-screen .ev-none { color: var(--ice-2); font-weight: 500; } .ax .ev-note { color: var(--ice-2); }
+.ax .ev-slot { display: grid; gap: .25rem; } .ax .ev-slot:empty { display: none; }
+.ax-screen .ev-cancel { justify-self: center; min-height: 2.75rem; padding: 0 1rem; font-weight: 600; color: var(--ice-2); }
+.ax .ev-form .field label { display: block; margin-bottom: .35rem; font-size: .9375rem; font-weight: 600; color: var(--ice); }
+.ax .ev-form .field :is(input, select) { border: 0; border-radius: .8rem; background-color: rgba(1,14,22,.4); color: #ffffff; }
+
+/* Suggested changes */
+.ar-list { display: grid; gap: .9rem; }
+#app .ar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem 1rem; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; white-space: normal; }
+#app label.ar-row { grid-template-columns: auto minmax(0, 1fr) auto; } #app :is(label, button).ar-row { cursor: pointer; }
+.ar-row input { width: 1.3rem; height: 1.3rem; accent-color: var(--sky); }
+#app button.ar-row:hover b { color: var(--sky); }
+.ar-do { font-size: .9375rem; font-weight: 600; color: #96d9ff; white-space: nowrap; } .ar-do.rest { color: #fdc76f; }
+@media (max-width: 39.99rem) { #app label.ar-row .ar-do { grid-column: 2; } }
+.ar-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; } .ar-lost p { flex: 1 1 16rem; margin: 0; color: #fdc76f; font-weight: 500; }
+.ar-made[open] > :last-child { margin-top: 1rem; }
+.app .kind.wide { flex-basis: auto; padding-inline: .7rem; }
+#app .team-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 2rem 0 .5rem; } #app .team-row:first-child { margin-top: .25rem; } #app .team-row .team-top { margin: 0; }
+
+/* A year at a glance, one hue from light to deep */
+.yr-strip { display: flex; gap: .2rem; height: .7rem; width: 100%; }
+.yr-strip i { flex: 1 1 0; min-width: .2rem; border-radius: .25rem; background: color-mix(in oklch, #a6defe, #0086b8 calc(var(--i) / var(--n) * 100%)); transform-origin: left; animation: yr-grow .6s calc(var(--i) * 45ms) cubic-bezier(.16,1,.3,1) backwards; }
+@keyframes yr-grow { from { opacity: 0; transform: scaleX(.2); } }
+.yr, .yr-body { display: grid; gap: 1.5rem; } .yr-slot:not(:empty) { margin-top: 1.25rem; }
+.app .yr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+.yr-list li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .5rem .8rem; align-items: end; }
+.yr-when, .yr-when + .field { grid-column: 1 / -1; } .yr-when b { display: block; font-size: 1.0625rem; font-weight: 600; color: #ffffff; } .yr-when small { font-size: .875rem; font-weight: 500; }
+.yr-tools { display: flex; gap: .75rem; } .yr-tools .link { min-width: 2.25rem; min-height: 2.5rem; white-space: nowrap; } .yr-tools .link:last-child { margin-left: auto; }
+.app .yr-sum { margin: 0; font-size: 1.0625rem; font-weight: 600; color: #ffffff; }
+@media (min-width: 48rem) { .yr-list li { grid-template-columns: 13rem minmax(0, 1fr) 6rem auto; align-items: end; } .yr-when, .yr-when + .field { grid-column: auto; } .yr-when { padding-bottom: .35rem; } .yr-tools .link:last-child { margin-left: 0; } }
+.app .yr-track .yr-top { flex: 1; min-width: 0; display: grid; gap: .35rem; } .app .yr-top strong { font-size: 1.25rem; font-weight: 600; } .app .yr-top small { font-size: .9375rem; } .yr-top .yr-strip { margin-top: .4rem; }
+.app .yr-track[open] > .actions { margin: 1.5rem 0 1.75rem; }
+.app .item .about b { font-weight: 600; color: var(--chalk-2); }
+
+/* Club page */
+.club .part { margin-top: 2.25rem; } .club .part h2 { font-size: var(--step-1); margin: 0 0 1rem; }
+.club .datepick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .club .ev-form .btn { justify-self: start; }
+
+@media (prefers-reduced-motion: reduce) { .ev-row, .ev-form, .yr-strip i { animation: none; } }

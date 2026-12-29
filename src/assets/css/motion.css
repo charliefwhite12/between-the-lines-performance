@@ -1,0 +1,86 @@
+/* Movement only: nothing here changes size, spacing or position at rest.
+   Uses translate/scale/rotate so it never fights the transforms in site.css.
+   site.css turns all of it off for visitors who ask for reduced motion. */
+
+:root { --mv-ease: cubic-bezier(.16,1,.3,1); }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 50; }
+
+@keyframes mv-rise { from { opacity: 0; translate: 0 1.5rem; } }
+@keyframes mv-fade { from { opacity: 0; } }
+@keyframes mv-wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
+@keyframes mv-grow { from { scale: 1 0; } }
+@keyframes mv-pop { from { scale: 0; } 60% { scale: 1.3; } }
+@keyframes mv-settle { from { scale: 1.1; } }
+@keyframes mv-drop { from { opacity: 0; translate: 0 -100%; } }
+@keyframes mv-drift { from { scale: 1; } to { scale: 1.09; } }
+@keyframes mv-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes mv-glow { 0%, 100% { opacity: .65; scale: 1; } 50% { opacity: 1; scale: 1.1; } }
+@keyframes mv-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes mv-ring { from { --p: 0; } }
+
+/* Logo: the two lines draw in, then the letters appear between them */
+.site-header .logo-mark rect, .splash-mark rect { transform-box: fill-box; transform-origin: center; animation: mv-grow .8s .1s var(--mv-ease) backwards; }
+.site-header .logo-mark text, .splash-mark text { animation: mv-fade .6s .5s ease-out backwards; }
+
+/* Page openings */
+.hero h1, .hub-hero h1, .page-head h1, .about-hero h1 { animation: mv-rise .9s .05s var(--mv-ease) backwards; }
+/* The highlighter is drawn across after the headline lands */
+:is(.hero, .hub-hero, .page-head, .about-hero) h1 .mark { animation: mv-wipe .8s .5s var(--mv-ease) backwards; }
+.hero p, .hub-hero h1 ~ p, .page-head h1 ~ p, .about-hero h1 ~ p { animation: mv-rise .9s .25s var(--mv-ease) backwards; }
+.hero .actions, .hub-hero .jump, .about-hero .hero-actions { animation: mv-rise .9s .45s var(--mv-ease) backwards; }
+.headshot { animation: mv-rise .8s var(--mv-ease) backwards; }
+
+/* Photos and light drift slowly */
+/* The photo and the shade over it fade in together, as one picture */
+.hero-bg { animation: mv-fade .9s ease-out both; }
+.hero-bg img { animation: mv-settle 1.6s var(--mv-ease) both, mv-drift 20s 1.6s ease-in-out infinite alternate; }
+.signin-bg { animation: mv-drift 20s ease-in-out infinite alternate; }
+.hub-hero::before { animation: mv-glow 9s ease-in-out infinite; }
+.about-hero::before { animation: mv-breathe 9s ease-in-out infinite; }
+.lg-glow { animation: mv-glow 8s ease-in-out infinite; }
+.lg-phone { animation: mv-float 8s ease-in-out infinite; }
+
+
+/* Scroll-in. motion.js adds .mv to wait and .mv-in to play, so nothing hides without it */
+.mv { opacity: 0; }
+
+/* App preview: bars grow, the ring fills, finished sets tick on */
+.lg-bars i { transform-origin: bottom; }
+.mv-stage:not(.mv-in) .lg-bars i { scale: 1 0; }
+.mv-stage.mv-in .lg-bars i { animation: mv-grow .9s var(--mv-ease) backwards; }
+.mv-stage.mv-in .lg-bars li:nth-child(2) i { animation-delay: .08s; }
+.mv-stage.mv-in .lg-bars li:nth-child(3) i { animation-delay: .16s; }
+.mv-stage.mv-in .lg-bars li:nth-child(4) i { animation-delay: .24s; }
+.mv-stage.mv-in .lg-bars li:nth-child(5) i { animation-delay: .32s; }
+.mv-stage.mv-in .lg-bars li:nth-child(6) i { animation-delay: .4s; }
+.mv-stage.mv-in .lg-bars li:nth-child(7) i { animation-delay: .48s; }
+.mv-stage.mv-in .lg-bars li:nth-child(8) i { animation-delay: .56s; }
+.lg-ring { transition: --p .7s var(--mv-ease); }
+.mv-stage.mv-in .lg-ring { animation: mv-ring 1.4s .2s var(--mv-ease) backwards; }
+.lg-ex.done .lg-check { animation: mv-pop .45s var(--mv-ease); }
+
+/* FAQ answers slide open */
+.qa details[open] > :not(summary) { animation: mv-rise .45s var(--mv-ease) backwards; }
+
+/* ---------- Added Dec 2026: smoother pages ---------- */
+/* Moving between pages: the old page fades, the new one settles in, the header stays put */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation: mv-page-out .22s ease-in both; }
+::view-transition-new(root) { animation: mv-page-in .5s var(--mv-ease) both; }
+@keyframes mv-page-out { to { opacity: 0; } }
+@keyframes mv-page-in { from { opacity: 0; translate: 0 14px; } }
+
+/* The header turns to frosted glass once you scroll */
+.site-header { transition: background-color .4s, box-shadow .4s, backdrop-filter .4s, -webkit-backdrop-filter .4s; }
+.site-header.is-scrolled { background-color: rgba(5,12,17,.74); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 18px 40px -24px rgba(0,30,48,.9); }
+
+/* Photos ease in as they load and lift slightly on hover */
+.coach-photo img, .reel-slide img { transition: scale .8s var(--mv-ease), filter .6s; }
+@media (hover: hover) { .coach-photo:hover img, .reel-slide:hover img { scale: 1.03; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .coach-photo img, .reel-slide img { transition: none !important; }
+}
+@media print { .mv { opacity: 1; } }

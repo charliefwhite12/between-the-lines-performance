@@ -1,0 +1,27 @@
+/* Button movement, everywhere. Every button moves the same way: a soft light crosses it, it lifts, and it gives when pressed.
+   No lines on any button (Charlie's choice). Each button keeps its own colour: blue, black, or outline.
+   Main buttons also play the light once as they come on screen, and the home page's first one repeats quietly.
+   Looks at rest live in site.css. site.css turns all movement off for people who ask for less motion. */
+:is(.btn, .ax-cta) { --ease: cubic-bezier(.2,1.4,.4,1); --glint: rgba(255,255,255,.55); --lift-shadow: 0 12px 22px -14px rgba(92,200,255,.9); position: relative; }
+/* Black, dark and outline buttons: a softer light and a dark shadow */
+:is(.btn.secondary, .btn.google, .btn.danger, .btn.alt, .ax-cta.quiet, .cta-band .btn) { --glint: rgba(255,255,255,.22); --lift-shadow: 0 12px 22px -12px rgba(0,30,48,.9); }
+.cta-band .btn:not(.alt) { --glint: rgba(255,255,255,.28); }
+.cta-band .btn.alt { --glint: rgba(255,255,255,.45); --lift-shadow: 0 12px 22px -14px rgba(5,12,17,.6); }
+
+/* The light */
+:is(.btn, .ax-screen .ax-cta) { background-image: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--glint) 15.6%, transparent) 44%, color-mix(in srgb, var(--glint) 50%, transparent) 46%, color-mix(in srgb, var(--glint) 84.4%, transparent) 48%, var(--glint) 50%, color-mix(in srgb, transparent 15.6%, var(--glint)) 52%, color-mix(in srgb, transparent 50%, var(--glint)) 54%, color-mix(in srgb, transparent 84.4%, var(--glint)) 56%, transparent 58%); background-size: 300% 100%; background-position: 100% 0; background-repeat: no-repeat; }
+
+.btn { transition: background-color .15s, border-color .15s, color .15s, transform .12s, translate .25s var(--ease), box-shadow .25s; }
+@media (hover: hover) {
+  :is(.btn, .ax-screen .ax-cta):hover:not(:disabled) { translate: 0 -2px; box-shadow: var(--lift-shadow); background-position: 0 0; transition: background-color .15s, border-color .15s, color .15s, background-position .7s ease-out, transform .12s, translate .25s var(--ease), box-shadow .25s; }
+}
+/* Press: the button gives a little */
+:is(.btn, .ax-screen .ax-cta):active:not(:disabled) { transform: scale(.96); }
+
+/* Once, when a main button comes on screen (.btn-in is added by motion.js; the athlete's main button plays it by itself) */
+@keyframes btn-light { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.btn-in, .ax-screen .ax-cta:not(.quiet) { animation: btn-light 1s .8s ease-out; }
+
+/* The home page's first Contact Us does it again every 9 seconds */
+@keyframes btn-light-loop { 0%, 86% { background-position: 100% 0; } 97%, 100% { background-position: 0 0; } }
+.hero .actions .btn-in:not(.secondary) { animation: btn-light 1s .8s ease-out, btn-light-loop 9s 2.5s infinite; }
