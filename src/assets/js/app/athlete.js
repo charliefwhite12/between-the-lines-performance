@@ -7,7 +7,7 @@ import { allRows, isLift, liftGraphs } from "./progress.js?v=4";
 import { playVideo, chooseSwap, exercisesById, savedSwaps, rememberSwaps, swapNote, youtubeLink, library } from "./swap.js?v=8";
 import { nextSet, howTo } from "./order.js?v=1";
 import { warmupCard, warmupName } from "./warmup.js?v=1";
-import { profileTab } from "./profile.js?v=2";
+import { profileTab } from "./profile.js?v=3";
 
 // ---------- Small helpers ----------
 const ICONS = {
@@ -251,9 +251,8 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => {});
-    const all = finished === dates.length;
-    return h("section", { class: "ax-season" }, h("div", { class: "ax-days" }, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")),
-      h("div", {}, h("h2", {}, all ? `All ${dates.length} days done` : `${finished} of ${dates.length} days done`), h("p", {}, `Week ${week} of ${total} in this phase`))), lifted);
+    return h("section", { class: "ax-season" }, h("div", { class: "ax-days" }, h("div", {}, h("h2", {}, h("b", {}, String(finished)), ` of ${dates.length} days done`), h("p", {}, `Week ${week} of ${total} in this phase`)),
+      h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame"))), lifted);
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
