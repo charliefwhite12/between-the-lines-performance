@@ -61,7 +61,7 @@ body.ax { --spring: cubic-bezier(.2,1.4,.4,1); --glide: cubic-bezier(.16,1,.3,1)
 .ax-top { animation: ax-fade .35s ease-out backwards; }
 .ax-top + .ax-body > * { animation-name: ax-slide; }
 .ax-list .ax-ex { animation: ax-rise .55s var(--glide) backwards; }
-.ax-list .ax-block:nth-child(2) .ax-ex { animation-delay: .05s; } .ax-list .ax-block:nth-child(3) .ax-ex { animation-delay: .1s; } .ax-list .ax-block:nth-child(4) .ax-ex { animation-delay: .15s; } .ax-list .ax-block:nth-child(n+5) .ax-ex { animation-delay: .2s; }
+
 .ax-foot { animation: ax-rise .5s .2s var(--glide) backwards; }
 
 /* Opening an exercise: the pieces cascade in */
@@ -81,7 +81,7 @@ body.ax { --spring: cubic-bezier(.2,1.4,.4,1); --glide: cubic-bezier(.16,1,.3,1)
 
 /* Buttons and cards answer the finger */
 .ax-screen .ax-panel { transition: transform .25s var(--spring), border-color .25s; }
-.ax-screen .ax-row, .ax-screen .ax-day, .ax-screen .ax-cell, .ax-screen .ax-tile, .ax-screen .ax-round { transition: transform .2s var(--spring), background-color .2s, border-color .2s; }
+.ax-screen .ax-row, .ax-screen .ax-day, .ax-screen .ax-cell, .ax-screen .ax-round { transition: transform .2s var(--spring), background-color .2s, border-color .2s; }
 .ax-screen :is(.ax-row, .ax-day, .ax-cell, .ax-round, .ax-main):active { transform: scale(.96); }
 .ax-screen .ax-cta { position: relative; overflow: hidden; transition: transform .2s var(--spring), background .2s, box-shadow .3s; }
 .ax-screen .ax-cta:not(.quiet) { box-shadow: 0 10px 28px -10px rgba(92,200,255,.8); }
@@ -90,7 +90,7 @@ body.ax { --spring: cubic-bezier(.2,1.4,.4,1); --glide: cubic-bezier(.16,1,.3,1)
 
 /* Bottom menu: the highlight glides to the tab you pick */
 .ax-nav { position: sticky; isolation: isolate; }
-.ax-nav-pill { position: absolute; z-index: -1; top: .3rem; bottom: .3rem; left: calc(.3rem + var(--tab, 0) * (100% - .6rem) / 4); width: calc((100% - .6rem) / 4); border-radius: 99px; background: rgba(92,200,255,.24); animation: ax-pill .45s var(--glide) backwards; }
+.ax-nav-pill { position: absolute; z-index: -1; top: .3rem; bottom: .3rem; left: calc(.3rem + var(--tab, 0) * (100% - .6rem) / 5); width: calc((100% - .6rem) / 5); border-radius: 99px; background: rgba(92,200,255,.24); animation: ax-pill .45s var(--glide) backwards; }
 @keyframes ax-pill { from { opacity: .4; transform: scaleX(.6); } }
 .ax-screen .ax-nav button[aria-current] { background: none; }
 .ax-nav button[aria-current] .ax-i { animation: ax-pop .4s var(--spring); }
@@ -108,20 +108,18 @@ body.ax .toast { transition: transform .35s var(--spring), opacity .25s; }
   .ax-screen *, .ax-sheet, .ax-sheet *, .ax-sheet::backdrop, .ax-nav-pill { animation: none !important; transition: none !important; }
 }
 
-/* Workout board: streak under the title, a live fire flame, and finished boxes that burn hotter as the streak grows */
-.ax-screen .ax-board { display: flex; flex-direction: column; }
-.ax-board > .ax-board-top { order: 0; } .ax-board > .ax-board-sub { order: 1; } .ax-board > .ax-streak { order: 2; } .ax-board > .ax-wall { order: 3; } .ax-board > :not(.ax-board-top, .ax-board-sub, .ax-streak, .ax-wall) { order: 4; }
-.ax-screen .ax-board .ax-streak { --heat: 0; margin: 0 0 1rem; padding: .6rem .85rem .6rem .6rem; border-radius: 1rem; background: linear-gradient(120deg, rgba(217,152,0,calc(.16 + .14 * var(--heat))) 0%, color-mix(in srgb, rgba(233,46,55,.04) 15.6%, rgba(217,152,0,calc(.16 + .14 * var(--heat)))) 17.5%, color-mix(in srgb, rgba(233,46,55,.04) 50%, rgba(217,152,0,calc(.16 + .14 * var(--heat)))) 35%, color-mix(in srgb, rgba(233,46,55,.04) 84.4%, rgba(217,152,0,calc(.16 + .14 * var(--heat)))) 52.5%, rgba(233,46,55,.04) 70%); border: 1px solid rgba(237,167,19,calc(.28 + .3 * var(--heat))); }
-.ax-screen .ax-board .ax-streak .ax-i { width: 2.75rem; height: 2.75rem; padding: .2rem; border-radius: 50%; overflow: visible; background: radial-gradient(circle at 50% 75%, rgba(228,160,1,calc(.3 + .25 * var(--heat))) 0%, color-mix(in srgb, rgba(255,85,83,.06) 15.6%, rgba(228,160,1,calc(.3 + .25 * var(--heat)))) 16.5%, color-mix(in srgb, rgba(255,85,83,.06) 50%, rgba(228,160,1,calc(.3 + .25 * var(--heat)))) 33%, color-mix(in srgb, rgba(255,85,83,.06) 84.4%, rgba(228,160,1,calc(.3 + .25 * var(--heat)))) 49.5%, rgba(255,85,83,.06) 66%, rgba(255,85,83,.051) 67.5%, rgba(255,85,83,.03) 69%, rgba(255,85,83,.009) 70.5%, transparent 72%); animation: ax-ember 2.4s ease-in-out infinite; }
-.ax-streak .fl-b, .ax-streak .fl-o, .ax-streak .fl-m, .ax-streak .fl-c { transform-box: fill-box; transform-origin: 50% 100%; }
-.ax-screen .ax-board .ax-streak .fl-b { animation: ax-fl-b 2.3s ease-in-out infinite; }
-.ax-screen .ax-board .ax-streak .fl-o { animation: ax-fl-o 1.7s ease-in-out infinite; }
-.ax-screen .ax-board .ax-streak .fl-m { animation: ax-fl-m 1.15s ease-in-out infinite; }
-.ax-screen .ax-board .ax-streak .fl-c { animation: ax-fl-c .8s ease-in-out infinite; }
-.ax-screen .ax-board .ax-streak .fl-s { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: ax-spark 2s ease-out infinite; } .ax-screen .ax-board .ax-streak .fl-s2 { animation-delay: 1s; animation-duration: 2.5s; }
-.ax-screen .ax-board .ax-streak.cold { background: linear-gradient(120deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.071) 17.5%, rgba(255,255,255,.05) 35%, rgba(255,255,255,.029) 52.5%, rgba(255,255,255,.02) 70%); border-color: rgba(255,255,255,.14); }
-.ax-screen .ax-board .ax-streak.cold .ax-i { opacity: .75; filter: saturate(.35); }
-.ax-screen .ax-board .ax-streak.cold :is(.fl-b, .fl-o, .fl-m, .fl-c) { animation-duration: 3.2s, 2.6s, 2s, 1.5s; }
+/* The streak flame. Its place on the season line is in lift.css. */
+
+.ax-screen .ax-flame .ax-i { width: 2.75rem; height: 2.75rem; padding: .2rem; border-radius: 50%; overflow: visible; background: radial-gradient(circle at 50% 75%, rgba(228,160,1,calc(.3 + .25 * var(--heat))) 0%, color-mix(in srgb, rgba(255,85,83,.06) 15.6%, rgba(228,160,1,calc(.3 + .25 * var(--heat)))) 16.5%, color-mix(in srgb, rgba(255,85,83,.06) 50%, rgba(228,160,1,calc(.3 + .25 * var(--heat)))) 33%, color-mix(in srgb, rgba(255,85,83,.06) 84.4%, rgba(228,160,1,calc(.3 + .25 * var(--heat)))) 49.5%, rgba(255,85,83,.06) 66%, rgba(255,85,83,.051) 67.5%, rgba(255,85,83,.03) 69%, rgba(255,85,83,.009) 70.5%, transparent 72%); animation: ax-ember 2.4s ease-in-out infinite; }
+.ax-flame .fl-b, .ax-flame .fl-o, .ax-flame .fl-m, .ax-flame .fl-c { transform-box: fill-box; transform-origin: 50% 100%; }
+.ax-screen .ax-flame .fl-b { animation: ax-fl-b 2.3s ease-in-out infinite; }
+.ax-screen .ax-flame .fl-o { animation: ax-fl-o 1.7s ease-in-out infinite; }
+.ax-screen .ax-flame .fl-m { animation: ax-fl-m 1.15s ease-in-out infinite; }
+.ax-screen .ax-flame .fl-c { animation: ax-fl-c .8s ease-in-out infinite; }
+.ax-screen .ax-flame .fl-s { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: ax-spark 2s ease-out infinite; } .ax-screen .ax-flame .fl-s2 { animation-delay: 1s; animation-duration: 2.5s; }
+
+.ax-screen .ax-flame.cold .ax-i { opacity: .75; filter: saturate(.35); }
+.ax-screen .ax-flame.cold :is(.fl-b, .fl-o, .fl-m, .fl-c) { animation-duration: 3.2s, 2.6s, 2s, 1.5s; }
 @keyframes ax-fl-b { 0%, 100% { transform: skewX(3deg) scale(1, 1); opacity: .85; } 35% { transform: skewX(-6deg) scale(.96, 1.12); opacity: .6; } 70% { transform: skewX(5deg) scale(1.03, .95); opacity: .9; } }
 @keyframes ax-fl-o { 0%, 100% { transform: skewX(0) scale(1, 1); } 20% { transform: skewX(-4deg) scale(.98, 1.06); } 45% { transform: skewX(3deg) scale(1.02, .97); } 70% { transform: skewX(-2deg) scale(.99, 1.04); } }
 @keyframes ax-fl-m { 0%, 100% { transform: skewX(2deg) scale(1, 1); } 30% { transform: skewX(-5deg) scale(.95, 1.1); } 60% { transform: skewX(4deg) scale(1.04, .94); } }
@@ -129,33 +127,6 @@ body.ax .toast { transition: transform .35s var(--spring), opacity .25s; }
 @keyframes ax-spark { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(1px, -8px) scale(.3); } }
 @keyframes ax-ember { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,104,99,.5)); } 50% { filter: drop-shadow(0 0 12px rgba(241,170,17,.85)); } }
 
-.ax-screen .ax-board .ax-wall { gap: .45rem; padding: .6rem; border-radius: 1.1rem; background: rgba(1,14,22,.28); }
-.ax-screen .ax-board .ax-wk { padding: .2rem .25rem; border-radius: .8rem; }
-.ax-screen .ax-board .ax-wk small { font-size: .8125rem; font-weight: 600; color: var(--ice-2); }
-.ax-screen .ax-board .ax-wk.now { background: rgba(228,160,1,.08); box-shadow: inset 0 0 0 1px rgba(237,167,19,.3); } .ax-screen .ax-board .ax-wk.now small { color: #ffffff; }
-.ax-screen .ax-board .ax-tile { --h: 0; height: 2rem; border-radius: .6rem; background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.062) 25%, rgba(255,255,255,.045) 50%, rgba(255,255,255,.028) 75%, rgba(255,255,255,.02) 100%); transition: transform .15s, border-color .15s; }
-.ax-screen .ax-board .ax-tile:hover { transform: translateY(-1px); }
-/* A finished box starts warm gold and turns a deeper, glowing orange-red the longer the streak has run */
-.ax-screen .ax-board .ax-tile.lit { border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.5L12 5.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.1rem no-repeat, radial-gradient(120% 90% at 30% 0, rgba(255,255,255,.42) 0%, rgba(255,255,255,.354) 13.8%, rgba(255,255,255,.21) 27.5%, rgba(255,255,255,.066) 41.2%, transparent 55%), linear-gradient(165deg, color-mix(in oklab, #fec25b, #e39f01 calc(var(--h) * 100%)) 0%, color-mix(in srgb, color-mix(in oklab, #db9900, #d9222e calc(var(--h) * 100%)) 15.6%, color-mix(in oklab, #fec25b, #e39f01 calc(var(--h) * 100%))) 25%, color-mix(in srgb, color-mix(in oklab, #db9900, #d9222e calc(var(--h) * 100%)) 50%, color-mix(in oklab, #fec25b, #e39f01 calc(var(--h) * 100%))) 50%, color-mix(in srgb, color-mix(in oklab, #db9900, #d9222e calc(var(--h) * 100%)) 84.4%, color-mix(in oklab, #fec25b, #e39f01 calc(var(--h) * 100%))) 75%, color-mix(in oklab, #db9900, #d9222e calc(var(--h) * 100%)) 100%);
-  box-shadow: inset 0 -2px 0 rgba(1,12,24,.18), 0 3px calc(8px + 12px * var(--h)) calc(-3px + 2px * var(--h)) rgba(255,104,99,calc(.4 + .5 * var(--h))); }
-.ax-screen .ax-board .ax-tile.lit.hot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(0deg, rgba(255,225,180,.35) 0%, rgba(255,225,180,.295) 15%, rgba(255,225,180,.175) 30%, rgba(255,225,180,.055) 45%, transparent 60%); animation: ax-hot 1.8s ease-in-out infinite; pointer-events: none; }
-@keyframes ax-hot { 0%, 100% { opacity: .2; } 50% { opacity: .8; } }
-.ax-screen .ax-board .ax-tile.half { border-color: rgba(237,167,19,.6); background: linear-gradient(90deg, #f4ae22 0%, #f4ae22 50%, rgba(255,255,255,.04) 50%); }
-.ax-screen .ax-board .ax-tile.today:not(.lit, .half) { border: 2px solid #eda713; background: rgba(228,160,1,.14); animation: ax-today 2s ease-in-out infinite; }
-@keyframes ax-today { 0%, 100% { box-shadow: 0 0 0 0 rgba(228,160,1,.45); } 50% { box-shadow: 0 0 0 4px rgba(228,160,1,0); } }
-.ax-screen .ax-board .ax-wk > i { height: 2rem; border-radius: .6rem; }
-.ax-screen .ax-moved[hidden] { display: none; }
-/* The fun fact fades out, then the next one fades in, every few seconds */
-.ax-screen .ax-moved small.ax-fact { display: block; min-height: 1.3em; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; will-change: opacity, transform; }
-.ax-screen .ax-moved small.ax-fact.ax-fact-out { opacity: 0; transform: translateY(-.3rem); filter: blur(2px); }
 
-/* Board look (Charlie, Dec 22): only the flame is orange. The streak card is plain glass and finished days are green checks that get richer as the streak grows. */
-.ax-screen .ax-board .ax-streak { background: linear-gradient(120deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.062) 17.5%, rgba(255,255,255,.045) 35%, rgba(255,255,255,.028) 52.5%, rgba(255,255,255,.02) 70%); }
-.ax-screen .ax-board .ax-streak .ax-i { background: none; }
-.ax-screen .ax-board .ax-wk.now { background: rgba(13,213,131,.08); box-shadow: inset 0 0 0 1px rgba(13,213,131,.32); }
-.ax-screen .ax-board .ax-tile.lit { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.5L12 5.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.1rem no-repeat, radial-gradient(120% 90% at 30% 0, rgba(255,255,255,.4) 0%, rgba(255,255,255,.338) 13.8%, rgba(255,255,255,.2) 27.5%, rgba(255,255,255,.062) 41.2%, transparent 55%), linear-gradient(165deg, color-mix(in oklab, #5ce39c, #05c77a calc(var(--h) * 100%)) 0%, color-mix(in srgb, color-mix(in oklab, #09b871, #018f56 calc(var(--h) * 100%)) 15.6%, color-mix(in oklab, #5ce39c, #05c77a calc(var(--h) * 100%))) 25%, color-mix(in srgb, color-mix(in oklab, #09b871, #018f56 calc(var(--h) * 100%)) 50%, color-mix(in oklab, #5ce39c, #05c77a calc(var(--h) * 100%))) 50%, color-mix(in srgb, color-mix(in oklab, #09b871, #018f56 calc(var(--h) * 100%)) 84.4%, color-mix(in oklab, #5ce39c, #05c77a calc(var(--h) * 100%))) 75%, color-mix(in oklab, #09b871, #018f56 calc(var(--h) * 100%)) 100%);
-  box-shadow: inset 0 -2px 0 rgba(1,12,24,.18), 0 3px calc(8px + 12px * var(--h)) calc(-3px + 2px * var(--h)) rgba(13,213,131,calc(.35 + .45 * var(--h))); }
-.ax-screen .ax-board .ax-tile.lit.hot::before { background: linear-gradient(0deg, rgba(181,255,209,.35) 0%, rgba(181,255,209,.295) 15%, rgba(181,255,209,.175) 30%, rgba(181,255,209,.055) 45%, transparent 60%); }
-.ax-screen .ax-board .ax-tile.half { border-color: rgba(13,213,131,.6); background: linear-gradient(90deg, #0dd583 0%, #0dd583 50%, rgba(255,255,255,.04) 50%); }
-.ax-screen .ax-board .ax-tile.today:not(.lit, .half) { border-color: #0dd583; background: rgba(13,213,131,.14); }
-@keyframes ax-today { 0%, 100% { box-shadow: 0 0 0 0 rgba(13,213,131,.45); } 50% { box-shadow: 0 0 0 4px rgba(13,213,131,0); } }
+.ax-screen .ax-flame .ax-i { background: none; }
+

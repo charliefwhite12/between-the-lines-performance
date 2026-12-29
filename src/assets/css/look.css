@@ -4,8 +4,8 @@
 /* ---------- Shared ---------- */
 body:has(> #app) :is(button, .btn, .ax-cta) { white-space: nowrap; }
 /* Buttons that are really whole rows hold sentences, so those may wrap */
-:is(.ax-row, .ax-main, .ax-swap, .ax-swap-back, .person, .item, .plain, .cal-day, .ax-tile, .ax-link, .ax-yt) { white-space: normal !important; }
-.app-bar #who, .ax-ring span, .ax-board-top, .ax-key, .ax-cols, .ax-link, .ax-swap-note, .ax-scale dt, .ax-src, .ax-sum, .app small, .ax-screen small, .ax-sheet small, .app .meta, .state { font-weight: 500; }
+:is(.ax-row, .ax-main, .ax-swap, .ax-swap-back, .person, .item, .plain, .cal-day, .ax-link, .ax-yt) { white-space: normal !important; }
+.app-bar #who, .ax-ring span, .ax-key, .ax-cols, .ax-swap-note, .ax-scale dt, .ax-src, .ax-sum, .app small, .ax-screen small, .ax-sheet small, .app .meta, .state { font-weight: 500; }
 body:not(.ax) .app .field :is(input, select, textarea), .finder input { background-color: var(--surface-3); border-color: transparent; }
 
 button:where(#app *, dialog *), dialog { border: 0; }
@@ -103,7 +103,7 @@ body:not(.ax) .toast { box-shadow: 0 18px 40px -16px rgba(0,31,46,.95); }
 .ax-screen .ax-hello p { font-size: 1rem; font-weight: 500; margin-bottom: .35rem; }
 /* Only today's workout, an event and a message keep a filled surface. The week, the month, the board and the graph sit in the open. */
 .ax-panel { border-radius: 1.5rem; }
-.ax-screen :is(.ax-week, .ax-cal, .ax-board, .ax-chart) { padding: 0; background: none; }
+.ax-screen :is(.ax-week, .ax-cal, .ax-chart) { padding: 0; background: none; }
 .ax-body > .ax-week { margin-top: -.75rem; }
 .ax-hero { padding: 1.5rem; gap: 1.1rem; background: #0a5d80; box-shadow: 0 30px 50px -30px rgba(0,41,60,.95); }
 .ax-screen .ax-hero h2 { font-size: min(1.7rem, 6.6vw); line-height: 1.08; }
@@ -117,20 +117,14 @@ body:not(.ax) .toast { box-shadow: 0 18px 40px -16px rgba(0,31,46,.95); }
 .ax-day[aria-pressed="true"], .ax-screen .ax-cell[aria-pressed="true"] { background: rgba(143,214,255,.22) !important; border-color: transparent; }
 .ax-screen .ax-cell.now { border-color: transparent; } .ax-screen :is(.ax-cell, .ax-day).now b { color: #00121d; background: var(--sky); border-radius: .3rem; padding: 0 .35rem; }
 .ax-key { justify-content: flex-start; } .ax-screen .ax-plan { padding: 0; } .ax-screen .ax-plan h3 { font-size: 1.25rem; margin-bottom: .5rem; }
-.ax-screen .ax-board-top h2 { font-size: 2rem; } .ax-board-top { margin-bottom: 1rem; }
-.ax-screen .ax-board .ax-streak { padding: .8rem 1rem .8rem .7rem; margin-bottom: 1.5rem; background: rgba(155,219,255,.11); border: 0; box-shadow: none; } .ax-streak b { font-size: 1.0625rem; } .ax-streak small { font-size: .875rem; }
-.ax-screen .ax-board .ax-wall { padding: 0; background: none; border: 0; gap: .35rem; }
-.ax-screen .ax-board .ax-wk { padding: .15rem 0; } .ax-screen .ax-board .ax-wk.now { background: none; box-shadow: none; }
-.ax-screen .ax-board .ax-tile { border: 0; background: rgba(155,219,255,.12); box-shadow: none; } .ax-screen .ax-board .ax-wk > i { border: 0; }
-.ax-screen .ax-board .ax-tile.today:not(.lit, .half) { border: 2px solid #0ad583; }
+
 .ax-moved { margin-top: 1.75rem; padding: 0; gap: 1.1rem; } .ax-moved b { font-size: 2.75rem; }
 .ax-nav { background: rgba(4,48,68,.94); box-shadow: 0 18px 40px -14px rgba(0,24,38,.95); } .ax-screen .ax-nav button { font-size: .8125rem; }
 .ax-nav-pill { box-shadow: none; background: rgba(143,214,255,.2); }
 /* Workout */
 .ax-top { background: rgba(4,66,92,.92); }
 .ax-top + .ax-body { gap: 1.75rem; }
-.ax-block.ax-fresh { margin-top: 2.25rem; } .ax-screen .ax-block > h3 { font: 600 1.375rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .01em; color: #ffffff; padding-bottom: .35rem; }
-.ax-pair .ax-ex:not(:last-child)::before { background: rgba(143,214,255,.3); }
+
 .ax-screen .ax-act { border: 0; background: rgba(155,219,255,.14); } .ax-act:first-child { background: rgba(92,200,255,.34) !important; } .ax-act:hover { background: rgba(155,219,255,.26) !important; }
 .ax-screen .ax-cta.quiet { background: #0a5d80; box-shadow: 0 16px 30px -18px rgba(0,31,46,.95); }
 .ax-screen .ax-cta:not(.quiet) { box-shadow: 0 16px 30px -18px rgba(1,61,86,.95); }

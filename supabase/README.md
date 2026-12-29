@@ -36,3 +36,13 @@ Until Stripe is connected, the page says there's no plan. To connect it:
 3. Buy a plan in Stripe's test mode and cancel it on the page before taking real payments.
 
 A new plan is matched to an account by `metadata.user_id` on the plan, then the checkout's `client_reference_id`, then the payer's email. Pausing or deleting an athlete in the app does not stop their plan in Stripe.
+
+## Games and the year plan
+
+`20261229070000_games_and_year.sql` adds three tables:
+
+- `competitions`: a game, tournament or showcase for one athlete or a whole team. Each one is copied onto every athlete's calendar (`schedule_events`), one row per day.
+- `plan_changes`: every rest, lighter or moved workout Charlie approved, with the original saved so it can be undone.
+- `club_links`: private links for `club.html`. Only a hash of the link is stored. A link sees its own team's dates, never athletes or workouts.
+
+The suggestions are made in `src/assets/js/app/around.js`. The database only stores what was approved. To check the rules on a local Postgres, run `tests/local_stub.sql`, the migration, then `tests/games_and_year.sql`. Never run the stub on the live database.

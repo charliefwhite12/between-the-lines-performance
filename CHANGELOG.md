@@ -6,6 +6,13 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.9: training planned around games
+
+- Source branch: `claude/project-thread-aqtzcv`
+- Athletes add games, tournaments and showcases in the **Schedule** tab. A club adds its own from a private link (`club.html`) with no account. Charlie can add them too.
+- The app suggests rest, moved or lighter workouts around each date. Nothing changes until Charlie approves it, and every change can be undone.
+- **Programs** groups the numbered programs into years. A full year goes on one athlete's or a whole team's calendar in one step.
+
 ## v2.8: onboarding emails in order
 
 - Source branch: `claude/project-thread-snp7at`
