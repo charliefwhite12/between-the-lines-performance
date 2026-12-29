@@ -3,7 +3,7 @@
 - `migrations/20261226210000_consent_forms.sql`: the forms table, the rules for signing, and the check that stops an athlete's account being made without a signed form.
 - `migrations/20261226213000_consent_form_both_sign.sql`: the athlete's signature next to the parent's, and version 2 of the wording.
 - `migrations/20261227001500_consent_form_two_states.sql`: version 3 of the wording, which names New Jersey and Maryland.
-- `functions/forms`: emails the form, shows it, saves the signatures, creates the account and emails the login. Deploy with JWT checking off, because people sign before they have an account. It uses the existing `GMAIL_APP_PASSWORD` secret.
+- `functions/forms`: emails the paperwork, shows the form, saves the signatures, emails the signed PDF to Charlie and the signer, creates the account, then emails the link to create a password. The words and look of the emails are in `mail.ts`, the PDFs in `pdf.ts`. Deploy with JWT checking off, because people sign before they have an account. It uses the existing `GMAIL_APP_PASSWORD` secret.
 - `tests/consent_forms.sql`: checks the rules inside a transaction and rolls back.
 
 Putting it live, in this order: apply the migrations, deploy `forms`, deploy the site, then switch the form on:
@@ -13,6 +13,15 @@ update public.agreement_documents set is_active = true where code = 'training-co
 ```
 
 Setting `is_active = false` turns the emails and the requirement off again. New wording goes in as a new version, because a version people have signed is locked. Turn the old version off when the new one goes on.
+
+To send practice copies of all five onboarding emails, use an unsigned form that belongs to the address they should go to:
+
+```sql
+with t as (select encode(extensions.gen_random_bytes(32), 'hex') as token),
+  r as (select token, public.form_renew('<form id>', encode(sha256(convert_to(token, 'UTF8')), 'hex')) from t)
+select net.http_post(url := 'https://enlpcdiroggufbimkdxd.supabase.co/functions/v1/forms', headers := '{"Content-Type": "application/json"}'::jsonb,
+  body := jsonb_build_object('action', 'practice', 'token', token), timeout_milliseconds := 60000) from r;
+```
 
 # Billing backend
 

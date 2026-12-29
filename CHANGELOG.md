@@ -6,6 +6,14 @@ All releases of the Between the Lines Performance website. Branch and version ru
 
 - `feature/supabase-login`: add athlete sign-in and prescribed programs to the live site, using the Supabase backend.
 
+## v2.8: onboarding emails in order
+
+- Source branch: `claude/project-thread-snp7at`
+- Order for everyone, whether they wrote in or Charlie added them: the paperwork by email, the signed form to Charlie and the signer, then an email to create a password. Before, adding an athlete sent one link for both the form and the password.
+- The paperwork email carries the consent form, terms, privacy policy and policies as PDFs. The signed form is a PDF too, saved on the athlete's account under **Paperwork**.
+- **Send paperwork** on an athlete's Account tab sends the form to someone who already has an account.
+- New look for all the onboarding emails.
+
 ## v2.7: New Jersey and Maryland on the consent form
 
 - Source branch: `claude/project-thread-snp7at`
