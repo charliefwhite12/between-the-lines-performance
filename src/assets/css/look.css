@@ -130,7 +130,7 @@ body:not(.ax) .toast { box-shadow: 0 18px 40px -16px rgba(0,31,46,.95); }
 .ax-screen .ax-cta:not(.quiet) { box-shadow: 0 16px 30px -18px rgba(1,61,86,.95); }
 /* Progress and chat */
 .ax-screen .ax-chart-top h3 { font: 600 1.5rem/1.15 var(--display); text-transform: uppercase; }
-.ax-max b { font-size: 2.5rem !important; } .ax-max small { font-size: .9375rem; }
+.ax-max small { font-size: .9375rem; }
 .ax-bars { height: 14rem; } .ax-bars li { font-size: .8125rem; font-weight: 500; }
 .ax-screen .chat { background: none; border-radius: 0; } .ax-screen .chat-list { padding-inline: 0; } .ax-screen .chat-box { padding-inline: 0; }
 .chat .chat-time { font-size: .8125rem; font-weight: 500; } .chat .chat-hint { font-size: .8125rem; font-weight: 500; } .chat .chat-box textarea { border-color: transparent; background: rgba(0,20,32,.55); }

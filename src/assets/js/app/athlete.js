@@ -212,7 +212,7 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
   function funFacts(lb) {
     const like = HEAVY.find(([n]) => lb >= n), out = like ? [`More than ${like[1]}`] : [];
     for (const [w, say] of EACH) { const n = Math.floor(lb / w); if (n >= 2) out.push(say(n.toLocaleString())); }
-    if (out.length < 2) out.push(...HEAVY.filter(([n]) => n > lb).reverse().map(([n, what]) => `Next up: ${what}, about ${n.toLocaleString()} lb`));
+    if (out.length < 2) out.push(...HEAVY.filter(([n]) => n > lb).reverse().map(([n, what]) => `Next up: ${what}, ${n.toLocaleString()} lb`));
     return out;
   }
   // Planned workouts finished in a row. Rest days, unfinished recovery days and a workout still to do today don't break it.
@@ -229,7 +229,7 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
     const mine = sessions.filter((s) => s.program.id === now.program.id);
     // Days with a workout. A day counts once everything planned on it is finished; rest and recovery days don't count.
     const work = mine.filter((s) => s.kind !== "off"), dates = [...new Set(work.map((s) => s.date))], finished = dates.filter((d) => work.every((s) => s.date !== d || done(s))).length;
-    const lifted = h("p", {}), fact = h("p", { class: "ax-fact" });
+    const lifted = h("p", {}), fact = h("p", { class: "ax-fact" }), weight = h("div", {}, lifted, fact);
     (async () => {
       const logs = ok(await sb.from("workout_logs").select("load_lbs, reps, performed_on").eq("user_id", me).eq("completed", true).gt("load_lbs", 0).order("performed_on", { ascending: false }).limit(1000)); // only checked-off sets, not numbers still being typed
       // A new week, or one with only bodyweight work so far, keeps showing the last week that had weight in it.
@@ -248,14 +248,17 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
           setTimeout(() => { fact.textContent = facts[i]; fact.classList.remove("ax-fact-out"); }, 450);
         }, 5000);
       }
-    })().catch(() => { lifted.remove(); fact.remove(); });
+    })().catch(() => { weight.remove(); });
     return h("section", { class: "ax-totals", "aria-label": "Your progress" },
-      h("p", {}, h("b", {}, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`)), lifted, fact);
+      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`))), weight);
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
     if (!programs.length) return nothing("Your program is on its way", "It shows up here as soon as Charlie publishes it.");
-    return h("section", { class: "ax-panel ax-empty" }, h("h3", {}, sessions.length && picked < sessions[0].date ? "Not started yet" : "Rest day"), h("p", {}, next ? "Nothing planned. Here's what comes next." : "Nothing else is planned yet."), next ? row(next) : null);
+    // Built like the workout card, so moving between days keeps everything in place.
+    return h("section", { class: "ax-panel ax-hero" }, h("div", { class: "ax-head" }, h("div", {}, h("small", {}, next && next.date >= today() ? h("b", { class: "mark" }, `Next ${soon(next.date)}`) : null, "No workout"), h("h2", {}, sessions.length && picked < sessions[0].date ? "Not started yet" : "Rest day"))),
+      h("p", { class: "ax-facts" }, next ? [h("span", {}, `Next up: ${next.title}`), h("span", {}, fmt(next.date, { weekday: "long", month: "long", day: "numeric" }))] : "Nothing else is planned yet."),
+      next ? h("button", { type: "button", class: "ax-cta", onclick: () => openSession(next) }, "View next workout") : null);
   }
   // How soon a day is, in words: "today", "tomorrow", "in 4 days".
   const soon = (d) => { const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`; };
