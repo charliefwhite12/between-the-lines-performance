@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { alternatives, easierTip } from "../src/assets/js/app/swap-rank.js";
 import { themeOf, warmup, THEMES } from "../src/assets/js/app/warmup-plan.js";
+import { dashed } from "../src/assets/js/app/phone.js";
 import { nextSet, howTo } from "../src/assets/js/app/order.js";
 
 const ex = (name, level, equipment, primary_muscles, more = {}) => ({ id: name, name, level, equipment, primary_muscles, category: "strength", ...more });
@@ -61,4 +62,8 @@ test("each block says how to do it", () => {
   assert.deepEqual(howTo(["C1", "C2", "C3"], [2, 2, 2]), { kind: "Circuit", text: "One set of C1, C2, then C3. Repeat for 2 rounds." });
   assert.equal(howTo(["B1", "B2"], [1, 1]).text, "One set of B1, then B2.");
   assert.equal(howTo(["D1", "D2"], [2, 3]).text, "One set of D1, then D2. Repeat until every set is done.");
+});
+
+test("phone numbers get their dashes, foreign ones stay as written", () => {
+  for (const [typed, want] of [["2015550134", "201-555-0134"], ["(201) 555-0134", "201-555-0134"], ["12015550134", "1-201-555-0134"], ["+1 201 555 0134", "1-201-555-0134"], ["2015", "201-5"], ["201-", "201"], ["", ""], [null, ""], ["+44 20 7946 0958", "+44 20 7946 0958"], ["201-555-0134 x12", "201-555-0134 x12"], ["201555013499", "201555013499"]]) assert.equal(dashed(typed), want);
 });
