@@ -1,7 +1,11 @@
 // Charlie's screens: athletes, programs, exercise library, program builder.
 import { sb, ok, account, h, field, options, toast, act, today, addDays, fmt, fmtTime, sessionDate, KINDS, kindName, labels, dose, empty, tabs } from "./lib.js?v=4";
 import { chat } from "./chat.js?v=8";
-import { ask, planner } from "./planner.js?v=8";
+import { planner, plansAround, saveChanges } from "./planner.js?v=9";
+import { ask } from "./ask.js?v=1";
+import { eventForm, eventRow, upcoming } from "./dates-report.js?v=1";
+import { loadTemplates as loadPrograms, strip, yearBuilder } from "./year-builder.js?v=1";
+import { tracksOf } from "./year.js?v=1";
 import { birthday, dateField } from "./dates.js?v=4";
 import { athleteStatus, byTeam, weekCount } from "./status.js?v=7";
 import { loadForms, formRequired, formLine, formsCard } from "./forms.js?v=2";
@@ -134,11 +138,12 @@ export async function coachApp(root, me) {
 
   let seek = "", show = "all"; // Kept, like the team, so the list looks the same after opening an athlete.
   async function athletes(made) {
-    const [people, invites, about, unread, templates, papers, required] = await Promise.all([
+    const [people, invites, about, unread, templates, papers, required, around] = await Promise.all([
       sb.from("profiles").select("id, full_name, email, sport, position, team, is_suspended, created_at").eq("role", "client").not("date_of_birth", "is", null).order("full_name").then(ok),
       sb.from("invites").select("id, full_name, email, expires_at, athlete_invite_id, team, date_of_birth, program_id, program_starts_on").eq("purpose", "invite").eq("role", "client").is("used_at", null).order("created_at", { ascending: false }).then(ok),
-      training(), loadNew(), loadTemplates(), loadForms(), formRequired(),
+      training(), loadNew(), loadTemplates(), loadForms(), formRequired(), plansAround(),
     ]);
+    const due = around.filter((p) => p.changes.length);
     const info = new Map(people.map((p) => { const s = athleteStatus({ ...about(p.id), paused: p.is_suspended, since: p.created_at?.slice(0, 10) }); return [p.id, { ...s, fresh: unread.get(p.id) ?? 0 }]; }));
     people.sort(byTeam);
 
@@ -171,7 +176,7 @@ export async function coachApp(root, me) {
         h("button", { type: "button", "aria-pressed": String(id === show), onclick: () => { show = id; draw(); chips.querySelector('[aria-pressed="true"]').focus(); } }, text, h("b", {}, String(groups[id].length)))));
       // Already in order, so a new heading starts wherever the team changes. No headings until there are teams.
       const list = groups[show], line = show === "waiting" ? waiting : row;
-      const titled = (x, n) => [names.length && (!n || key(x.team) !== key(list[n - 1].team)) ? h("h3", { class: "team-top" }, x.team || "No team") : null, line(x)].filter(Boolean);
+      const titled = (x, n) => [names.length && (!n || key(x.team) !== key(list[n - 1].team)) ? h("div", { class: "team-row" }, h("h3", { class: "team-top" }, x.team || "No team"), x.team ? small("Team dates and year", () => open(() => teamPage(x.team)), { "aria-label": `Dates and year plan for ${x.team}` }) : null) : null, line(x)].filter(Boolean);
       roster.replaceChildren(...(list.length ? list.flatMap(titled) : [empty(!people.length && !invites.length ? "No athletes yet. Add your first one to get started." : seek.trim() || team ? "Nobody matches that search or team." : show === "never" ? "Everyone has been active." : show === "waiting" ? "Nobody is waiting. Everyone has set up their account." : "Nobody here yet.")]));
     };
     const search = h("input", { type: "search", placeholder: "Search name, team or email", "aria-label": "Search athletes", value: seek, oninput: (e) => { seek = e.target.value; draw(); } });
@@ -194,11 +199,47 @@ export async function coachApp(root, me) {
     const add = h("button", { type: "button", class: "btn small", "aria-expanded": String(!form.hidden), onclick: () => { form.hidden = !form.hidden; add.setAttribute("aria-expanded", String(!form.hidden)); add.textContent = form.hidden ? "Add athlete" : "Close form"; if (!form.hidden) name.focus(); } }, form.hidden ? "Add athlete" : "Close form");
     draw();
     return [h("div", { class: "screen-top" }, h("h2", {}, "Athletes"), add), made ? linkBox(made) : null, form,
+      due.length ? h("section", { class: "card" }, h("h3", {}, "Games to plan around"), h("p", {}, "These athletes have a game, tournament or showcase coming up. Look over the suggested changes and approve them."),
+        h("div", { class: "ar-list" }, due.slice(0, 6).map((p) => h("button", { type: "button", class: "ar-row", onclick: () => open(() => athlete(p.id)) }, h("span", { class: "ar-text" }, h("b", {}, p.full_name || p.email), h("small", {}, `${p.changes[0].event.title}, ${fmt(p.changes[0].event.starts_on)}`)), h("span", { class: "ar-do" }, `${p.changes.length} change${p.changes.length === 1 ? "" : "s"}`)))), due.length > 6 ? h("p", { class: "meta" }, `And ${due.length - 6} more.`) : null) : null,
       formsCard(papers, new Set([...people, ...invites.filter((i) => !i.athlete_invite_id)].map((x) => x.email)), { again: () => open(() => athletes()), give: async (f) => {
         const minor = f.signer_relationship !== "self", r = await account("invite", { full_name: f.athlete_name, email: f.athlete_email, date_of_birth: f.date_of_birth, ...(minor && { guardian_name: f.signer_name, guardian_email: f.signer_email }) });
         show = "waiting"; await open(() => athletes(r));
       } }),
       people.length || invites.length ? h("div", { class: "finder" }, search, filter && field("Show team", filter)) : null, people.length || invites.length ? chips : null, roster];
+  }
+
+  // One team: its dates, the link its club uses to add them, and a year for everyone at once.
+  async function teamPage(name) {
+    const here = () => open(() => teamPage(name)), ids = ok(await sb.from("profiles").select("id").eq("team", name).eq("role", "client").not("date_of_birth", "is", null)).map((x) => x.id);
+    const [people, dates, links, templates] = await Promise.all([ids.length ? plansAround(ids) : [], sb.from("competitions").select("*").eq("team", name).then(ok), sb.from("club_links").select("team, created_at, expires_at").eq("team", name).then(ok), loadPrograms()]);
+    const list = upcoming(dates), due = people.filter((p) => p.changes.length), n = due.reduce((a, p) => a + p.changes.length, 0), link = links[0], out = h("div", {});
+    const make = async () => {
+      if (link && !await ask("Make a new link?", "The link you sent before stops working.", [[true, "Make new link"]])) return;
+      const i = h("input", { readonly: true, value: `${location.origin}/club.html#${ok(await sb.rpc("make_club_link", { p_team: name }))}`, onfocus: (e) => e.target.select() });
+      out.replaceChildren(h("div", { class: "copy" }, field("Link for the club", i), small("Copy", async () => { await navigator.clipboard.writeText(i.value); toast("Link copied."); })), h("p", { class: "meta" }, "Copy it now. It's only shown once, and it works for a year."));
+    };
+    return [back("Athletes", athletes), h("h2", {}, name), h("p", { class: "meta" }, people.length ? `${people.length} athlete${people.length === 1 ? "" : "s"}` : "Nobody on this team has set up yet."),
+      n ? h("section", { class: "card" }, h("h3", {}, "Suggested changes around games"), h("p", {}, "Open an athlete to look at each change, or approve them all here."),
+        h("div", { class: "ar-list" }, due.map((p) => h("button", { type: "button", class: "ar-row", onclick: () => open(() => athlete(p.id)) }, h("span", { class: "ar-text" }, h("b", {}, p.full_name || p.email)), h("span", { class: "ar-do" }, `${p.changes.length} change${p.changes.length === 1 ? "" : "s"}`)))),
+        h("div", { class: "actions" }, h("button", { type: "button", class: "btn", onclick: act(async () => { let done = 0; for (const p of due) done += await saveChanges(p.id, p.changes); toast(`${done} changes made.`); await here(); }) }, `Approve all ${n}`))) : null,
+      h("section", { class: "card" }, h("h3", {}, "Team games and events"), list.length ? h("div", { class: "ev-list" }, list.map((e) => eventRow(e, { from: e.source === "club" ? "added by the club" : null, remove: async () => {
+        if (!await ask(`Delete ${e.title}?`, `It comes off the calendar for everyone on ${name}.`, [[true, "Delete", true]])) return;
+        ok(await sb.from("competitions").delete().eq("id", e.id)); toast("Deleted."); await here();
+      } }))) : empty("No team dates yet."),
+        eventForm({ save: async (v) => { ok(await sb.from("competitions").insert({ ...v, team: name, source: "coach", created_by: me.id }).select("id").single()); toast(`Added for everyone on ${name}.`); await here(); } })),
+      h("section", { class: "card" }, h("h3", {}, "Let the club add its own dates"), h("p", {}, "Send this link to the team's coach or director. They can add and remove dates without an account. They never see athletes or workouts."),
+        link ? h("p", { class: "meta" }, `A link made ${fmt(link.created_at)} is on until ${fmt(link.expires_at, { month: "short", day: "numeric", year: "numeric" })}.`) : null, out,
+        h("div", { class: "actions" }, small(link ? "Make a new link" : "Make the link", make), link ? small("Turn the link off", async () => { ok(await sb.from("club_links").delete().eq("team", name)); toast("Link turned off."); await here(); }) : null)),
+      people.length ? h("section", { class: "card" }, h("h3", {}, "Build a year for the whole team"), yearBuilder({ templates, people: people.map((p) => ({ id: p.id, name: p.full_name || p.email })), who: name, onDone: here })) : null];
+  }
+  // The same builder from the Programs tab, once someone is picked.
+  async function yearPage(track) {
+    const [people, templates] = await Promise.all([sb.from("profiles").select("id, full_name, email, team").eq("role", "client").not("date_of_birth", "is", null).order("full_name").then(ok), loadPrograms()]), teams = teamNames(people), slot = h("div", {});
+    const pick = h("select", { onchange: () => {
+      const all = pick.value.startsWith("t:"), who = people.filter((p) => (all ? p.team === pick.value.slice(2) : p.id === pick.value)), name = all ? pick.value.slice(2) : (who[0]?.full_name || who[0]?.email || "").split(" ")[0];
+      slot.replaceChildren(...(who.length ? [h("section", { class: "card" }, yearBuilder({ templates, first: track, who: name, people: who.map((p) => ({ id: p.id, name: p.full_name || p.email })), onDone: () => (all ? open(() => teamPage(name), "athletes") : open(() => athlete(who[0].id), "athletes")) }))] : []));
+    } }, options([["", "Pick an athlete or team"], ...teams.map((t) => [key(t), `Everyone on ${t}`]), ...people.map((p) => [p.id, p.full_name || p.email])], ""));
+    return [back("Programs", programs), h("h2", {}, "Build a full year"), people.length ? h("div", { class: "card" }, field("Who it's for", pick)) : empty("Add an athlete first."), slot];
   }
 
   // ---------- Messages ----------
@@ -287,10 +328,8 @@ export async function coachApp(root, me) {
     };
 
     // Calendar
-    const plan = await planner({ athlete: p, templates, edit: (program, week) => open(() => builder(program, here, week)), onChange: () => summary().catch(() => {}) });
-    const evDate = dateField("Date", today()), evKind = h("select", {}, options(KINDS, "game")), evTitle = h("input", { required: true, maxlength: 120, placeholder: "vs. Calvert Hall" });
-    const calendar = () => [facts, plan,
-      h("details", { class: "card" }, h("summary", {}, "Add a game or other date"), h("form", { class: "fold", onsubmit: act(async () => { ok(await sb.from("schedule_events").insert({ athlete_id: id, on_date: evDate.value(), kind: evKind.value, title: evTitle.value.trim() })); toast("Date added."); await open(() => here()); }) }, h("div", { class: "grid3" }, evDate.el, field("Type", evKind), field("Title", evTitle)), h("button", { class: "btn", type: "submit" }, "Add date")))];
+    const plan = await planner({ athlete: p, templates, edit: (program, week) => open(() => builder(program, here, week)), onChange: () => summary().catch(() => {}), me: me.id });
+    const calendar = () => [facts, plan];
 
     // Training
     const local = (ts) => { const d = new Date(ts); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -360,14 +399,19 @@ export async function coachApp(root, me) {
     toast("Program deleted."); return true;
   };
   async function programs() {
-    const list = ok(await sb.from("programs").select("id, title, summary, updated_at").is("athlete_id", null).order("title"));
+    const list = await loadPrograms(), { tracks, rest } = tracksOf(list);
     const title = h("input", { required: true, maxlength: 160, placeholder: "Off-season strength, 4 days" });
-    return [h("h2", {}, "Program templates"), h("p", { class: "meta" }, "Write it once here, then add it to an athlete's calendar from their page."),
-      list.length ? h("div", { class: "list" }, list.map((x) => h("div", { class: "item wraps" }, h("button", { type: "button", class: "grow plain", onclick: () => open(() => builder(x.id, programs)) }, h("strong", {}, x.title), h("small", { class: "about" }, x.summary || `Updated ${fmtTime(x.updated_at)}`)),
-        h("span", { class: "pair-btns" }, small("Duplicate", async () => { const id = ok(await sb.rpc("copy_program", { p_program: x.id, p_title: `${x.title} copy`.slice(0, 160) })); await open(() => builder(id, programs)); }, { "aria-label": `Duplicate ${x.title}` }),
-          // The row goes away in place, so the list doesn't jump back to the top.
-          small("Delete", async (b) => { if (await deleteTemplate(x)) { b.closest(".item").remove(); if (!document.querySelector("main .list .item")) await open(programs); } }, { class: "btn small danger", "aria-label": `Delete ${x.title}` }))))) : empty("No templates yet."),
-      h("form", { class: "card", onsubmit: act(async () => { const { id } = ok(await sb.from("programs").insert({ title: title.value.trim() }).select("id").single()); await open(() => builder(id, programs)); }) }, field("New template", title), h("button", { class: "btn", type: "submit" }, "Create template"))];
+    // "Late May to early June. ..." without the "6 weeks." in front, since the length is shown beside the name.
+    const about = (x) => (x.summary ?? "").replace(/^\d+ weeks\.\s*/, "") || `Updated ${fmtTime(x.updated_at)}`;
+    const line = (x) => h("div", { class: "item wraps" }, h("button", { type: "button", class: "grow plain", onclick: () => open(() => builder(x.id, programs)) }, h("strong", {}, x.short ? `${x.n}. ${x.short}` : x.title), h("small", { class: "about" }, x.weeks ? h("b", {}, `${x.weeks} week${x.weeks === 1 ? "" : "s"}, ${x.workouts} workouts. `) : "Empty. ", about(x))),
+      h("span", { class: "pair-btns" }, small("Duplicate", async () => { const id = ok(await sb.rpc("copy_program", { p_program: x.id, p_title: `${x.title} copy`.slice(0, 160) })); await open(() => builder(id, programs)); }, { "aria-label": `Duplicate ${x.title}` }),
+        // The row goes away in place, so the list doesn't jump back to the top.
+        small("Delete", async (b) => { if (await deleteTemplate(x)) { b.closest(".item").remove(); if (!document.querySelector("main .list .item")) await open(programs); } }, { class: "btn small danger", "aria-label": `Delete ${x.title}` })));
+    return [h("h2", {}, "Programs"), h("p", { class: "meta" }, "Write it once here, then add it to an athlete's calendar. Programs with the same name and a number, like High School 1, 2 and 3, line up into a year."),
+      tracks.map((t) => h("details", { class: "card yr-track" }, h("summary", {}, h("span", { class: "yr-top" }, h("strong", {}, t.name), h("small", {}, `${t.blocks.length} programs, ${t.weeks} weeks`), strip(t.blocks.map((b) => ({ name: b.short, weeks: b.weeks }))))),
+        h("div", { class: "actions" }, h("button", { type: "button", class: "btn", onclick: () => open(() => yearPage(t.name)) }, "Put this year on a calendar")), h("div", { class: "list" }, t.blocks.map(line)))),
+      rest.length ? [tracks.length ? h("h3", {}, "Other programs") : null, h("div", { class: "list" }, rest.map(line))] : list.length ? null : empty("No programs yet."),
+      h("form", { class: "card", onsubmit: act(async () => { const { id } = ok(await sb.from("programs").insert({ title: title.value.trim() }).select("id").single()); await open(() => builder(id, programs)); }) }, field("New program", title), h("button", { class: "btn", type: "submit" }, "Create program"))];
   }
 
   async function builder(id, from, week = 1) {
@@ -434,7 +478,7 @@ export async function coachApp(root, me) {
     const nextDay = DAYS.map(([d]) => Number(d)).find((d) => !shown.some((m) => m.day === d)) ?? 7;
     const target = weeks + 1;
     return [
-      back(p.athlete_id ? "Athlete" : "Templates", from), h("h2", {}, p.title),
+      back(p.athlete_id ? "Athlete" : "Programs", from), h("h2", {}, p.title),
       h("form", { class: "card", onsubmit: act(async () => { ok(await sb.from("programs").update({ title: title.value.trim(), ...(p.athlete_id && { starts_on: start.value() }) }).eq("id", id).select().single()); toast("Saved."); await open(here()); }) },
         h("div", { class: "grid2" }, field("Program name", title), start?.el),
         h("div", { class: "actions" }, h("button", { class: "btn secondary", type: "submit" }, "Save name and date"),
