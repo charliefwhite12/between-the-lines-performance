@@ -39,22 +39,22 @@ function build({ subject, peek, title, lines, steps = [], facts = [], button, no
 }
 
 // 1. The invite, with the paperwork. athlete: who Charlie added. Left out when someone wrote in from the contact page.
-// parent: it's going to the parent of an athlete under 18.
-export function inviteMail({ name, url, athlete, parent, attached }: { name: unknown; url: string; athlete?: string | null; parent?: boolean; attached: boolean }): Mail {
+// parent: it's going to the parent of an athlete under 18. member: the athlete already has an account.
+export function inviteMail({ name, url, athlete, parent, member, attached }: { name: unknown; url: string; athlete?: string | null; parent?: boolean; member?: boolean; attached: boolean }): Mail {
   const kid = firstName(athlete) || "your athlete", who = parent ? `${kid} gets` : athlete ? "You get" : "The athlete gets";
   return build({
     subject: "Your Between the Lines paperwork",
-    peek: "Read it, sign online, then create a password.",
-    title: parent ? `Let's get ${kid} started` : "Let's get you started",
+    peek: member ? "Read it and sign online." : "Read it, sign online, then create a password.",
+    title: member ? "Your paperwork" : parent ? `Let's get ${kid} started` : "Let's get you started",
     lines: [
       hello(name),
-      athlete ? `Charlie is setting up training for ${parent ? kid : "you"}. The paperwork comes first.` : "Thanks for your interest in training with us. Charlie will reply to your message soon. The paperwork comes first.",
+      member ? `Charlie needs a signed form on file for ${parent ? kid : "you"}.` : athlete ? `Charlie is setting up training for ${parent ? kid : "you"}. The paperwork comes first.` : "Thanks for your interest in training with us. Charlie will reply to your message soon. The paperwork comes first.",
     ],
     steps: [
       `Read the paperwork${attached ? " attached to this email" : ""}, then sign the consent form online. It takes about 5 minutes.`,
       "We email you a signed copy to keep.",
-      `${who} an email with a link to create a password.`,
-    ],
+      member ? "" : `${who} an email with a link to create a password.`,
+    ].filter(Boolean),
     button: ["Read and sign", url],
     notes: [
       parent ? `${kid} is under 18, so you both sign. Fill it out together.` : athlete ? "" : "If the athlete is under 18, a parent or legal guardian signs too.",

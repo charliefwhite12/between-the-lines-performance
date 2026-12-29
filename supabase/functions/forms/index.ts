@@ -63,9 +63,9 @@ async function emailForm(token: string) {
   const form = await rpc<{ id: string; email: string; name: string | null } | null>("form_claim_email", { p_hash: await hashOf(token) });
   if (!form) return false;
   const row = must(await db.from("consent_forms").select("invite_id").eq("id", form.id).single())!;
-  const kid = row.invite_id ? must(await db.from("invites").select("full_name, email, date_of_birth").eq("id", row.invite_id).maybeSingle()) : null;
+  const kid = row.invite_id ? must(await db.from("invites").select("full_name, date_of_birth, used_at").eq("id", row.invite_id).maybeSingle()) : null;
   const files = await paperwork();
-  const sent = await send(form.email, inviteMail({ name: form.name, url: PAGE + token, athlete: kid ? kid.full_name || "Athlete" : null, parent: !!kid?.date_of_birth && isMinor(kid.date_of_birth), attached: !!files.length }), files);
+  const sent = await send(form.email, inviteMail({ name: form.name, url: PAGE + token, athlete: kid ? kid.full_name || "Athlete" : null, parent: !!kid?.date_of_birth && isMinor(kid.date_of_birth), member: !!kid?.used_at, attached: !!files.length }), files);
   // Left unmarked, the coach's list says it didn't go out and offers to send it again.
   if (!sent) { const { error } = await db.from("consent_forms").update({ emailed_at: null }).eq("id", form.id).is("signed_at", null); if (error) console.error(error); }
   return sent;
