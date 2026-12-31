@@ -249,9 +249,10 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => { weight.remove(); });
-    const run = streak(), cheer = run > 1 ? [`${run} workouts`, h("br"), "in a row"] : run ? "1 in a row, keep it going" : "Finish one to light the flame";
+    // One finished workout lights the flame and a missed one puts it out. Rest days leave it as it is.
+    const lit = streak() > 0, cheer = lit ? ["Consecutive days", h("br"), "keep the flame lit"] : ["Finish a day to", h("br"), "light the flame"];
     return h("section", { class: "ax-totals", "aria-label": "Your progress" },
-      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${run ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`)), h("p", { class: "ax-fact" }, cheer)), weight);
+      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${lit ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`)), h("p", { class: "ax-fact" }, cheer)), weight);
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
