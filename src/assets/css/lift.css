@@ -116,3 +116,5 @@ html:has(body.ax), body.ax, body.ax * { scrollbar-width: none; } html:has(body.a
 .ax-screen :is(small, .ax-do, .ax-key, .ax-cols, .ax-cols span, .chat-time, .ax-hint), .ax-screen .ax-block-top :is(p, p b, small), .ax-screen :is(.ax-wu-move, .ax-next-set, .ax-alt, .ax-row, .item, .pay-lines, .ax-max, .ax-top) small, .ax-screen :is(.ax-top, .ax-hero) .ax-ring :is(span, span > span), .ax .ax-screen .chat-time { font-size: .875rem; }
 .ax-wu-body { grid-template-columns: minmax(0, 1fr); } .ax-screen .ax-wu-move, .ax-screen .ax-wu-move :is(b, span) { min-width: 0; white-space: normal; overflow-wrap: normal; }
 @media (max-width: 24rem) { .ax-screen .ax-top { gap: .5rem; } .ax-screen .ax-top small { font-size: .75rem; white-space: nowrap; } .ax-screen .ax-chart :is(.flat, .up, .now, li) > span { font-size: .6875rem; } }
+/* An unlit flame has to read as out at a glance: gray and dim. */
+.ax-screen .ax-totals .ax-flame.cold, .ax-screen .ax-totals .ax-flame.cold .ax-i { filter: saturate(.12); } .ax-screen .ax-totals .ax-flame.cold .ax-i { opacity: .45; }
