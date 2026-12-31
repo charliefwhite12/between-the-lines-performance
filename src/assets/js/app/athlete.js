@@ -215,11 +215,12 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
     if (out.length < 2) out.push(...HEAVY.filter(([n]) => n > lb).reverse().map(([n, what]) => `Next up: ${what}, ${n.toLocaleString()} lb`));
     return out;
   }
-  // Planned workouts finished in a row. Rest days, recovery days and a workout still to do today neither count nor break it.
+  // Workout days finished in a row. Rest days, recovery days and a workout still to do today neither count nor break it.
   function streak() {
+    const work = sessions.filter((s) => s.kind !== "off"), fin = (d) => work.every((s) => s.date !== d || done(s));
     let n = 0;
-    for (const s of sessions.filter((x) => x.kind !== "off" && (x.date <= today() || done(x))).reverse()) {
-      if (done(s)) n++; else if (s.date !== today()) break;
+    for (const d of [...new Set(work.map((s) => s.date))].sort().reverse()) {
+      if (fin(d)) n++; else if (d < today()) break;
     }
     return n;
   }
@@ -249,8 +250,8 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => { weight.remove(); });
-    // One finished workout lights the flame and a missed one puts it out. Rest days leave it as it is.
-    const lit = streak() > 0, cheer = lit ? ["Consecutive days", h("br"), "keep the flame lit"] : ["Finish a day to", h("br"), "light the flame"];
+    // Two days in a row light the flame and a missed one puts it out.
+    const run = streak(), lit = run > 1, cheer = lit ? ["Consecutive days", h("br"), "keep the flame lit"] : run ? ["One more day to", h("br"), "light the flame"] : ["Consecutive days", h("br"), "light the flame"];
     return h("section", { class: "ax-totals", "aria-label": "Your progress" },
       h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${lit ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`)), h("p", { class: "ax-fact" }, cheer)), weight);
   }
