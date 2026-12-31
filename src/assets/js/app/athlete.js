@@ -215,11 +215,11 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
     if (out.length < 2) out.push(...HEAVY.filter(([n]) => n > lb).reverse().map(([n, what]) => `Next up: ${what}, ${n.toLocaleString()} lb`));
     return out;
   }
-  // Planned workouts finished in a row. Rest days, unfinished recovery days and a workout still to do today don't break it.
+  // Planned workouts finished in a row. Rest days, recovery days and a workout still to do today neither count nor break it.
   function streak() {
     let n = 0;
-    for (const s of sessions.filter((x) => x.date <= today() || done(x)).reverse()) {
-      if (done(s)) n++; else if (s.date !== today() && s.kind !== "off") break;
+    for (const s of sessions.filter((x) => x.kind !== "off" && (x.date <= today() || done(x))).reverse()) {
+      if (done(s)) n++; else if (s.date !== today()) break;
     }
     return n;
   }
@@ -249,8 +249,9 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => { weight.remove(); });
+    const run = streak(), cheer = run > 1 ? [`${run} workouts`, h("br"), "in a row"] : run ? "1 in a row, keep it going" : "Finish one to light the flame";
     return h("section", { class: "ax-totals", "aria-label": "Your progress" }, weight,
-      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`))));
+      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${run ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`)), h("p", { class: "ax-fact" }, cheer)));
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
