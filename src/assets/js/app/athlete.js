@@ -249,8 +249,8 @@ export async function athleteApp(root, { athlete, readOnly, signOut }) {
         }, 5000);
       }
     })().catch(() => { weight.remove(); });
-    return h("section", { class: "ax-totals", "aria-label": "Your progress" },
-      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`))), weight);
+    return h("section", { class: "ax-totals", "aria-label": "Your progress" }, weight,
+      h("div", {}, h("p", {}, h("b", {}, h("span", { class: `ax-flame${streak() ? "" : " cold"}` }, icon("flame")), String(finished)), " ", h("span", {}, `of ${dates.length} days done`))));
   }
   function restCard() {
     const next = sessions.find((s) => s.date > picked);
