@@ -61,15 +61,16 @@ body.ax :is(#billing-link, #sign-out) { display: none; }
 .ax-screen .ax-wu .ax-round { background: none; color: #a4deff; }
 .ax-screen .ax-wu-note { font-size: .9375rem; line-height: 1.45; color: #cdecfe; } .ax-wu-note b { display: block; font-weight: 600; color: #ffffff; }
 
-/* ---------- Days done and weight moved ---------- */
-/* Two lines built the same way, a big number and its words, both starting at the page edge */
-.ax-days { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .ax-days > div { min-width: 0; }
-.ax-screen .ax-days p { margin-top: .5rem; font-size: 1.0625rem; font-weight: 500; color: var(--ice-2); }
-.ax-flame { flex: none; display: block; } .ax-screen .ax-flame .ax-i { display: block; width: 4.25rem; height: 4.25rem; padding: 0; border-radius: 0; }
-.ax-screen .ax-moved { display: block; } .ax-screen .ax-moved[hidden] { display: none; }
-.ax-screen :is(.ax-days h2, .ax-moved p) { margin: 0; font: 500 1.0625rem/1.3 var(--body); text-transform: none; letter-spacing: 0; color: #ffffff; text-wrap: balance; } .ax-screen :is(.ax-days h2, .ax-moved p) b { margin-right: .35rem; font: 600 2.75rem/1 var(--display); color: #ffffff; }
-.ax-screen .ax-moved .ax-fact { margin-top: .5rem; white-space: normal; min-height: 1.4em; color: #a4deff; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; }
-.ax-screen .ax-moved .ax-fact.ax-fact-out { opacity: 0; transform: translateY(-.3rem); filter: blur(2px); }
+/* ---------- Today ---------- */
+.ax-screen .ax-stack > .ax-panel { padding: 1.5rem; } .ax-screen .ax-stack > .ax-panel > h3 { margin: 0 0 .5rem; font: var(--big); text-transform: uppercase; } .ax-screen .ax-stack .ax-row { margin-top: .75rem; padding-inline: 0; }
+.ax-screen .ax-hero .ax-facts { font-weight: 500; }
+/* Two totals side by side, built the same way: a number on one line, its words under it */
+.ax-totals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; text-align: center; }
+.ax-screen .ax-totals p { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.3; color: #ffffff; text-wrap: balance; } .ax-totals p > span { display: block; margin-top: .3rem; }
+.ax-screen .ax-totals p > b { display: flex; align-items: center; justify-content: center; gap: .3rem; height: 2.25rem; font: var(--big); }
+.ax-flame { flex: none; display: block; } .ax-screen .ax-flame .ax-i { display: block; width: 2.25rem; height: 2.25rem; padding: 0; border-radius: 0; }
+.ax-screen .ax-totals .ax-fact { margin: .3rem -.25rem 0; min-height: 2.6em; color: #a4deff; transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), filter .45s ease; }
+.ax-screen .ax-totals .ax-fact.ax-fact-out { opacity: 0; transform: translateY(-.3rem); filter: blur(2px); }
 
 /* ---------- Profile ---------- */
 .ax-screen .ax-nav button { font-size: .75rem; min-width: 0; }
@@ -97,10 +98,23 @@ body.ax .ax-bill { padding: 0; margin-top: 1rem; } body.ax .ax-papers { margin-t
 @media (prefers-reduced-motion: reduce) { .ax-block, .ax-block-ok, .ax-wu-body > * { animation: none !important; transition: none !important; } }
 /* During a workout, messages drop in under the title so they never cover the set being logged */
 body.ax-live .toast { top: 6.25rem; bottom: auto; }
-@media (max-width: 24rem) { .ax-screen :is(.ax-days h2, .ax-days p, .ax-moved p) { font-size: .9375rem; } .ax-screen :is(.ax-days h2, .ax-moved p) b { margin-right: .1rem; font-size: 2.25rem; } }
 .ax-screen .ax-up .ax-cta:not(.quiet) { background-image: none; }
 .ax-screen .ax-up .ax-cta:not(.quiet)::after { display: none; } /* tapped every set, so no passing shine over the words */
 .ax-body > :is(.ax-dates, .ax-papers):empty { display: none; }
 .ax-screen .ax-papers .card { margin: 0; padding: 0; background: none; box-shadow: none; } .ax-screen .ax-papers .item { padding: 0; background: none; } .ax-screen .ax-papers .card { display: block; } .ax-screen .ax-papers .card h3 { margin-bottom: .5rem; }
 /* No scroll bars anywhere in the athlete app. Everything still scrolls by touch, wheel and keys. */
 html:has(body.ax), body.ax, body.ax * { scrollbar-width: none; } html:has(body.ax)::-webkit-scrollbar, body.ax::-webkit-scrollbar, body.ax ::-webkit-scrollbar { display: none; }
+
+/* ---------- One set of sizes for every athlete screen ---------- */
+/* Page title, section title and big number (--big), workout title and set boxes (--mid), words (1rem), details (.875rem). Only the tab bar and the graph's own numbers are smaller. */
+.ax-screen { --big: 600 min(1.7rem, 6.6vw)/1.1 var(--display); --mid: 600 1.25rem/1.15 var(--display); }
+.ax-screen :is(.ax-hello, .ax-me, .ax-talk) h1 { font-size: clamp(1.75rem, 10vw, 2.6rem); line-height: 1.05; }
+.ax-screen :is(.ax-hero h2, .ax-about h2, .ax-plan-box h2, .ax-chart-top h3, .ax-plan > h3), .ax-screen .ax-papers .card h3, .ax .ax-screen .ev-head h3 { font: var(--big); letter-spacing: normal; text-transform: uppercase; color: #ffffff; }
+.ax-screen .ax-max b, .ax-screen .ax-block-top .ax-letter { font: var(--big); }
+.ax-screen :is(.ax-top h1, .ax-block-top h2), .ax-screen .ax-wu .ax-block-top b { font: var(--mid); }
+.ax-screen :is(.ax-hello p, .ax-stack p, .ax-brief dt, .ax-brief dd, .ax-wu-note, .ax-wu-note b, .ax-alt, .ax-edit label, .field label, .ax-act, .ax-cta, .ax-seg button, .ev-add, .ax-day b, .ax-cell b, .ax-cal-top b, .ax-row b, .ax-main b, .ax-main em, .ax-wu-move b, .ax-next-set b, .item strong, .bubble), .ax-screen .ax-bill :is(.plan-line h3, .co-body h3, p, .btn, b, li), .ax-screen :is(.ax-top, .ax-hero) .ax-ring b, .ax-screen .ax-head > div:first-child :is(small, .mark), .ax .ax-screen .ax-main b, .ax .ax-screen .ev-add { font-size: 1rem; }
+.ax-screen :is(small, .ax-do, .ax-key, .ax-cols, .ax-cols span, .chat-time, .ax-hint), .ax-screen .ax-block-top :is(p, p b, small), .ax-screen :is(.ax-wu-move, .ax-next-set, .ax-alt, .ax-row, .item, .pay-lines, .ax-max, .ax-top) small, .ax-screen :is(.ax-top, .ax-hero) .ax-ring :is(span, span > span), .ax .ax-screen .chat-time { font-size: .875rem; }
+.ax-wu-body { grid-template-columns: minmax(0, 1fr); } .ax-screen .ax-wu-move, .ax-screen .ax-wu-move :is(b, span) { min-width: 0; white-space: normal; overflow-wrap: normal; }
+@media (max-width: 24rem) { .ax-screen .ax-top { gap: .5rem; } .ax-screen .ax-top small { font-size: .75rem; white-space: nowrap; } .ax-screen .ax-chart :is(.flat, .up, .now, li) > span { font-size: .6875rem; } }
+/* An unlit flame has to read as out at a glance: gray and dim. */
+.ax-screen .ax-totals .ax-flame.cold, .ax-screen .ax-totals .ax-flame.cold .ax-i { filter: saturate(.12); } .ax-screen .ax-totals .ax-flame.cold .ax-i { opacity: .45; }
